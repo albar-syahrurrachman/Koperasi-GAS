@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Production/Development configuration: HTTPS with ngrok -->
+    <!-- Updated to use ngrok for development: https://tetrapodic-riotous-rosario.ngrok-free.dev -->
+    
+    <!-- Default config: accept HTTPS with system certificates (ngrok included) -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">koperasi.coglinetech.com</domain>
+        <domain includeSubdomains="true">localhost</domain>
+    </domain-config>
+</network-security-config>

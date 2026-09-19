@@ -1,0 +1,135 @@
+.bi {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Currency Styling */
+.currency-value {
+  color: #000000;
+  font-weight: 500;
+}
+
+.currency-prefix {
+  color: #000000;
+  font-weight: 500;
+}
+
+/* Hide scrollbar for dashboard content */
+main {
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: calc(100vh - 68px);
+  display: block;
+  position: relative;
+  height: auto;
+  -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+}
+
+/* Fix row spacing to prevent scroll issues */
+.row:last-child {
+  margin-bottom: 3rem; /* Extra space at end for bottom padding */
+}
+
+/*
+ * Sidebar
+ */
+
+@media (min-width: 768px) {
+  .sidebar .offcanvas-lg {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 48px;
+  }
+  .navbar-search {
+    display: block;
+  }
+}
+
+.sidebar .nav-link {
+  font-size: .875rem;
+  font-weight: 500;
+}
+
+.sidebar .nav-link.active {
+  color: #2470dc;
+}
+
+.sidebar-heading {
+  font-size: .75rem;
+}
+
+/*
+ * Navbar
+ */
+
+.navbar-brand {
+  padding-top: .75rem;
+  padding-bottom: .75rem;
+  background-color: rgba(0, 0, 0, .25);
+  box-shadow: inset -1px 0 0 rgba(0, 0, 0, .25);
+}
+
+.navbar .form-control {
+  padding: .75rem 1rem;
+}
+
+/* Chart Cards Styling */
+.chart-card {
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  border-radius: 16px;
+  background: #FFFFFF;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.chart-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
+}
+
+.chart-card .card-header {
+  background: #ffffff;
+  border-bottom: 1px solid #F0F0F0;
+  font-weight: 600;
+  padding: 20px 24px;
+}
+
+.chart-card .card-header h5 {
+  margin: 0;
+  color: #1A1A1A;
+  font-size: 16px;
+}
+
+.chart-card .card-body {
+  padding: 24px;
+  position: relative;
+}
+
+.btn-group-sm {
+  gap: 6px;
+}
+
+.btn-group-sm .btn {
+  padding: 6px 12px;
+  font-size: 12px;
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+.btn-outline-secondary {
+  color: #6B7280;
+  border-color: #E5E7EB;
+}
+
+.btn-outline-secondary:hover {
+  background-color: #F3F4F6;
+  border-color: #D1D5DB;
+  color: #374151;
+}
+
+.btn-check:checked + .btn-outline-secondary {
+  background-color: #FF4D00;
+  color: #FFF;
+  border-color: #FF4D00;
+}

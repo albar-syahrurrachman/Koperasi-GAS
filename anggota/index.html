@@ -1,0 +1,341 @@
+    <!DOCTYPE html>
+    <html lang="id">
+    <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+      <title>Koperasi GAS – Gusti Artha Sejahtera</title>
+      <link rel="icon" type="image/png" href="https://koperasi.coglinetech.com/assets/logo.png">
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+      <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+      <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+          --orange:      #F4731C;
+          --orange-dark: #D95E0A;
+          --orange-light:#FFF0E6;
+          --orange-mid:  #FDA96A;
+          --navy:        #14213D;
+          --navy-light:  #1E2F52;
+          --text:        #1A1A2E;
+          --muted:       #6B7280;
+          --border:      #E5E7EB;
+          --white:       #FFFFFF;
+          --bg:          #FAFAFA;
+          --card-shadow: 0 4px 24px rgba(244,115,28,0.08), 0 1px 4px rgba(0,0,0,0.06);
+        }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; color: var(--text); background: var(--bg); overflow-x: hidden; }
+        nav {
+          position: sticky; top: 0; z-index: 100;
+          background: rgba(255,255,255,0.95);
+          backdrop-filter: blur(12px);
+          border-bottom: 1px solid var(--border);
+          padding: 0 5%;
+          display: flex; align-items: center; justify-content: space-between;
+          height: 68px;
+        }
+        .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .nav-logo-icon { width: 40px; height: 40px; border-radius: 10px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .nav-logo-icon img { width: 100%; height: 100%; object-fit: contain; }
+        .nav-logo-text { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 0.85rem; color: var(--text); line-height: 1.2; }
+        .nav-logo-text span { color: var(--orange); display: block; font-size: 0.7rem; font-weight: 500; }
+        .nav-links { display: flex; align-items: center; gap: 10px; }
+        .nav-link { font-size: 0.85rem; font-weight: 500; color: var(--muted); text-decoration: none; padding: 8px 14px; border-radius: 8px; transition: all 0.2s; }
+        .nav-link:hover { background: var(--orange-light); color: var(--orange); }
+        .nav-btn { font-size: 0.85rem; font-weight: 600; padding: 9px 20px; border-radius: 50px; text-decoration: none; transition: all 0.25s; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-outline { border: 1.5px solid var(--orange); color: var(--orange); background: transparent; }
+        .btn-outline:hover { background: var(--orange-light); }
+        .btn-solid { background: var(--orange); color: white; border: none; }
+        .btn-solid:hover { background: var(--orange-dark); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(244,115,28,0.35); }
+        .hero { min-height: 92vh; display: flex; align-items: center; padding: 80px 5% 60px; gap: 60px; position: relative; overflow: hidden; }
+        .hero::before { content: ''; position: absolute; top: -100px; right: -150px; width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle, rgba(244,115,28,0.12) 0%, transparent 70%); pointer-events: none; }
+        .hero::after { content: ''; position: absolute; bottom: -80px; left: -100px; width: 400px; height: 400px; border-radius: 50%; background: radial-gradient(circle, rgba(244,115,28,0.07) 0%, transparent 70%); pointer-events: none; }
+        .hero-content { flex: 1; max-width: 540px; position: relative; z-index: 1; }
+        .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: var(--orange-light); color: var(--orange); font-size: 0.78rem; font-weight: 700; padding: 6px 14px; border-radius: 50px; margin-bottom: 24px; letter-spacing: 0.04em; text-transform: uppercase; }
+        .hero-badge::before { content: '●'; font-size: 8px; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+        .hero-title { font-family: 'Sora', sans-serif; font-size: clamp(2.2rem, 4.5vw, 3.4rem); font-weight: 700; line-height: 1.15; margin-bottom: 8px; color: var(--text); }
+        .hero-title .accent { color: var(--orange); display: block; }
+        .hero-sub { font-size: 1.05rem; color: var(--muted); line-height: 1.7; margin: 20px 0 36px; }
+        .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+        .hero-btn-primary { display: inline-flex; align-items: center; gap: 8px; background: var(--orange); color: white; padding: 14px 28px; border-radius: 50px; font-weight: 700; font-size: 0.95rem; text-decoration: none; transition: all 0.25s; box-shadow: 0 4px 18px rgba(244,115,28,0.35); }
+        .hero-btn-primary:hover { background: var(--orange-dark); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(244,115,28,0.4); }
+        .hero-btn-secondary { display: inline-flex; align-items: center; gap: 8px; border: 2px solid var(--border); color: var(--text); padding: 14px 28px; border-radius: 50px; font-weight: 600; font-size: 0.95rem; text-decoration: none; transition: all 0.25s; background: white; }
+        .hero-btn-secondary:hover { border-color: var(--orange); color: var(--orange); }
+        .hero-stats { display: flex; gap: 32px; margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--border); }
+        .stat-item { display: flex; flex-direction: column; gap: 2px; }
+        .stat-num { font-family: 'Sora', sans-serif; font-size: 1.6rem; font-weight: 700; color: var(--orange); }
+        .stat-label { font-size: 0.78rem; color: var(--muted); font-weight: 500; }
+        .phone-real { position: relative; width: 260px; }
+        .phone-real-inner { width: 260px; height: 530px; border-radius: 42px; background: #111; border: 8px solid #1a1a1a; box-shadow: 0 0 0 1px rgba(255,255,255,0.08) inset, 0 30px 80px rgba(0,0,0,0.35), 0 0 40px rgba(244,115,28,0.15); overflow: hidden; position: relative; }
+        .phone-real-notch { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 60px; height: 6px; background: #222; border-radius: 3px; z-index: 10; }
+        .phone-real-inner img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+        .phone-real-glow { position: absolute; bottom: -40px; left: 50%; transform: translateX(-50%); width: 180px; height: 40px; border-radius: 50%; background: radial-gradient(ellipse, rgba(244,115,28,0.3) 0%, transparent 70%); }
+    
+        /* ── FIX: geser HP ke kanan ── */
+        .hero-visual { flex: 0 0 460px; position: relative; z-index: 1; display: flex; justify-content: flex-end; padding-right: 60px; }
+    
+        .phone-wrap { position: relative; display: flex; justify-content: center; animation: float 4s ease-in-out infinite; }
+        @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
+        .phone-shadow { position: absolute; bottom: -30px; left: 50%; transform: translateX(-50%); width: 200px; height: 30px; border-radius: 50%; background: radial-gradient(ellipse, rgba(244,115,28,0.25) 0%, transparent 70%); animation: shadow-pulse 4s ease-in-out infinite; }
+        @keyframes shadow-pulse { 0%,100%{transform:translateX(-50%) scaleX(1)} 50%{transform:translateX(-50%) scaleX(0.8)} }
+        section { padding: 80px 5%; }
+        .section-label { display: inline-block; font-size: 0.75rem; font-weight: 700; color: var(--orange); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 12px; }
+        .section-title { font-family: 'Sora', sans-serif; font-size: clamp(1.7rem, 3vw, 2.4rem); font-weight: 700; line-height: 1.25; color: var(--text); margin-bottom: 14px; }
+        .section-desc { font-size: 1rem; color: var(--muted); line-height: 1.7; max-width: 560px; }
+        .section-header { text-align: center; margin-bottom: 56px; }
+        .section-header .section-desc { margin: 0 auto; }
+        .features { background: white; }
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+        .feature-card { background: var(--bg); border: 1px solid var(--border); border-radius: 20px; padding: 32px; transition: all 0.3s; position: relative; overflow: hidden; }
+        .feature-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--orange), var(--orange-mid)); opacity: 0; transition: opacity 0.3s; }
+        .feature-card:hover { transform: translateY(-4px); box-shadow: var(--card-shadow); border-color: rgba(244,115,28,0.2); }
+        .feature-card:hover::before { opacity: 1; }
+        .feature-icon { width: 52px; height: 52px; border-radius: 14px; background: var(--orange-light); display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 20px; }
+        .feature-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 10px; color: var(--text); }
+        .feature-desc { font-size: 0.9rem; color: var(--muted); line-height: 1.65; }
+        .how { background: linear-gradient(180deg, #fff8f4 0%, var(--bg) 100%); }
+        .steps { display: flex; flex-direction: column; gap: 0; max-width: 700px; margin: 0 auto; }
+        .step { display: flex; gap: 28px; align-items: flex-start; padding: 28px 0; position: relative; }
+        .step:not(:last-child)::after { content: ''; position: absolute; left: 22px; top: 72px; width: 2px; height: calc(100% - 44px); background: linear-gradient(180deg, var(--orange) 0%, transparent 100%); opacity: 0.3; }
+        .step-num { flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--orange), var(--orange-dark)); color: white; font-weight: 800; font-size: 1rem; display: flex; align-items: center; justify-content: center; font-family: 'Sora', sans-serif; box-shadow: 0 4px 12px rgba(244,115,28,0.3); }
+        .step-content h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; }
+        .step-content p { font-size: 0.9rem; color: var(--muted); line-height: 1.65; }
+        .cta { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%); padding: 80px 5%; text-align: center; position: relative; overflow: hidden; }
+        .cta::before { content: ''; position: absolute; top: -100px; left: 50%; transform: translateX(-50%); width: 500px; height: 500px; border-radius: 50%; background: radial-gradient(circle, rgba(244,115,28,0.15) 0%, transparent 70%); }
+        .cta-content { position: relative; z-index: 1; }
+        .cta h2 { font-family: 'Sora', sans-serif; font-size: clamp(1.8rem, 3.5vw, 2.8rem); color: white; font-weight: 700; margin-bottom: 16px; }
+        .cta h2 span { color: var(--orange); }
+        .cta p { color: rgba(255,255,255,0.65); font-size: 1rem; max-width: 480px; margin: 0 auto 36px; line-height: 1.7; }
+        .cta-buttons { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+        .cta-btn { padding: 14px 30px; border-radius: 50px; font-weight: 700; font-size: 0.95rem; text-decoration: none; transition: all 0.25s; display: inline-flex; align-items: center; gap: 8px; }
+        .cta-btn-primary { background: var(--orange); color: white; box-shadow: 0 4px 18px rgba(244,115,28,0.4); }
+        .cta-btn-primary:hover { background: var(--orange-dark); transform: translateY(-2px); }
+        .cta-btn-ghost { border: 1.5px solid rgba(255,255,255,0.3); color: white; }
+        .cta-btn-ghost:hover { background: rgba(255,255,255,0.1); }
+        footer { background: var(--navy); color: white; padding: 56px 5% 28px; }
+        .footer-grid { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 40px; margin-bottom: 48px; }
+        .footer-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+        .footer-logo-icon { width: 38px; height: 38px; border-radius: 9px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .footer-logo-icon img { width: 100%; height: 100%; object-fit: contain; }
+        .footer-logo-text { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 0.95rem; }
+        .footer-logo-text span { color: var(--orange); }
+        .footer-brand-desc { font-size: 0.88rem; color: rgba(255,255,255,0.55); line-height: 1.7; }
+        .footer-col h4 { font-size: 0.85rem; font-weight: 700; margin-bottom: 18px; letter-spacing: 0.05em; color: rgba(255,255,255,0.9); text-transform: uppercase; }
+        .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+        .footer-col ul a { font-size: 0.88rem; color: rgba(255,255,255,0.55); text-decoration: none; transition: color 0.2s; cursor: pointer; }
+        .footer-col ul a:hover { color: var(--orange); }
+        .footer-bottom { border-top: 1px solid rgba(255,255,255,0.08); padding-top: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+        .footer-bottom p { font-size: 0.83rem; color: rgba(255,255,255,0.4); }
+        .footer-bottom a { color: var(--orange); text-decoration: none; }
+        .footer-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(244,115,28,0.15); border: 1px solid rgba(244,115,28,0.3); color: var(--orange-mid); font-size: 0.78rem; font-weight: 600; padding: 4px 12px; border-radius: 20px; }
+        .popup-overlay { display: none; position: fixed; inset: 0; z-index: 999; background: rgba(0,0,0,0.55); backdrop-filter: blur(4px); align-items: center; justify-content: center; }
+        .popup-overlay.active { display: flex; }
+        .popup-box { background: white; border-radius: 24px; padding: 2rem; width: 100%; max-width: 380px; margin: 1rem; box-shadow: 0 24px 64px rgba(0,0,0,0.2); animation: popup-in 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+        @keyframes popup-in { from { opacity:0; transform: scale(0.88) translateY(16px); } to { opacity:1; transform: scale(1) translateY(0); } }
+        .popup-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+        .popup-title { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 1.2rem; color: var(--text); }
+        .popup-close { width: 32px; height: 32px; border-radius: 50%; background: var(--bg); border: none; cursor: pointer; font-size: 1rem; color: var(--muted); display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+        .popup-close:hover { background: #fee2e2; color: #ef4444; }
+        .popup-sub { font-size: 0.875rem; color: var(--muted); margin-bottom: 1.5rem; }
+        .popup-options { display: flex; flex-direction: column; gap: 0.75rem; }
+        .popup-btn { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; border-radius: 14px; text-decoration: none; border: 1.5px solid var(--border); transition: all 0.2s; cursor: pointer; background: white; }
+        .popup-btn:hover { transform: translateY(-2px); }
+        .popup-btn-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+        .popup-btn-text { flex: 1; text-align: left; }
+        .popup-btn-title { font-weight: 700; font-size: 0.95rem; color: var(--text); display: block; }
+        .popup-btn-detail { font-size: 0.78rem; color: var(--muted); display: block; margin-top: 2px; }
+        .btn-wa { border-color: #dcfce7; }
+        .btn-wa:hover { border-color: #22c55e; box-shadow: 0 6px 20px rgba(34,197,94,0.15); }
+        .btn-wa .popup-btn-icon { background: #f0fdf4; }
+        .btn-email { border-color: #dbeafe; }
+        .btn-email:hover { border-color: #3b82f6; box-shadow: 0 6px 20px rgba(59,130,246,0.15); }
+        .btn-email .popup-btn-icon { background: #eff6ff; }
+        @media (max-width: 900px) {
+          .hero { flex-direction: column; text-align: center; padding: 60px 5% 40px; }
+          .hero-visual { flex: none; justify-content: center; padding-right: 0; }
+          .hero-stats { justify-content: center; }
+          .hero-actions { justify-content: center; }
+          .footer-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 600px) {
+          .footer-grid { grid-template-columns: 1fr; }
+          nav .nav-link { display: none; }
+        }
+      </style>
+    </head>
+    <body>
+    
+    <div class="popup-overlay" id="popupHubungi">
+      <div class="popup-box">
+        <div class="popup-header">
+          <span class="popup-title">&#x1F4AC; Hubungi Kami</span>
+          <button class="popup-close" onclick="tutupPopup()">&#x2715;</button>
+        </div>
+        <p class="popup-sub">Pilih cara yang paling nyaman untuk menghubungi kami.</p>
+        <div class="popup-options">
+          <a href="https://wa.me/628111056990" target="_blank" class="popup-btn btn-wa">
+            <div class="popup-btn-icon">&#x1F4AC;</div>
+            <div class="popup-btn-text">
+              <span class="popup-btn-title">WhatsApp</span>
+              <span class="popup-btn-detail">+62 811-1056-9900</span>
+            </div>
+            <span style="color:var(--muted);font-size:1rem">&#x2192;</span>
+          </a>
+          <a href="mailto:gustiarthasejahtera@gmail.com" class="popup-btn btn-email">
+            <div class="popup-btn-icon">&#x2709;&#xFE0F;</div>
+            <div class="popup-btn-text">
+              <span class="popup-btn-title">Email</span>
+              <span class="popup-btn-detail">gustiarthasejahtera@gmail.com</span>
+            </div>
+            <span style="color:var(--muted);font-size:1rem">&#x2192;</span>
+          </a>
+        </div>
+      </div>
+    </div>
+    
+    <nav>
+      <a href="#" class="nav-logo">
+        <div class="nav-logo-icon"><img src="https://koperasi.coglinetech.com/assets/logo.png" alt="Logo Koperasi GAS"></div>
+        <div class="nav-logo-text">Koperasi Gusti Artha Sejahtera</div>
+      </a>
+      <div class="nav-links">
+        <a href="#fitur" class="nav-link">Fitur</a>
+        <a href="panduan.html" class="nav-link">Panduan</a>
+        <a href="#kontak" class="nav-link">Dukungan</a>
+        <a href="https://koperasi.coglinetech.com/gas_web/login/" target="_blank" class="nav-btn btn-outline">&#x1F510; Login Admin</a>
+        <a href="https://app.coglinetech.com/apps/koperasi-gusti-artha-sejahtera" target="_blank" class="nav-btn btn-solid">&#x1F4F2; Mobile Anggota</a>
+      </div>
+    </nav>
+    
+    <section class="hero">
+      <div class="hero-content">
+        <div class="hero-badge">Aplikasi Resmi Koperasi Gusti Artha Sejahtera</div>
+        <h1 class="hero-title">
+          Anggota Koperasi
+          <span class="accent">Gusti Artha Sejahtera</span>
+        </h1>
+        <p class="hero-sub">Kelola simpanan, cek tagihan, ajukan pinjaman, dan pantau riwayat transaksi koperasi Anda &mdash; semua dalam satu aplikasi yang mudah digunakan.</p>
+        <div class="hero-actions">
+          <a href="https://app.coglinetech.com/apps/koperasi-gusti-artha-sejahtera" target="_blank" class="hero-btn-primary">&#x1F4F2; Unduh Aplikasi</a>
+          <a href="#fitur" class="hero-btn-secondary">&#x2736; Lihat Fitur</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-item"><span class="stat-num">500+</span><span class="stat-label">Anggota Aktif</span></div>
+          <div class="stat-item"><span class="stat-num">Rp 500jt+</span><span class="stat-label">Dana Dikelola</span></div>
+          <div class="stat-item"><span class="stat-num">99%</span><span class="stat-label">Uptime Layanan</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="phone-wrap">
+          <div class="phone-shadow"></div>
+          <div class="phone-real">
+            <div class="phone-real-inner">
+              <div class="phone-real-notch"></div>
+              <img src="https://koperasi.coglinetech.com/assets/dashboard.jpg" alt="Screenshot Aplikasi Koperasi GAS" />
+            </div>
+            <div class="phone-real-glow"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <section class="features" id="fitur">
+      <div class="section-header">
+        <span class="section-label">Fitur Unggulan</span>
+        <h2 class="section-title">Semua kebutuhan koperasi Anda<br>dalam satu aplikasi</h2>
+        <p class="section-desc">Mudah, cepat, dan transparan &mdash; kelola keuangan koperasi kapan saja dan di mana saja.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card"><div class="feature-icon">&#x1F464;</div><h3 class="feature-title">Informasi Anggota</h3><p class="feature-desc">Lihat detail akun, status keanggotaan aktif, saldo simpanan, dan rekap data koperasi Anda secara real-time.</p></div>
+        <div class="feature-card"><div class="feature-icon">&#x1F4B3;</div><h3 class="feature-title">Cek Tagihan &amp; Simpanan</h3><p class="feature-desc">Pantau tagihan bulanan, tanggal jatuh tempo, saldo simpanan wajib &amp; pokok kapan saja dengan mudah.</p></div>
+        <div class="feature-card"><div class="feature-icon">&#x1F550;</div><h3 class="feature-title">Riwayat Transaksi</h3><p class="feature-desc">Akses riwayat pembayaran dan transaksi simpan-pinjam lengkap untuk keperluan arsip atau verifikasi.</p></div>
+        <div class="feature-card"><div class="feature-icon">&#x1F4E3;</div><h3 class="feature-title">Ajukan Pengaduan</h3><p class="feature-desc">Laporkan kendala atau pertanyaan seputar layanan koperasi langsung dari aplikasi dan pantau status penanganannya.</p></div>
+      </div>
+    </section>
+    
+    <section class="how" id="cara-kerja">
+      <div style="display:flex; gap:60px; align-items:flex-start; flex-wrap:wrap;">
+        <div style="flex:1; min-width:260px;">
+          <span class="section-label">Cara Menggunakan</span>
+          <h2 class="section-title">Mulai dalam 3 langkah mudah</h2>
+          <p class="section-desc">Tidak perlu ribet. Daftar, masuk, dan nikmati semua fitur koperasi digital Anda.</p>
+        </div>
+        <div class="steps" style="flex:1.4; min-width:300px;">
+          <div class="step"><div class="step-num">1</div><div class="step-content"><h3>Unduh &amp; Daftar Akun</h3><p>Download aplikasi Anggota Koperasi Gusti Artha Sejahtera di Google Play atau App Store. Daftarkan diri dengan nomor anggota Anda.</p></div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-content"><h3>Aktivasi &amp; Login</h3><p>Aktivasi akun dengan Nomor HP melalui halaman Aktivasi. Masuk dengan Nomor HP dan kata sandi yang sudah dibuat.</p></div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-content"><h3>Kelola Keuangan Koperasi</h3><p>Cek tagihan, bayar simpanan, pantau saldo, dan akses semua layanan koperasi dalam genggaman tangan.</p></div></div>
+        </div>
+      </div>
+    </section>
+    
+    <section class="cta" id="unduh">
+      <div class="cta-content">
+        <h2>Siap bergabung dengan<br><span>Koperasi Gusti Artha Sejahtera?</span></h2>
+        <p>Unduh aplikasi sekarang dan rasakan kemudahan mengelola koperasi di mana saja dan kapan saja.</p>
+        <div class="cta-buttons">
+          <a href="https://app.coglinetech.com/apps/koperasi-gusti-artha-sejahtera" target="_blank" class="cta-btn cta-btn-primary">&#x1F4F2; Unduh Aplikasi</a>
+          <a href="https://koperasi.coglinetech.com/gas_web/login/" target="_blank" class="cta-btn cta-btn-ghost">&#x1F510; Login Admin</a>
+        </div>
+      </div>
+    </section>
+    
+    <footer id="kontak">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-logo">
+            <div class="footer-logo-icon"><img src="https://koperasi.coglinetech.com/assets/logo.png" alt="Logo Koperasi GAS"></div>
+            <span class="footer-logo-text">Koperasi <span>Gusti Artha Sejahtera</span></span>
+          </div>
+          <p class="footer-brand-desc">Aplikasi mobile resmi untuk anggota Koperasi Gusti Artha Sejahtera. Kelola simpanan, cek tagihan, dan pantau transaksi dengan mudah.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Informasi</h4>
+          <ul>
+            <li><a href="https://koperasi.coglinetech.com/privacy-policy.php" target="_blank">Privasi &amp; Keamanan</a></li>
+            <li><a href="panduan.html">Panduan Penggunaan</a></li>
+            <li><a href="syarat.html">Syarat &amp; Ketentuan</a></li>
+            <li><a href="tentang.html">Tentang Koperasi</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Fitur Aplikasi</h4>
+          <ul>
+            <li><a href="#">Informasi Anggota</a></li>
+            <li><a href="#">Cek Tagihan &amp; Simpanan</a></li>
+            <li><a href="#">Riwayat Transaksi</a></li>
+            <li><a href="#">Ajukan Pengaduan</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Dukungan</h4>
+          <ul>
+            <li><a onclick="bukaPopup()" href="#">Hubungi Kami</a></li>
+            <li><a href="https://koperasi.coglinetech.com/gas_web/login/" target="_blank">Hapus Akun</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 Koperasi Gusti Artha Sejahtera. Hak cipta dilindungi.</p>
+      </div>
+    </footer>
+    
+    <script>
+      function bukaPopup() {
+        document.getElementById('popupHubungi').classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+      function tutupPopup() {
+        document.getElementById('popupHubungi').classList.remove('active');
+        document.body.style.overflow = '';
+      }
+      document.getElementById('popupHubungi').addEventListener('click', function(e) {
+        if (e.target === this) tutupPopup();
+      });
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') tutupPopup();
+      });
+    </script>
+    </body>
+    </html>

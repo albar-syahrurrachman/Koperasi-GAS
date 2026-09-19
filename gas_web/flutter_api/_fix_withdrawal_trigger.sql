@@ -1,0 +1,24 @@
+USE tabungan;
+DROP TRIGGER IF EXISTS cek_saldo_sebelum_cair;
+DROP TRIGGER IF EXISTS trg_tab_keluar_before_insert;
+DROP TRIGGER IF EXISTS trg_tabungan_keluar_before_insert;
+DROP TRIGGER IF EXISTS trg_tabungan_keluar_before_insert_guard;
+DELIMITER $$
+CREATE TRIGGER trg_tabungan_keluar_before_insert_guard
+BEFORE INSERT ON tabungan_keluar
+FOR EACH ROW
+BEGIN
+  DECLARE total_masuk DECIMAL(20,2) DEFAULT 0;
+  IF NEW.jumlah IS NULL OR NEW.jumlah <= 0 THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Jumlah penarikan harus lebih dari 0';
+  END IF;
+  SELECT COALESCE(SUM(jumlah),0) INTO total_masuk
+  FROM tabungan_masuk
+  WHERE id_pengguna = NEW.id_pengguna
+    AND id_jenis_tabungan = NEW.id_jenis_tabungan
+    AND (status IS NULL OR status = 'berhasil');
+  IF NEW.jumlah > total_masuk THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Saldo tabungan tidak mencukupi';
+  END IF;
+END$$
+DELIMITER ;

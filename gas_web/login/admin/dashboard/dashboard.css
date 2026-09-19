@@ -1,0 +1,568 @@
+.bi {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Currency Styling */
+.currency-value {
+  color: #000000;
+  font-weight: 500;
+}
+
+.currency-prefix {
+  color: #000000;
+  font-weight: 500;
+}
+
+/* Remove default browser margins so header is flush to top */
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+/* Hide scrollbar for dashboard content */
+main {
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: calc(100vh - 68px);
+  display: block;
+  position: relative;
+  height: auto;
+  -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+}
+
+/* Fix row spacing to prevent scroll issues */
+.row:last-child {
+  margin-bottom: 3rem; /* Extra space at end for bottom padding */
+}
+
+/*
+ * Sidebar
+ */
+
+@media (min-width: 768px) {
+  .sidebar .offcanvas-lg {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 48px;
+  }
+  .navbar-search {
+    display: block;
+  }
+}
+
+.sidebar .nav-link {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.sidebar .nav-link.active {
+  color: #ff4c00;
+}
+
+.sidebar-heading {
+  font-size: 0.75rem;
+}
+
+/*
+ * Navbar
+ */
+
+.navbar-brand {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+  background-color: transparent; /* remove dark strip */
+  box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.06);
+}
+
+.navbar .form-control {
+  padding: 0.75rem 1rem;
+}
+
+/* Brand / header tweaks */
+:root {
+  --orange: #FF4D00;
+  --muted-text: #6B7280;
+  --border: #EEEEEE;
+  --muted-bg: #F5F5F5;
+  --header-bg: #2b2740;
+}
+.navbar {
+  background: var(--header-bg) !important;
+  align-items: flex-start;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  position: sticky;
+  top: 0;
+  z-index: 1050;
+}
+.navbar .navbar-brand img {
+  height: 56px;
+}
+.navbar .navbar-brand {
+  background: transparent !important;
+  padding: 6px 10px;
+  border-radius: 4px;
+}
+
+/* header contrast */
+.navbar .navbar-brand .text-white,
+.navbar .navbar-brand span {
+  color: #fff !important;
+}
+.navbar .nav-link,
+.navbar .navbar-text {
+  color: rgba(255, 255, 255, 0.95);
+}
+.navbar .dropdown-item {
+  color: #1f2937 !important;
+}
+.navbar .btn-outline-secondary {
+  color: rgba(255, 255, 255, 0.9);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.navbar .dropdown-menu {
+  background: #ffffff;
+  color: #1f2937;
+}
+
+/* Layout */
+body {
+  background: #F5F5F5;
+  color: #1A1A1A;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* Sidebar styling improvements */
+.sidebar {
+  background: #fff;
+  border-right: 1px solid var(--border);
+  min-height: calc(100vh - 64px);
+  padding-top: 18px;
+}
+.sidebar .offcanvas-body {
+  padding: 0;
+}
+.sidebar .nav-link {
+  color: var(--muted-text);
+  padding: 12px 18px;
+  margin: 6px 12px;
+  border-radius: 8px;
+  transition: all 0.18s ease;
+  position: relative;
+}
+.sidebar .nav-link i {
+  font-size: 18px;
+  margin-right: 10px;
+  color: #9aa4b2;
+}
+.sidebar .nav-link:hover {
+  background: rgba(255, 107, 0, 0.06);
+  color: var(--orange);
+  transform: translateX(3px);
+}
+
+/* thin orange indicator on the left for active item */
+.sidebar .nav-link.active {
+  background: #fff;
+  color: var(--orange) !important;
+  box-shadow: none;
+}
+.sidebar .nav-link.active::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  bottom: 8px;
+  width: 4px;
+  background: linear-gradient(180deg, var(--orange), #ff8533);
+  border-radius: 4px;
+}
+.sidebar .nav-link.active .fe,
+.sidebar .nav-link.active .zmdi,
+.sidebar .nav-link.active i {
+  color: var(--orange) !important;
+}
+
+/* Make the dashboard button look like a pill while keeping the indicator */
+.sidebar .nav-link.d-flex.align-items-center.gap-2.active {
+  background: linear-gradient(90deg, var(--orange), #ff8533);
+  color: #fff !important;
+}
+.sidebar .nav-link.d-flex.align-items-center.gap-2.active::before {
+  display: none;
+}
+
+/* Cards + stat visuals */
+.card {
+  border: 1px solid rgba(0,0,0,0.05);
+  border-radius: 16px; /* updated radius */
+  background: #FFFFFF;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 28px rgba(0,0,0,0.12);
+}
+
+/* transaction summary card tweaks */
+.transaction-card {
+  transition: box-shadow 0.3s ease;
+}
+.transaction-card:hover {
+  /* slightly stronger shadow for interactivity */
+  box-shadow: 0 10px 32px rgba(0,0,0,0.14);
+}
+
+/* type-specific accents */
+.transaction-card.deposit { border-left-color: #16a34a !important; }
+.transaction-card.withdraw { border-left-color: #dc2626 !important; }
+.transaction-card.transfer { border-left-color: #ea580c !important; }
+.transaction-card.loan_disbursed { border-left-color: #6d28d9 !important; }
+.transaction-card.loan_payments { border-left-color: #8b5cf6 !important; }
+
+.transaction-card.deposit .icon-size { color: #16a34a; }
+.transaction-card.withdraw .icon-size { color: #dc2626; }
+.transaction-card.transfer .icon-size { color: #ea580c; }
+.transaction-card.loan_disbursed .icon-size { color: #6d28d9; }
+.transaction-card.loan_payments .icon-size { color: #8b5cf6; }
+
+/* icon coloring follows the accent instead of generic text-* classes */
+.transaction-card.deposit .icon-size { color: #16a34a; }
+.transaction-card.withdraw .icon-size { color: #dc2626; }
+.transaction-card.transfer .icon-size { color: #ea580c; }
+
+/* header area: divider and sizing */
+.transaction-card .card-widget h2 {
+  font-size: 1.5rem; /* roughly tailwind text-2xl */
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.transaction-card .card-widget h2 .icon-size {
+  font-size: 2rem; /* slightly larger icon to balance */
+  line-height: 1;
+}
+
+/* data rows */
+.transaction-card .transaction-row:hover {
+  background: #f9fafb;
+}
+.transaction-card .transaction-row .value {
+  font-weight: 600;
+}
+.transaction-card.deposit .transaction-row .value { color: #16a34a; }
+.transaction-card.withdraw .transaction-row .value { color: #dc2626; }
+.transaction-card.transfer .transaction-row .value { color: #ea580c; }
+
+/* stat cards */
+.stat-card {
+  padding: 24px;
+  border: 1px solid rgba(0,0,0,0.05);
+  border-radius: 16px;
+  background: #ffffff;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: center;
+  min-height: 90px;
+}
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 28px rgba(0,0,0,0.12);
+}
+.stat-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  padding: 0;
+  background: linear-gradient(135deg, #FF4D00, #FF7A00);
+  color: #fff;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+.stat-card-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+.stat-card-title {
+  font-size: 0.75rem;
+  color: #6B7280;
+  margin: 0;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.stat-card-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #1A1A1A;
+  margin: 0;
+}
+.stat-card-change {
+  font-size: 0.8rem;
+  color: #6B7280;
+}
+
+/* Navbar small helpers */
+.navbar .btn-outline-secondary {
+  color: var(--muted-text);
+  border-color: var(--border);
+}
+
+/* Dashboard header/title */
+.dashboard-title {
+  font-weight: 700;
+  margin: 0;
+  color: #1A1A1A;
+  font-size: 28px;
+  letter-spacing: -0.5px;
+  display: inline-block;
+  padding-bottom: 4px;
+  /* use the orange variable so it matches the app theme */
+  border-bottom: 2px solid var(--orange);
+}
+.dashboard-subtitle {
+  font-size: 14px;
+  color: #6B7280;
+  margin: 8px 0 0 0;
+  letter-spacing: 0.3px;
+}
+
+/* transaction rows */
+.transaction-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #F9F9F9;
+}
+.transaction-row:last-child {
+  border-bottom: none;
+}
+.transaction-row .label {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #1A1A1A;
+}
+.transaction-row .value {
+  font-weight: 600;
+  color: #1A1A1A;
+}
+
+/* chart card header styling */
+.card-header {
+  background: #ffffff;
+  border-bottom: 1px solid #F0F0F0;
+  font-weight: 600;
+}
+.card-header .card-title {
+  margin: 0;
+  color: #1A1A1A;
+}
+
+/* Chart Cards Styling */
+.chart-card {
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  border-radius: 16px;
+  background: #FFFFFF;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.chart-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
+}
+
+.chart-card .card-header {
+  background: #ffffff;
+  border-bottom: 1px solid #F0F0F0;
+  font-weight: 600;
+  padding: 20px 24px;
+}
+
+.chart-card .card-header h5 {
+  margin: 0;
+  color: #1A1A1A;
+  font-size: 16px;
+}
+
+.chart-card .card-body {
+  padding: 24px;
+  position: relative;
+}
+
+.btn-group-sm {
+  gap: 6px;
+}
+
+.btn-group-sm .btn {
+  padding: 6px 12px;
+  font-size: 12px;
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+.btn-outline-secondary {
+  color: #6B7280;
+  border-color: #E5E7EB;
+}
+
+.btn-outline-secondary:hover {
+  background-color: #F3F4F6;
+  border-color: #D1D5DB;
+  color: #374151;
+}
+
+.btn-check:checked + .btn-outline-secondary {
+  background-color: #FF4D00;
+  color: #FFF;
+  border-color: #FF4D00;
+}
+
+/* scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--orange);
+  border-radius: 8px;
+}
+
+@media (max-width: 991px) {
+  .sidebar {
+    position: relative;
+    min-height: auto;
+  }
+  .navbar .navbar-brand span {
+    display: none;
+  }
+}
+
+/* Left orange panel enhancements for login/hero areas */
+.left-panel,
+.auth-left,
+.login-left,
+.hero-left {
+  --lg1: #FF7A00;
+  --lg2: #FF4D00;
+  background: linear-gradient(180deg, var(--lg1), var(--lg2));
+  position: relative;
+  overflow: visible;
+}
+
+/* Create a decorative upward-pointing corner on the top-left */
+.left-panel::before,
+.auth-left::before,
+.login-left::before,
+.hero-left::before {
+  content: "";
+  position: absolute;
+  top: -44px;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-left: 0 solid transparent;
+  border-right: 140px solid transparent;
+  border-bottom: 44px solid var(--lg2);
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.08));
+  transform-origin: left top;
+}
+
+/* Fallback small triangle for very small screens */
+@media (max-width: 480px) {
+  .left-panel::before,
+  .auth-left::before,
+  .login-left::before,
+  .hero-left::before {
+    border-right: 90px solid transparent;
+    border-bottom: 30px solid var(--lg2);
+    top: -30px;
+  }
+}
+
+/* Logo float animation + shadow */
+.left-panel .brand-logo,
+.auth-left .brand-logo,
+.login-left .brand-logo,
+.hero-left .brand-logo,
+.left-panel .logo,
+.auth-left .logo,
+.login-left .logo,
+.hero-left .logo {
+  display: block;
+  margin: 36px auto 20px auto;
+  text-align: center;
+  will-change: transform;
+  animation: gas-logo-float 4s ease-in-out infinite;
+}
+
+.left-panel .brand-logo img,
+.auth-left .brand-logo img,
+.login-left .brand-logo img,
+.hero-left .brand-logo img,
+.left-panel .logo img,
+.auth-left .logo img,
+.login-left .logo img,
+.hero-left .logo img {
+  max-width: 72%;
+  height: auto;
+  display: inline-block;
+  border-radius: 10px;
+  box-shadow: 0 18px 30px rgba(17, 24, 39, 0.16),
+    0 6px 12px rgba(255, 107, 0, 0.08) inset;
+}
+
+@keyframes gas-logo-float {
+  0% {
+    transform: translateY(0) rotate(-0.5deg);
+  }
+  25% {
+    transform: translateY(-6px) rotate(0.2deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(0.6deg);
+  }
+  75% {
+    transform: translateY(-6px) rotate(0.2deg);
+  }
+  100% {
+    transform: translateY(0) rotate(-0.5deg);
+  }
+}
+
+/* gentle glow under the logo using pseudo-element */
+.left-panel .brand-logo::after,
+.auth-left .brand-logo::after,
+.login-left .brand-logo::after,
+.hero-left .brand-logo::after,
+.left-panel .logo::after,
+.auth-left .logo::after,
+.login-left .logo::after,
+.hero-left .logo::after {
+  content: "";
+  display: block;
+  width: 60%;
+  height: 14px;
+  margin: 10px auto 0 auto;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 138, 64, 0.22),
+    rgba(255, 138, 64, 0) 60%
+  );
+  filter: blur(8px);
+  border-radius: 50%;
+}

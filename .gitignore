@@ -1,0 +1,27 @@
+# Flutter
+build/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+android/.gradle/
+android/app/build/
+
+# PHP / Composer
+vendor/
+
+# Node
+node_modules/
+
+# Environment & logs
+.env
+*.log
+
+# Editor
+.idea/
+*.iml
+
+gas_web/config/fonnte_constants.php
+gas_web/koneksi/config.php
+
+gas_web/backup_database/

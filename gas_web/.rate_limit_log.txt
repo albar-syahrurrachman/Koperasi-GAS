@@ -1,0 +1,9 @@
+2026-01-19 12:01:57 | RATE_LIMITED phone=6281990608817 elapsed=2s retry_after=58s
+2026-02-13 04:06:27 | RATE_LIMITED phone=6281990608817 elapsed=36s retry_after=24s
+2026-02-14 13:57:13 | RATE_LIMITED phone=6281990608817 elapsed=30s retry_after=30s
+2026-07-14 08:45:48 | RATE_LIMITED phone=6281321117047 elapsed=5s retry_after=55s
+2026-08-07 10:18:09 | RATE_LIMITED phone=6285871190955 elapsed=32s retry_after=28s
+2026-08-15 11:09:33 | RATE_LIMITED phone=628111012123 elapsed=3s retry_after=57s
+2026-08-18 13:56:09 | RATE_LIMITED phone=6281990608817 elapsed=25s retry_after=35s
+2026-08-18 13:56:19 | RATE_LIMITED phone=6281990608817 elapsed=35s retry_after=25s
+2026-09-08 11:49:28 | RATE_LIMITED phone=628111012123 elapsed=9s retry_after=51s

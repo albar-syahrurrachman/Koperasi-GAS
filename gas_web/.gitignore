@@ -1,0 +1,10 @@
+/vendor/
+/composer.lock
+/logs/
+/.vscode/
+*.log
+.env
+firebase-adminsdk.json
+firebase_config.php
+*.env.local
+*.env.*.local

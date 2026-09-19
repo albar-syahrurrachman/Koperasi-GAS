@@ -1,0 +1,79 @@
+name: tabungan
+description: "A new Flutter project."
+publish_to: 'none'
+
+version: 2.0.0+1
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  google_fonts: ^6.2.1
+  get: ^4.6.6
+  intl: ^0.19.0
+  fluttertoast: ^8.2.4
+  shared_preferences: ^2.2.3
+  flutter_dotenv: ^5.1.0
+  camera: ^0.10.0+1
+  image_picker: ^1.0.7
+  image: ^4.1.17
+  qr_flutter: ^4.1.0
+  mobile_scanner: ^3.5.5
+  http: ^1.6.0
+  url_launcher: ^6.2.6
+  curved_navigation_bar: ^1.0.3
+  permission_handler: ^12.0.1
+  flutter_contacts: ^1.1.9
+  path_provider: ^2.0.12
+  provider: ^6.1.5+1
+  share_plus: ^12.0.1
+
+  # Firebase Push Notification
+  firebase_core: ^3.6.0
+  firebase_messaging: ^15.1.3
+  flutter_local_notifications: ^17.2.4
+  phosphor_flutter: ^2.1.0
+  iconsax_flutter: ^1.0.1
+  carousel_slider: ^5.1.2
+  shimmer: ^3.0.0
+  cached_network_image: ^3.3.1
+  package_info_plus: ^9.0.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.13.1
+  change_app_package_name: ^1.5.0
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/logo.png"
+  min_sdk_android: 21
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - .env
+    - assets/logo.png
+    - assets/logo_gusti.png
+    - assets/logo gas warna putih.png
+    - assets/logo gas hitam.png
+    - assets/slide1.png
+    - assets/slide2.png
+    - assets/slide3.png
+    - assets/slide4.png
+    - assets/Donate.png
+    - assets/qris.png
+    - assets/Request Money.png
+    - assets/Exchange.png
+    - assets/cslogin.png
+    - assets/icons/facebook.png
+    - assets/icons/instagram.png
+    - assets/icons/linkedin.png
