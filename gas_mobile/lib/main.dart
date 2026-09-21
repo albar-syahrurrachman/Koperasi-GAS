@@ -111,16 +111,16 @@ Future<void> _showLocalNotificationStatic(RemoteMessage message) async {
   const AndroidInitializationSettings androidSettings =
       AndroidInitializationSettings('@mipmap/ic_launcher');
   await plugin.initialize(
-    const InitializationSettings(android: androidSettings),
+    settings: const InitializationSettings(android: androidSettings),
   );
   final data = message.data;
   final title = _resolveNotificationTitle(message);
   final body = _resolveNotificationBody(message);
   await plugin.show(
-    message.hashCode,
-    title,
-    body,
-    NotificationDetails(
+    id: message.hashCode,
+    title: title,
+    body: body,
+    notificationDetails: NotificationDetails(
       android: AndroidNotificationDetails(
         'high_importance_channel',
         'Notifikasi Penting',
@@ -129,7 +129,9 @@ Future<void> _showLocalNotificationStatic(RemoteMessage message) async {
         styleInformation: BigTextStyleInformation(body.toString()),
         importance: Importance.max,
         priority: Priority.high,
-        sound: RawResourceAndroidNotificationSound('notif_transaksi_user'), // ✅ custom sound
+        sound: RawResourceAndroidNotificationSound(
+          'notif_transaksi_user',
+        ), // ✅ custom sound
         playSound: true,
         enableVibration: true,
       ),
@@ -176,7 +178,7 @@ Future<void> _initializeLocalNotifications() async {
   );
 
   await _localNotificationsPlugin.initialize(
-    initializationSettings,
+    settings: initializationSettings,
     onDidReceiveNotificationResponse: (NotificationResponse response) {
       debugPrint('Notification tapped: ${response.payload}');
       _handleNotificationTap(response.payload);
@@ -193,7 +195,9 @@ Future<void> _initializeLocalNotifications() async {
           'Notifikasi Penting',
           description: 'Channel notifikasi utama',
           importance: Importance.max,
-          sound: RawResourceAndroidNotificationSound('notif_transaksi_user'), // ✅ custom sound
+          sound: RawResourceAndroidNotificationSound(
+            'notif_transaksi_user',
+          ), // ✅ custom sound
           playSound: true,
           enableVibration: true,
         ),
@@ -330,10 +334,10 @@ Future<void> _showLocalNotification(RemoteMessage message) async {
   final title = _resolveNotificationTitle(message);
   final body = _resolveNotificationBody(message);
   await _localNotificationsPlugin.show(
-    message.hashCode,
-    title,
-    body,
-    NotificationDetails(
+    id: message.hashCode,
+    title: title,
+    body: body,
+    notificationDetails: NotificationDetails(
       android: AndroidNotificationDetails(
         'high_importance_channel',
         'Notifikasi Penting',
@@ -342,7 +346,9 @@ Future<void> _showLocalNotification(RemoteMessage message) async {
         styleInformation: BigTextStyleInformation(body.toString()),
         importance: Importance.max,
         priority: Priority.high,
-        sound: RawResourceAndroidNotificationSound('notif_transaksi_user'), // ✅ custom sound
+        sound: RawResourceAndroidNotificationSound(
+          'notif_transaksi_user',
+        ), // ✅ custom sound
         playSound: true,
         enableVibration: true,
       ),

@@ -72,25 +72,15 @@ class _PindaiPageState extends State<PindaiPage> {
       _isProcessing = true;
       await _controller.stop();
 
-      final completer = Completer<BarcodeCapture?>();
-      final StreamSubscription<BarcodeCapture> subscription = _controller.barcodes.listen((capture) {
-        if (!completer.isCompleted) {
-          completer.complete(capture);
-        }
-      });
-
-      final bool found = await _controller.analyzeImage(picked.path);
-
-      BarcodeCapture? capture;
-      if (found) {
-        capture = await completer.future.timeout(const Duration(seconds: 2), onTimeout: () => null);
-      }
-
-      await subscription.cancel();
+      final BarcodeCapture? capture = await _controller.analyzeImage(
+        picked.path,
+      );
       if (!mounted) return;
 
       if (capture == null || capture.barcodes.isEmpty) {
-        NotificationHelper.showInfo('QR tidak ditemukan pada gambar yang dipilih.');
+        NotificationHelper.showInfo(
+          'QR tidak ditemukan pada gambar yang dipilih.',
+        );
         return;
       }
 
@@ -103,7 +93,9 @@ class _PindaiPageState extends State<PindaiPage> {
       await _processScannedQr(raw);
     } catch (_) {
       if (!mounted) return;
-      NotificationHelper.showError('Gagal membaca QR dari galeri. Coba pilih gambar lain.');
+      NotificationHelper.showError(
+        'Gagal membaca QR dari galeri. Coba pilih gambar lain.',
+      );
     } finally {
       _isProcessing = false;
       if (mounted) {
@@ -162,12 +154,15 @@ class _PindaiPageState extends State<PindaiPage> {
       // Get current authenticated user (payer)
       final currentUser = await EventPref.getUser();
       if (currentUser == null || currentUser.id == null) {
-        NotificationHelper.showError('User tidak ditemukan. Silakan login ulang.');
+        NotificationHelper.showError(
+          'User tidak ditemukan. Silakan login ulang.',
+        );
         return;
       }
 
       // Ask user to confirm the payment before calling backend
-      final bool confirmed = await showDialog<bool>(
+      final bool confirmed =
+          await showDialog<bool>(
             context: context,
             barrierDismissible: false,
             builder: (_) => AlertDialog(
@@ -235,7 +230,11 @@ class _PindaiPageState extends State<PindaiPage> {
         // Change base URL in `lib/config/api.dart` or set `API_BASE_URL` in your .env to override.
 
         final resp = await http
-            .post(uri, headers: {'Content-Type': 'application/json'}, body: jsonEncode(payload))
+            .post(
+              uri,
+              headers: {'Content-Type': 'application/json'},
+              body: jsonEncode(payload),
+            )
             .timeout(const Duration(seconds: 15));
 
         Navigator.of(context).pop(); // close progress dialog
@@ -247,13 +246,21 @@ class _PindaiPageState extends State<PindaiPage> {
               context: context,
               builder: (_) => AlertDialog(
                 title: const Text('Pembayaran berhasil'),
-                content: Text(jsonResp['message'] ?? 'Pembayaran telah diproses.'),
+                content: Text(
+                  jsonResp['message'] ?? 'Pembayaran telah diproses.',
+                ),
                 actions: [
                   TextButton(
                     onPressed: () {
                       Navigator.of(context).pop();
                       // Optionally return a result to caller
-                      Get.back(result: {'status': 'paid', 'amount': amount, 'request_code': requestCode});
+                      Get.back(
+                        result: {
+                          'status': 'paid',
+                          'amount': amount,
+                          'request_code': requestCode,
+                        },
+                      );
                     },
                     child: const Text('OK'),
                   ),
@@ -282,7 +289,9 @@ class _PindaiPageState extends State<PindaiPage> {
             context: context,
             builder: (_) => AlertDialog(
               title: const Text('Kesalahan jaringan'),
-              content: Text('Gagal menghubungi server (status ${resp.statusCode})'),
+              content: Text(
+                'Gagal menghubungi server (status ${resp.statusCode})',
+              ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
@@ -300,9 +309,14 @@ class _PindaiPageState extends State<PindaiPage> {
           context: context,
           builder: (_) => AlertDialog(
             title: const Text('Timeout'),
-            content: const Text('Permintaan melebihi waktu tunggu. Silakan coba lagi.'),
+            content: const Text(
+              'Permintaan melebihi waktu tunggu. Silakan coba lagi.',
+            ),
             actions: [
-              TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK')),
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('OK'),
+              ),
             ],
           ),
         );
@@ -315,9 +329,14 @@ class _PindaiPageState extends State<PindaiPage> {
           context: context,
           builder: (_) => AlertDialog(
             title: const Text('Kesalahan jaringan'),
-            content: Text('Tidak dapat terhubung ke server. Periksa koneksi jaringan.\n${e.toString()}'),
+            content: Text(
+              'Tidak dapat terhubung ke server. Periksa koneksi jaringan.\n${e.toString()}',
+            ),
             actions: [
-              TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK')),
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('OK'),
+              ),
             ],
           ),
         );
@@ -393,7 +412,10 @@ class _PindaiPageState extends State<PindaiPage> {
                   onChanged: (v) => setState(() => selected = v ?? 'lan'),
                 ),
                 SizedBox(height: ResponsiveHelper.hp(context, 1.0)),
-                Text('Current effective base: ${Api.baseUrl}', style: TextStyle(fontSize: ResponsiveHelper.sp(context, 12))),
+                Text(
+                  'Current effective base: ${Api.baseUrl}',
+                  style: TextStyle(fontSize: ResponsiveHelper.sp(context, 12)),
+                ),
               ],
             ),
             actions: [
@@ -403,10 +425,14 @@ class _PindaiPageState extends State<PindaiPage> {
               ),
               ElevatedButton(
                 onPressed: () async {
-                  await Api.setOverride(selected == 'auto' ? Api.overrideAuto : selected);
+                  await Api.setOverride(
+                    selected == 'auto' ? Api.overrideAuto : selected,
+                  );
                   if (mounted) {
                     Navigator.of(context).pop();
-                    NotificationHelper.showSuccess('API base set to: ${Api.baseUrl}');
+                    NotificationHelper.showSuccess(
+                      'API base set to: ${Api.baseUrl}',
+                    );
                     setState(() {});
                   }
                 },
@@ -427,10 +453,7 @@ class _PindaiPageState extends State<PindaiPage> {
       body: Stack(
         children: [
           Positioned.fill(
-            child: MobileScanner(
-              controller: _controller,
-              onDetect: _onDetect,
-            ),
+            child: MobileScanner(controller: _controller, onDetect: _onDetect),
           ),
 
           Positioned.fill(
@@ -438,7 +461,9 @@ class _PindaiPageState extends State<PindaiPage> {
           ),
 
           Positioned(
-            top: MediaQuery.of(context).padding.top + ResponsiveHelper.hp(context, 2.25),
+            top:
+                MediaQuery.of(context).padding.top +
+                ResponsiveHelper.hp(context, 2.25),
             left: ResponsiveHelper.wp(context, 2.67),
             right: ResponsiveHelper.wp(context, 2.67),
             child: Stack(
@@ -447,7 +472,10 @@ class _PindaiPageState extends State<PindaiPage> {
                   onPressed: () => Get.back(),
                   padding: EdgeInsets.zero,
                   iconSize: ResponsiveHelper.sp(context, 24),
-                  icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+                  icon: const Icon(
+                    Icons.arrow_back_rounded,
+                    color: Colors.white,
+                  ),
                 ),
                 Center(
                   child: GestureDetector(
@@ -472,9 +500,7 @@ class _PindaiPageState extends State<PindaiPage> {
                 child: SizedBox(
                   width: scanSize,
                   height: scanSize,
-                  child: Container(
-                    color: Colors.white.withOpacity(0.12),
-                  ),
+                  child: Container(color: Colors.white.withOpacity(0.12)),
                 ),
               ),
             ),
@@ -522,7 +548,10 @@ class _PindaiPageState extends State<PindaiPage> {
                       height: ResponsiveHelper.wp(context, 8.0),
                       decoration: const BoxDecoration(
                         border: Border(
-                          bottom: BorderSide(color: Color(0xFFFF6A00), width: 4),
+                          bottom: BorderSide(
+                            color: Color(0xFFFF6A00),
+                            width: 4,
+                          ),
                           left: BorderSide(color: Color(0xFFFF6A00), width: 4),
                         ),
                       ),
@@ -536,7 +565,10 @@ class _PindaiPageState extends State<PindaiPage> {
                       height: ResponsiveHelper.wp(context, 8.0),
                       decoration: const BoxDecoration(
                         border: Border(
-                          bottom: BorderSide(color: Color(0xFFFF6A00), width: 4),
+                          bottom: BorderSide(
+                            color: Color(0xFFFF6A00),
+                            width: 4,
+                          ),
                           right: BorderSide(color: Color(0xFFFF6A00), width: 4),
                         ),
                       ),
@@ -551,7 +583,10 @@ class _PindaiPageState extends State<PindaiPage> {
             child: IgnorePointer(
               child: Center(
                 child: Transform.translate(
-                  offset: Offset(0, (scanSize / 2) + ResponsiveHelper.hp(context, 3.0)),
+                  offset: Offset(
+                    0,
+                    (scanSize / 2) + ResponsiveHelper.hp(context, 3.0),
+                  ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -586,7 +621,9 @@ class _PindaiPageState extends State<PindaiPage> {
                 top: ResponsiveHelper.hp(context, 1.75),
                 left: ResponsiveHelper.wp(context, 6.93),
                 right: ResponsiveHelper.wp(context, 6.93),
-                bottom: MediaQuery.of(context).padding.bottom + ResponsiveHelper.hp(context, 1.25),
+                bottom:
+                    MediaQuery.of(context).padding.bottom +
+                    ResponsiveHelper.hp(context, 1.25),
               ),
               color: Colors.black87,
               child: Row(
@@ -605,14 +642,19 @@ class _PindaiPageState extends State<PindaiPage> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            _isTorchOn ? Icons.flash_on_rounded : Icons.flashlight_off_rounded,
+                            _isTorchOn
+                                ? Icons.flash_on_rounded
+                                : Icons.flashlight_off_rounded,
                             color: Colors.white,
                             size: ResponsiveHelper.sp(context, 30),
                           ),
                           SizedBox(height: ResponsiveHelper.hp(context, 0.75)),
                           Text(
                             'Flash',
-                            style: GoogleFonts.roboto(color: Colors.white, fontSize: ResponsiveHelper.sp(context, 15)),
+                            style: GoogleFonts.roboto(
+                              color: Colors.white,
+                              fontSize: ResponsiveHelper.sp(context, 15),
+                            ),
                           ),
                         ],
                       ),
@@ -627,11 +669,18 @@ class _PindaiPageState extends State<PindaiPage> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.photo_library_outlined, color: Colors.white, size: ResponsiveHelper.sp(context, 30)),
+                          Icon(
+                            Icons.photo_library_outlined,
+                            color: Colors.white,
+                            size: ResponsiveHelper.sp(context, 30),
+                          ),
                           SizedBox(height: ResponsiveHelper.hp(context, 0.75)),
                           Text(
                             'Galeri',
-                            style: GoogleFonts.roboto(color: Colors.white, fontSize: ResponsiveHelper.sp(context, 15)),
+                            style: GoogleFonts.roboto(
+                              color: Colors.white,
+                              fontSize: ResponsiveHelper.sp(context, 15),
+                            ),
                           ),
                         ],
                       ),

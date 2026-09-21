@@ -371,14 +371,12 @@ class _TransferGasPageState extends State<TransferGasPage> {
         );
         return false;
       }
-      final contacts = await FlutterContacts.getContacts(
-        withProperties: true,
-        withPhoto: false,
-        withThumbnail: false,
+      final contacts = await FlutterContacts.getAll(
+        properties: {ContactProperty.phone},
       );
       if (!mounted) return false;
       setState(() {
-        _syncedContacts = contacts.toList();
+        _syncedContacts = contacts;
         _filteredSyncedContacts = _filterSyncedContacts(_searchController.text);
       });
       return true;
@@ -410,11 +408,18 @@ class _TransferGasPageState extends State<TransferGasPage> {
 
     // Always lookup the registered name from backend
     final user = await EventDB.inspectUser(phone);
-    final actualRecipientName = user != null && user['nama'] != null && user['nama'].toString().isNotEmpty
+    final actualRecipientName =
+        user != null &&
+            user['nama'] != null &&
+            user['nama'].toString().isNotEmpty
         ? user['nama'].toString()
         : (recipientName ?? '');
-    final actualRecipientId = user != null ? user['id']?.toString() : recipientId;
-    final actualRecipientFotoUrl = user != null ? user['foto_url']?.toString() : recipientFotoUrl;
+    final actualRecipientId = user != null
+        ? user['id']?.toString()
+        : recipientId;
+    final actualRecipientFotoUrl = user != null
+        ? user['foto_url']?.toString()
+        : recipientFotoUrl;
 
     final cuser = Get.find<CUser>();
     final userId = cuser.user.id?.toString() ?? '';
@@ -749,10 +754,9 @@ class _TransferGasPageState extends State<TransferGasPage> {
       for (int i = 0; i < _filteredSyncedContacts.length; i++) {
         final contact = _filteredSyncedContacts[i];
         final name = contact.displayName ?? 'Kontak';
-        final rawPhone =
-            (contact.phones != null && contact.phones!.isNotEmpty)
-                ? contact.phones!.first.number
-                : '';
+        final rawPhone = (contact.phones != null && contact.phones!.isNotEmpty)
+            ? contact.phones!.first.number
+            : '';
         final firstPhone = rawPhone.trim().isEmpty ? '-' : rawPhone;
         final isSelfTransfer = _isSelfTransferPhone(firstPhone);
         final canTransfer = firstPhone != '-' && !isSelfTransfer;
@@ -833,9 +837,7 @@ class _TransferGasPageState extends State<TransferGasPage> {
       );
     }
 
-    return ListView(
-      children: items,
-    );
+    return ListView(children: items);
   }
 
   @override
@@ -1003,7 +1005,8 @@ class _TransferGasPageState extends State<TransferGasPage> {
                             child: Row(
                               children: [
                                 _buildAvatarWidget(
-                                  nama: (_newRecipientName != null &&
+                                  nama:
+                                      (_newRecipientName != null &&
                                           _newRecipientName!.isNotEmpty)
                                       ? _newRecipientName!
                                       : _newPhone!,
@@ -1013,10 +1016,13 @@ class _TransferGasPageState extends State<TransferGasPage> {
                                   radius: ResponsiveHelper.wp(context, 5.3),
                                   fontSize: ResponsiveHelper.sp(context, 14),
                                 ),
-                                SizedBox(width: ResponsiveHelper.wp(context, 3.2)),
+                                SizedBox(
+                                  width: ResponsiveHelper.wp(context, 3.2),
+                                ),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         _isLookingUp
@@ -1026,7 +1032,10 @@ class _TransferGasPageState extends State<TransferGasPage> {
                                             ? '$_newRecipientName ($_newPhone)'
                                             : _newPhone!,
                                         style: GoogleFonts.roboto(
-                                          fontSize: ResponsiveHelper.sp(context, 13),
+                                          fontSize: ResponsiveHelper.sp(
+                                            context,
+                                            13,
+                                          ),
                                           fontWeight: FontWeight.w600,
                                           color: const Color(0xFF333333),
                                         ),
@@ -1035,7 +1044,10 @@ class _TransferGasPageState extends State<TransferGasPage> {
                                           _newRecipientName!.isNotEmpty &&
                                           _isFirstTransfer)
                                         SizedBox(
-                                          height: ResponsiveHelper.hp(context, 0.5),
+                                          height: ResponsiveHelper.hp(
+                                            context,
+                                            0.5,
+                                          ),
                                         ),
                                       if (_newRecipientName != null &&
                                           _newRecipientName!.isNotEmpty &&
@@ -1043,11 +1055,13 @@ class _TransferGasPageState extends State<TransferGasPage> {
                                         Text(
                                           'Kamu baru pertama kali kirim ke nomor ini. Pastikan tujuannya sudah benar dan tepercaya.',
                                           style: GoogleFonts.roboto(
-                                            fontSize: ResponsiveHelper.sp(context, 11),
-                                            color: Theme.of(context)
-                                                .textTheme
-                                                .bodySmall
-                                                ?.color,
+                                            fontSize: ResponsiveHelper.sp(
+                                              context,
+                                              11,
+                                            ),
+                                            color: Theme.of(
+                                              context,
+                                            ).textTheme.bodySmall?.color,
                                           ),
                                           maxLines: 2,
                                           overflow: TextOverflow.ellipsis,
@@ -1055,23 +1069,36 @@ class _TransferGasPageState extends State<TransferGasPage> {
                                       if (isSelfTransfer)
                                         Padding(
                                           padding: EdgeInsets.only(
-                                            top: ResponsiveHelper.hp(context, 0.5),
+                                            top: ResponsiveHelper.hp(
+                                              context,
+                                              0.5,
+                                            ),
                                           ),
                                           child: Row(
                                             children: [
                                               Icon(
                                                 Icons.warning_amber_rounded,
-                                                size: ResponsiveHelper.sp(context, 14),
+                                                size: ResponsiveHelper.sp(
+                                                  context,
+                                                  14,
+                                                ),
                                                 color: Colors.red,
                                               ),
                                               SizedBox(
-                                                width: ResponsiveHelper.wp(context, 1.1),
+                                                width: ResponsiveHelper.wp(
+                                                  context,
+                                                  1.1,
+                                                ),
                                               ),
                                               Expanded(
                                                 child: Text(
                                                   _selfTransferErrorText,
                                                   style: GoogleFonts.roboto(
-                                                    fontSize: ResponsiveHelper.sp(context, 11),
+                                                    fontSize:
+                                                        ResponsiveHelper.sp(
+                                                          context,
+                                                          11,
+                                                        ),
                                                     color: Colors.red.shade700,
                                                   ),
                                                 ),
@@ -1085,8 +1112,14 @@ class _TransferGasPageState extends State<TransferGasPage> {
                                 if (_isFirstTransfer)
                                   Container(
                                     padding: EdgeInsets.symmetric(
-                                      horizontal: ResponsiveHelper.wp(context, 1.6),
-                                      vertical: ResponsiveHelper.hp(context, 0.25),
+                                      horizontal: ResponsiveHelper.wp(
+                                        context,
+                                        1.6,
+                                      ),
+                                      vertical: ResponsiveHelper.hp(
+                                        context,
+                                        0.25,
+                                      ),
                                     ),
                                     decoration: BoxDecoration(
                                       color: const Color(0xFFFFF3E9),
@@ -1095,7 +1128,10 @@ class _TransferGasPageState extends State<TransferGasPage> {
                                     child: Text(
                                       'BARU',
                                       style: GoogleFonts.roboto(
-                                        fontSize: ResponsiveHelper.sp(context, 10),
+                                        fontSize: ResponsiveHelper.sp(
+                                          context,
+                                          10,
+                                        ),
                                         fontWeight: FontWeight.w700,
                                         color: const Color(0xFFFF6A00),
                                       ),
@@ -1105,9 +1141,7 @@ class _TransferGasPageState extends State<TransferGasPage> {
                             ),
                           ),
                         ),
-                        Expanded(
-                          child: _buildCombinedContactList(),
-                        ),
+                        Expanded(child: _buildCombinedContactList()),
                       ],
                     );
                   }
