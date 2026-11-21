@@ -56,103 +56,14 @@ if (isset($_SESSION['success'])) {
   <link href="../assets/dist/css/bootstrap.min.css" rel="stylesheet" />
 
   <?php include "stylelogin.php"; ?>
-
-  <style>
-    .login-box .input-group {
-      border: 1.5px solid #e8ecf0;
-      border-radius: 10px;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      background: #fafbfc;
-      transition: border-color 200ms ease, box-shadow 200ms ease;
-    }
-
-    .login-box .input-group:focus-within {
-      border-color: #ff7a00;
-      box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.12);
-      background: #fff;
-    }
-
-    .login-box .input-group .input-group-text,
-    .login-box .input-group .form-control {
-      border: none !important;
-      background: transparent !important;
-      box-shadow: none !important;
-      height: 48px;
-      display: flex;
-      align-items: center;
-      padding: 0.375rem 0.75rem;
-    }
-
-    .login-box .input-group .input-group-text {
-      color: #b0bac5;
-    }
-
-    .login-box .input-group .form-control::placeholder {
-      color: #c0c8d0;
-      font-size: 13px;
-    }
-
-    .btn-password-toggle {
-      border: none !important;
-      background: transparent !important;
-      box-shadow: none !important;
-      padding: 0 12px !important;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      height: 48px;
-      border-radius: 0 !important;
-      color: #b0bac5;
-      cursor: pointer;
-      transition: color 150ms;
-    }
-
-    .btn-password-toggle:hover { color: #ff7a00; }
-    .btn-password-toggle .fa { font-size: 15px; }
-  </style>
-
-  <link href="sign-in.css" rel="stylesheet" />
 </head>
 
 <body>
   <div class="login-page">
-    <div class="login-blob" aria-hidden="true"></div>
-    <div class="login-wave" aria-hidden="true"></div>
-
-    <div class="login-container">
+    <div class="login-card-master">
       <div class="login-left">
-        <div class="login-left-pattern" aria-hidden="true"></div>
-        <div class="login-brand-visual">
-          <img src="../assets/images/logo_gusti.png" alt="Logo Koperasi GAS" />
-          <div class="login-heading">
-            <span class="login-heading-line1">Bersama <span class="login-heading-highlight">Membangun Koperasi</span></span>
-            <span class="login-heading-line2">yang Kuat, Sejahtera, dan Berkelanjutan</span>
-          </div>
-          <div class="login-features">
-            <div class="login-feature-item">
-              <div class="login-feature-icon"><i class="fa fa-shield-alt"></i></div>
-              <div class="login-feature-text">
-                <strong>Aman &amp; Terpercaya</strong>
-                <span>Sistem keamanan berstandar tinggi</span>
-              </div>
-            </div>
-            <div class="login-feature-item">
-              <div class="login-feature-icon"><i class="fa fa-chart-bar"></i></div>
-              <div class="login-feature-text">
-                <strong>Data Akurat</strong>
-                <span>Informasi real-time dan akurat</span>
-              </div>
-            </div>
-            <div class="login-feature-item">
-              <div class="login-feature-icon"><i class="fa fa-users"></i></div>
-              <div class="login-feature-text">
-                <strong>Melayani Anggota</strong>
-                <span>Fokus pada kepuasan dan pelayanan terbaik</span>
-              </div>
-            </div>
-          </div>
+        <div class="login-illustration-wrapper">
+          <img src="../assets/images/login_illustration_gas.png?v=2" onerror="this.onerror=null; this.src='/gas_web/assets/images/login_illustration_gas.png?v=2';" alt="Koperasi Gusti Artha Sejahtera" class="login-illustration-img" />
         </div>
       </div>
 
@@ -198,7 +109,7 @@ if (isset($_SESSION['success'])) {
               </button>
             </div>
 
-            <p class="mt-4 text-muted small text-center">© <?php echo date('Y'); ?> Koperasi Gusti Artha Sejahtera.</p>
+            <p class="mt-4 text-muted small text-center">© 2026 Koperasi Gusti Artha Sejahtera.</p>
           </form>
         </div>
       </div>
