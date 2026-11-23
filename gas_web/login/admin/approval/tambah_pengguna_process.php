@@ -28,11 +28,22 @@ include __DIR__ . '/../../../flutter_api/helpers.php';
 require_once __DIR__ . '/../../../flutter_api/storage_config.php';
 
 function redirectToForm($message) {
+    if (isset($_POST['is_ajax']) && $_POST['is_ajax'] === '1') {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['status' => false, 'message' => $message]);
+        exit();
+    }
     header('Location: tambah_pengguna.php?error=' . urlencode($message));
     exit();
 }
 
-function redirectToUsers($message) {
+function redirectToUsers($message, array $extraData = []) {
+    if (isset($_POST['is_ajax']) && $_POST['is_ajax'] === '1') {
+        header('Content-Type: application/json; charset=utf-8');
+        $resp = array_merge(['status' => true, 'message' => $message], $extraData);
+        echo json_encode($resp);
+        exit();
+    }
     header('Location: approval_users.php?success=' . urlencode($message));
     exit();
 }
@@ -159,24 +170,25 @@ if ($hasSetuju) {
     $placeholders[] = '1';
 }
 
-// FIXED: pakai bound parameter bukan literal string
+// Status akun: otomatis verified jika disetujui, atau pending jika switch dimatikan
+$statusTarget = (isset($_POST['status_akun']) && strtolower(trim($_POST['status_akun'])) === 'pending') ? 'pending' : 'verified';
 if ($hasStatusAkun) {
     $columns[] = 'status_akun';
     $placeholders[] = '?';
     $types .= 's';
-    $params[] = 'verified';
+    $params[] = $statusTarget;
 } elseif ($hasStatus) {
     $columns[] = 'status';
     $placeholders[] = '?';
     $types .= 's';
-    $params[] = 'verified';
+    $params[] = $statusTarget;
 }
 
 if ($hasStatusVerifikasi) {
     $columns[] = 'status_verifikasi';
     $placeholders[] = '?';
     $types .= 's';
-    $params[] = 'verified';
+    $params[] = $statusTarget;
 }
 
 if ($hasCreatedAt) {
@@ -322,4 +334,11 @@ if (method_exists($con, 'commit')) {
     $con->commit();
 }
 
-redirectToUsers('Pengguna berhasil ditambahkan');
+redirectToUsers('Pengguna berhasil ditambahkan', [
+    'user' => [
+        'id' => $newUserId,
+        'nama_lengkap' => $nama_lengkap,
+        'no_hp' => $no_hp_normalized,
+        'kata_sandi' => $kata_sandi
+    ]
+]);

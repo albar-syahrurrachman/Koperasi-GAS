@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" data-bs-theme="auto">
 
 <?php include "head.php"; ?>
@@ -163,6 +163,34 @@
     ],
   ];
 
+  // Konfigurasi Tanggal Bahasa Indonesia
+  $daftarHari = [
+    'Sunday' => 'Minggu',
+    'Monday' => 'Senin',
+    'Tuesday' => 'Selasa',
+    'Wednesday' => 'Rabu',
+    'Thursday' => 'Kamis',
+    'Friday' => 'Jumat',
+    'Saturday' => 'Sabtu'
+  ];
+  $daftarBulan = [
+    'January' => 'Januari',
+    'February' => 'Februari',
+    'March' => 'Maret',
+    'April' => 'April',
+    'May' => 'Mei',
+    'June' => 'Juni',
+    'July' => 'Juli',
+    'August' => 'Agustus',
+    'September' => 'September',
+    'October' => 'Oktober',
+    'November' => 'November',
+    'December' => 'Desember'
+  ];
+  $hariIni = $daftarHari[date('l')] ?? date('l');
+  $bulanIni = $daftarBulan[date('F')] ?? date('F');
+  $tanggalIndonesia = $hariIni . ', ' . date('d') . ' ' . $bulanIni . ' ' . date('Y');
+
   ?>
 
                     <div class="container-fluid">
@@ -171,135 +199,238 @@
                         <?php include "menu.php"; ?>
 
 
-                        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
-                      <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-4 mb-4" style="padding-bottom: 24px;">
-<!-- border-bottom removed as per user request -->
-                            <div class="btn-toolbar mb-2 mb-md-0">
-                              <h3 class="dashboard-title">Selamat Datang, Admin GAS <span style="font-family: 'Segoe UI Emoji','Noto Color Emoji','Apple Color Emoji',sans-serif;">🎯</span></h3>
+                                                                        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 pt-3 pb-5">
+                          
+                          <!-- TOP WELCOME BAR (CLEAN & MINIMALIST) -->
+                          <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-3 mb-4 border-bottom" style="border-color:#EAECF0 !important;">
+                            <div>
+                              <h3 class="mb-1" style="font-weight:700; color:#101828; font-size:22px; letter-spacing:-0.4px;">
+                                Dashboard Admin
+                              </h3>
+                              <div class="d-flex align-items-center gap-2 flex-wrap" style="font-size:13px; color:#475467;">
+                                <span style="font-weight:600; color:#344054;"><?php echo $tanggalIndonesia; ?></span>
+                                <span style="color:#D0D5DD;">&bull;</span>
+                                <span>Pusat kendali arus kas &amp; transaksi operasional Koperasi GAS</span>
+                              </div>
+                            </div>
+                            <div class="btn-toolbar mb-2 mb-md-0 d-flex gap-2">
+                              <a href="../dashboard/" class="btn btn-sm d-flex align-items-center gap-1 shadow-none" 
+                                 style="border-radius:8px; font-weight:600; font-size:12.5px; padding:7px 14px; background:#FFFFFF; border:1px solid #D0D5DD; color:#344054;">
+                                <i class="fe fe-refresh-cw" style="font-size:11px;"></i> Refresh
+                              </a>
                             </div>
                           </div>
 
-                          <!-- ISI HALAMAN -->
-
-                          <!-- Pending activations notification (display-only) -->
+                          <!-- NOTIFIKASI PENDING ALERT (SLIM & CLEAN) -->
                           <?php if (!empty($pendingActivationCount) && intval($pendingActivationCount) > 0) : ?>
-                          <div class="row mb-3">
+                          <div class="row mb-4">
                             <div class="col-12">
-                              <div class="alert alert-warning d-flex justify-content-between align-items-center" role="alert">
-                                <div>
-                                  <strong>⚠️ <?php echo intval($pendingActivationCount); ?> pengajuan aktivasi akun menunggu persetujuan admin</strong>
+                              <div class="d-flex justify-content-between align-items-center px-3 py-2" 
+                                   style="background:#FFF9EB; border:1px solid #FEE4A6; border-radius:10px;">
+                                <div class="d-flex align-items-center gap-2">
+                                  <span style="font-size:14px;">⚠️</span>
+                                  <span style="font-weight:600; color:#92400E; font-size:13px;">
+                                    <?php echo intval($pendingActivationCount); ?> Pengajuan aktivasi akun anggota baru menunggu persetujuan
+                                  </span>
                                 </div>
-                                <div>
-                                  <a href="../rekap/" class="btn btn-sm btn-outline-dark">Lihat Pengajuan</a>
-                                </div>
+                                <a href="../rekap/" class="btn btn-sm" 
+                                   style="background:#B45309; color:#ffffff; border-radius:6px; font-weight:600; font-size:12px; padding:4px 12px;">
+                                  Tinjau &rarr;
+                                </a>
                               </div>
                             </div>
                           </div>
                           <?php endif; ?>
 
-                          <!-- ROW: Stats Cards -->
-                          <div class="row" style="margin-bottom: 32px;">
-                            <?php foreach ($highlightCards as $card) : ?>
-                              <div class="col-sm-12 col-md-6 col-lg-6 col-xl-3 mb-3">
-                                <div class="stat-card <?php echo (!empty($card['helper']) || !empty($card['helperLabel'])) ? 'stat-card--with-helper' : ''; ?>">
-                                  <div class="stat-card-icon">
-                                    <?php if (($card['key'] ?? '') === 'balance') : ?>
-                                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="30" height="30">
-                                        <circle cx="18" cy="18" r="17" fill="none" stroke="white" stroke-width="2"/>
-                                        <text x="50%" y="53%" dominant-baseline="middle" text-anchor="middle"
-                                          font-size="13" font-weight="900" font-family="Arial Black, Arial, sans-serif"
-                                          fill="white">Rp</text>
-                                      </svg>
-                                    <?php else : ?>
-                                      <i class="<?php echo $card['icon']; ?>" style="font-size: 1.2rem; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;"></i>
-                                    <?php endif; ?>
+                          <style>
+                            .kpi-card {
+                              transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+                            }
+                            .kpi-card:hover {
+                              transform: translateY(-2px);
+                              box-shadow: 0 8px 20px rgba(16, 24, 40, 0.08) !important;
+                            }
+                          </style>
+
+                          <!-- SECTION 1: RINGKASAN UTAMA (PRO-FINTECH KPI CARDS WITH HIGHLIGHT & ICONS) -->
+                          <div class="row g-3 mb-4">
+                            
+                            <!-- Card 1: Total Saldo Koperasi (HERO CARD - HIGHLIGHTED) -->
+                            <div class="col-12 col-md-6 col-xl-4">
+                              <div class="card h-100 p-3 kpi-card" 
+                                   style="background:linear-gradient(135deg, #FFFFFF 0%, #FFF9F5 100%); border:1.5px solid #FFD6BA; border-left:4px solid #FF5F0A !important; border-radius:12px; box-shadow:0 4px 16px rgba(255, 95, 10, 0.08), 0 1px 3px rgba(16,24,40,0.04);">
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                  <div class="d-flex align-items-center gap-2">
+                                    <span style="font-size:12px; font-weight:700; color:#344054; text-transform:uppercase; letter-spacing:0.5px;">
+                                      Total Saldo Koperasi
+                                    </span>
+                                    <span class="badge" style="background:#FFF0E6; color:#FF5F0A; font-weight:600; font-size:11px; padding:2px 7px; border-radius:6px; border:1px solid #FFD6BA;">Kas Utama</span>
                                   </div>
-                                  <div class="stat-card-content">
-                                    <h6 class="stat-card-title"><?php echo $card['title']; ?></h6>
-                                    <div class="stat-card-value <?php echo $card['valueClass'] ?? ''; ?>" id="kpi-<?php echo $card['key'] ?? 'unknown'; ?>"><?php echo $card['value']; ?></div>
-                                    <?php if (!empty($card['helper']) || !empty($card['helperLabel'])) : ?>
-                                      <div class="stat-card-helper">
-                                        <?php if (!empty($card['helper'])) : ?>
-                                          <div class="stat-card-helper-note">
-                                            <span class="stat-card-helper-note-icon" aria-hidden="true"><i class="fa fa-info-circle"></i></span>
-                                            <span><?php echo $card['helper']; ?></span>
-                                          </div>
-                                        <?php endif; ?>
-                                        <?php if (!empty($card['helperLabel'])) : ?>
-                                          <div class="stat-card-helper-row">
-                                            <span class="stat-card-helper-label"><?php echo $card['helperLabel']; ?></span>
-                                            <span class="stat-card-helper-value" id="kpi-<?php echo $card['key'] ?? 'unknown'; ?>-helper-value"><?php echo $card['helperValue'] ?? ''; ?></span>
-                                          </div>
-                                        <?php endif; ?>
-                                      </div>
-                                    <?php endif; ?>
+                                  <div style="width:34px; height:34px; border-radius:9px; background:#FFF0E6; color:#EA580C; border:1px solid #FFD6BA; display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0;">
+                                    <i class="fa-solid fa-wallet"></i>
                                   </div>
-                                  <?php if (!empty($card['meta'])) : ?>
-                                    <div class="stat-card-change <?php echo $card['metaTone'] ?? ''; ?>" id="kpi-<?php echo $card['key'] ?? 'unknown'; ?>-meta">
-                                      <i class="<?php echo $card['metaIcon'] ?? ''; ?>"></i> <?php echo $card['meta']; ?>
-                                    </div>
-                                  <?php endif; ?>
+                                </div>
+                                <div class="my-1">
+                                  <h2 style="font-size:1.85rem; font-weight:700; color:#101828; margin:0;" id="kpi-balance">
+                                    <?php echo dashboard_format_currency($kpis['balance'] ?? 0); ?>
+                                  </h2>
+                                </div>
+                                <div class="mt-2 pt-2 border-top" style="border-color:#F5EAE1 !important; font-size:11.5px; color:#475467;">
+                                  <div class="d-flex justify-content-between mb-1">
+                                    <span>Saldo Anggota:</span>
+                                    <strong style="color:#101828;" id="kpi-balance-helper-value"><?php echo dashboard_format_currency($kpis['balance_pengguna'] ?? 0); ?></strong>
+                                  </div>
+                                  <div style="font-size:10.5px; color:#98A2B3;">*Termasuk Simpanan Pokok &amp; Wajib</div>
                                 </div>
                               </div>
-                            <?php endforeach; ?>
+                            </div>
+
+                            <!-- Card 2: Total Anggota -->
+                            <div class="col-6 col-md-3 col-xl-2">
+                              <div class="card h-100 p-3 kpi-card" 
+                                   style="background:#FFFFFF; border:1px solid #EAECF0; border-radius:12px; box-shadow:0 1px 3px rgba(16,24,40,0.05);">
+                                <div class="d-flex align-items-center justify-content-between">
+                                  <span style="font-size:11.5px; font-weight:600; color:#475467; text-transform:uppercase; letter-spacing:0.5px;">
+                                    Anggota
+                                  </span>
+                                  <div style="width:30px; height:30px; border-radius:8px; background:#EFF8FF; color:#175CD3; border:1px solid #B2DDFF; display:flex; align-items:center; justify-content:center; font-size:12.5px; flex-shrink:0;">
+                                    <i class="fa-solid fa-users"></i>
+                                  </div>
+                                </div>
+                                <div class="my-2">
+                                  <h2 style="font-size:1.75rem; font-weight:700; color:#101828; margin:0;" id="kpi-members">
+                                    <?php echo number_format($kpis['members'] ?? 0, 0, ',', '.'); ?>
+                                  </h2>
+                                </div>
+                                <span style="font-size:11px; color:#98A2B3;">Orang terdaftar</span>
+                              </div>
+                            </div>
+
+                            <!-- Card 3: Total Transaksi -->
+                            <div class="col-6 col-md-3 col-xl-2">
+                              <div class="card h-100 p-3 kpi-card" 
+                                   style="background:#FFFFFF; border:1px solid #EAECF0; border-radius:12px; box-shadow:0 1px 3px rgba(16,24,40,0.05);">
+                                <div class="d-flex align-items-center justify-content-between">
+                                  <span style="font-size:11.5px; font-weight:600; color:#475467; text-transform:uppercase; letter-spacing:0.5px;">
+                                    Transaksi
+                                  </span>
+                                  <div style="width:30px; height:30px; border-radius:8px; background:#ECFDF3; color:#027A48; border:1px solid #A6F4C5; display:flex; align-items:center; justify-content:center; font-size:12.5px; flex-shrink:0;">
+                                    <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                                  </div>
+                                </div>
+                                <div class="my-2">
+                                  <h2 style="font-size:1.75rem; font-weight:700; color:#101828; margin:0;" id="kpi-transactions">
+                                    <?php echo number_format($kpis['transactions'] ?? 0, 0, ',', '.'); ?>
+                                  </h2>
+                                </div>
+                                <span style="font-size:11px; color:#98A2B3;">Total mutasi</span>
+                              </div>
+                            </div>
+
+                            <!-- Card 4: Setoran Pending -->
+                            <div class="col-6 col-md-6 col-xl-2">
+                              <div class="card h-100 p-3 kpi-card" 
+                                   style="background:#FFFFFF; border:1px solid #EAECF0; border-radius:12px; box-shadow:0 1px 3px rgba(16,24,40,0.05);">
+                                <div class="d-flex align-items-center justify-content-between">
+                                  <span style="font-size:11.5px; font-weight:600; color:#475467; text-transform:uppercase; letter-spacing:0.5px;">
+                                    Pending
+                                  </span>
+                                  <div style="width:30px; height:30px; border-radius:8px; background:#FFF9EB; color:#B54708; border:1px solid #FEDF89; display:flex; align-items:center; justify-content:center; font-size:12.5px; flex-shrink:0;">
+                                    <i class="fa-solid fa-clock-rotate-left"></i>
+                                  </div>
+                                </div>
+                                <div class="my-2">
+                                  <h2 style="font-size:1.75rem; font-weight:700; color:#B54708; margin:0;" id="kpi-pending_topups">
+                                    <?php echo number_format($kpis['pending_topups_count'] ?? 0, 0, ',', '.'); ?>
+                                  </h2>
+                                </div>
+                                <span style="font-size:11px; color:#98A2B3;">Perlu verifikasi</span>
+                              </div>
+                            </div>
+
+                            <!-- Card 5: Kas Pinjaman -->
+                            <div class="col-6 col-md-6 col-xl-2">
+                              <div class="card h-100 p-3 kpi-card" 
+                                   style="background:#FFFFFF; border:1px solid #EAECF0; border-radius:12px; box-shadow:0 1px 3px rgba(16,24,40,0.05);">
+                                <div class="d-flex align-items-center justify-content-between">
+                                  <span style="font-size:11.5px; font-weight:600; color:#475467; text-transform:uppercase; letter-spacing:0.5px;">
+                                    Kas Pinjaman
+                                  </span>
+                                  <div style="width:30px; height:30px; border-radius:8px; background:#F9F5FF; color:#6941C6; border:1px solid #E9D7FE; display:flex; align-items:center; justify-content:center; font-size:12.5px; flex-shrink:0;">
+                                    <i class="fa-solid fa-hand-holding-dollar"></i>
+                                  </div>
+                                </div>
+                                <div class="my-2">
+                                  <h2 style="font-size:1.25rem; font-weight:700; color:#101828; margin:0;" id="kpi-kas_pinjaman">
+                                    <?php echo dashboard_format_currency($kpis['kas_pinjaman'] ?? 0); ?>
+                                  </h2>
+                                </div>
+                                <span style="font-size:11px; color:#98A2B3;">Cicilan &minus; Cair</span>
+                              </div>
+                            </div>
+
                           </div>
 
-                          <!-- ROW: Transaction Cards -->
-                          <div class="row mb-4">
-                            <?php foreach (array_slice($transactionCards, 0, 3) as $card) : ?>
-                              <?php $accent = $card['color'] ?? '#FF4D00'; ?>
-                              <div class="col-sm-12 col-md-6 col-lg-6 col-xl-4 mb-3">
-                                <div class="card h-100 transaction-card <?php echo $card['key']; ?>" style="border-left: 4px solid <?php echo $accent; ?>;">
-                                  <div class="card-body">
-                                    <div class="card-widget">
-                                      <h6 class="mb-2"><?php echo $card['title']; ?></h6>
-                                      <h2 class="text-end">
-                                        <i class="icon-size <?php echo $card['icon']; ?> float-start" style="color: <?php echo $card['iconColor'] ?? $accent; ?>;"></i>
-                                        <span><?php echo $card['label']; ?></span>
-                                      </h2>
-                                      <div class="transaction-stats">
-                                        <?php foreach ($card['stats'] as $stat) : ?>
-                                          <div class="transaction-row">
-                                            <div class="label"><?php echo $stat['label']; ?></div>
-                                            <div class="value" id="<?php echo $card['key'] . '-' . ($stat['code'] ?? 'value'); ?>"><?php echo $stat['value']; ?></div>
-                                          </div>
-                                        <?php endforeach; ?>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            <?php endforeach; ?>
+                          <!-- SECTION 2: RINCIAN MUTASI TRANSAKSI (CLEAN 3x2 GRID WITH ICONS) -->
+                          <div class="d-flex align-items-center justify-content-between mb-3 mt-4">
+                            <h5 style="font-weight:700; color:#101828; font-size:15px; margin:0;">
+                              Rincian Transaksi &amp; Arus Kas
+                            </h5>
+                            <span style="font-size:12px; color:#667085;">Periode: Hari Ini / Minggu Ini / Bulan Ini</span>
                           </div>
 
-                          <!-- ROW: Loan Cards -->
-                          <div class="row mb-4">
-                            <?php foreach (array_slice($transactionCards, 3) as $card) : ?>
-                              <?php $accent = $card['color'] ?? '#FF4D00'; ?>
-                              <div class="col-sm-12 col-md-6 col-lg-6 col-xl-4 mb-3">
-                                <div class="card h-100 transaction-card <?php echo $card['key']; ?>" style="border-left: 4px solid <?php echo $accent; ?>;">
-                                  <div class="card-body">
-                                    <div class="card-widget">
-                                      <h6 class="mb-2"><?php echo $card['title']; ?></h6>
-                                      <h2 class="text-end">
-                                        <i class="icon-size <?php echo $card['icon']; ?> float-start" style="color: <?php echo $card['iconColor'] ?? $accent; ?>;"></i>
-                                        <span><?php echo $card['label']; ?></span>
-                                      </h2>
-                                      <div class="transaction-stats">
-                                        <?php foreach ($card['stats'] as $stat) : ?>
-                                          <div class="transaction-row">
-                                            <div class="label"><?php echo $stat['label']; ?></div>
-                                            <div class="value" id="<?php echo $card['key'] . '-' . ($stat['code'] ?? 'value'); ?>"><?php echo $stat['value']; ?></div>
-                                          </div>
-                                        <?php endforeach; ?>
+                          <div class="row g-3 mb-4">
+                            <?php 
+                            $badgeStyles = [
+                              'deposit'        => ['bg' => '#ECFDF3', 'color' => '#027A48', 'border' => '#A6F4C5', 'label' => 'Masuk', 'icon' => 'fa-solid fa-arrow-down'],
+                              'withdraw'       => ['bg' => '#FEF3F2', 'color' => '#B42318', 'border' => '#FECDCA', 'label' => 'Keluar', 'icon' => 'fa-solid fa-arrow-up'],
+                              'net_balance'    => ['bg' => '#EFF8FF', 'color' => '#175CD3', 'border' => '#B2DDFF', 'label' => 'Saldo Bersih', 'icon' => 'fa-solid fa-piggy-bank'],
+                              'transfer'       => ['bg' => '#FFF4ED', 'color' => '#B93815', 'border' => '#FFD6BA', 'label' => 'Transfer', 'icon' => 'fa-solid fa-money-bill-transfer'],
+                              'loan_disbursed' => ['bg' => '#F9F5FF', 'color' => '#6941C6', 'border' => '#E9D7FE', 'label' => 'Pinjaman', 'icon' => 'fa-solid fa-handshake'],
+                              'loan_payments'  => ['bg' => '#EEF4FF', 'color' => '#3538CD', 'border' => '#C7D7FE', 'label' => 'Pembayaran', 'icon' => 'fa-solid fa-credit-card'],
+                            ];
+                            ?>
+
+                            <?php foreach ($transactionCards as $card) : ?>
+                              <?php 
+                              $bStyle = $badgeStyles[$card['key']] ?? ['bg' => '#F2F4F7', 'color' => '#344054', 'border' => '#EAECF0', 'label' => $card['label'], 'icon' => 'fa-solid fa-receipt'];
+                              ?>
+                              <div class="col-12 col-md-6 col-lg-4">
+                                <div class="card h-100 p-3 kpi-card" 
+                                     style="background:#FFFFFF; border:1px solid #EAECF0; border-radius:12px; box-shadow:0 1px 3px rgba(16,24,40,0.04);">
+                                  
+                                  <!-- Header Kartu: 1 Icon Elegan + Judul + Badge Status -->
+                                  <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom" style="border-color:#F2F4F7 !important;">
+                                    <div class="d-flex align-items-center gap-2">
+                                      <div style="width:28px; height:28px; border-radius:7px; background:<?php echo $bStyle['bg']; ?>; color:<?php echo $bStyle['color']; ?>; border:1px solid <?php echo $bStyle['border']; ?>; display:flex; align-items:center; justify-content:center; font-size:12px; flex-shrink:0;">
+                                        <i class="<?php echo $bStyle['icon']; ?>"></i>
                                       </div>
+                                      <span style="font-size:13.5px; font-weight:600; color:#101828;">
+                                        <?php echo $card['title']; ?>
+                                      </span>
                                     </div>
+                                    <span class="badge" 
+                                          style="background:<?php echo $bStyle['bg']; ?>; color:<?php echo $bStyle['color']; ?>; border:1px solid <?php echo $bStyle['border']; ?>; font-weight:600; font-size:11px; padding:3px 8px; border-radius:6px;">
+                                      <?php echo $bStyle['label']; ?>
+                                    </span>
                                   </div>
+
+                                  <!-- List Angka: Rapi & Bersih -->
+                                  <div class="transaction-stats">
+                                    <?php foreach ($card['stats'] as $stat) : ?>
+                                      <div class="d-flex align-items-center justify-content-between py-1" style="font-size:13px;">
+                                        <span style="color:#667085;"><?php echo $stat['label']; ?></span>
+                                        <strong style="color:#101828; font-weight:600;" id="<?php echo $card['key'] . '-' . ($stat['code'] ?? 'value'); ?>">
+                                          <?php echo $stat['value']; ?>
+                                        </strong>
+                                      </div>
+                                    <?php endforeach; ?>
+                                  </div>
+
                                 </div>
                               </div>
                             <?php endforeach; ?>
                           </div>
-                          <!-- ROW END -->
 
                         </main>
 
@@ -795,3 +926,5 @@
 </body>
 
 </html>
+
+

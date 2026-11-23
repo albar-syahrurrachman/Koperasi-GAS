@@ -63,7 +63,7 @@
         <li class="nav-category mt-3">Pengguna</li>
 
         <li class="nav-item">
-          <?php $active = (strpos($_SERVER['REQUEST_URI'], '/admin/approval/approval_users') !== false || strpos($_SERVER['REQUEST_URI'], '/admin/approval/tambah_pengguna') !== false) ? 'active' : ''; ?>
+          <?php $active = (strpos($_SERVER['REQUEST_URI'], '/admin/approval/approval_users') !== false || strpos($_SERVER['REQUEST_URI'], '/admin/approval/tambah_pengguna') !== false || strpos($_SERVER['REQUEST_URI'], '/admin/approval/detail_pengguna') !== false) ? 'active' : ''; ?>
           <a class="nav-link d-flex align-items-center gap-2 <?php echo $active; ?>" href="../approval/approval_users.php" data-active-on-current="approval_users.php,tambah_pengguna.php">
             <i class="fe fe-users"></i>
             Semua Pengguna

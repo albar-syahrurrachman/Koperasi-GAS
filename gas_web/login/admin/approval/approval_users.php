@@ -8,16 +8,105 @@
     $cfgOk = false; foreach ($configCandidates as $c) { if ($c && file_exists($c)) { require_once $c; $cfgOk = true; break; } }
     if (!$cfgOk) { http_response_code(500); echo 'Server config not found. Checked: ' . json_encode($configCandidates); exit(); }
     
+    // Load storage_config for profile images
+    $storageCandidates = [
+        realpath(__DIR__ . '/../../../flutter_api/storage_config.php'),
+        realpath(dirname(__DIR__, 3) . '/flutter_api/storage_config.php'),
+        realpath(dirname(__DIR__, 2) . '/flutter_api/storage_config.php')
+    ];
+    foreach ($storageCandidates as $s) {
+        if ($s && file_exists($s)) { require_once $s; break; }
+    }
+    
     // fungsi_indotgl helper
     $fi = realpath(__DIR__ . '/../koneksi/fungsi_indotgl.php') ?: realpath(__DIR__ . '/../../koneksi/fungsi_indotgl.php');
     if ($fi && file_exists($fi)) { require_once $fi; } else { http_response_code(500); echo 'Server config error: fungsi_indotgl.php missing.'; exit(); }
 
-    // ── SERVER-SIDE SEARCH ──────────────────────────────────────────────────────
+    // Format Tanggal Hari Ini Bahasa Indonesia
+    $daftarHari = [
+      'Sunday' => 'Minggu', 'Monday' => 'Senin', 'Tuesday' => 'Selasa',
+      'Wednesday' => 'Rabu', 'Thursday' => 'Kamis', 'Friday' => 'Jumat', 'Saturday' => 'Sabtu'
+    ];
+    $daftarBulan = [
+      'January' => 'Januari', 'February' => 'Februari', 'March' => 'Maret', 'April' => 'April',
+      'May' => 'Mei', 'June' => 'Juni', 'July' => 'Juli', 'August' => 'Agustus',
+      'September' => 'September', 'October' => 'Oktober', 'November' => 'November', 'December' => 'Desember'
+    ];
+    $hariIni = $daftarHari[date('l')] ?? date('l');
+    $bulanIni = $daftarBulan[date('F')] ?? date('F');
+    $tanggalIndonesia = $hariIni . ', ' . date('d') . ' ' . $bulanIni . ' ' . date('Y');
+
+    // ── SUMMARY STATS FOR KPIS ──────────────────────────────────────────────────
+    $statTotal = 0;
+    $statActive = 0;
+    $statSuspended = 0;
+    $qStats = $con->query("SELECT 
+        COUNT(*) as total,
+        SUM(CASE WHEN LOWER(status_akun) IN ('approved', 'verified') THEN 1 ELSE 0 END) as active,
+        SUM(CASE WHEN LOWER(status_akun) = 'suspended' THEN 1 ELSE 0 END) as suspended
+      FROM pengguna 
+      WHERE LOWER(status_akun) IN ('approved', 'verified', 'suspended')");
+    if ($qStats) {
+        $rowStats = $qStats->fetch_assoc();
+        $statTotal = intval($rowStats['total'] ?? 0);
+        $statActive = intval($rowStats['active'] ?? 0);
+        $statSuspended = intval($rowStats['suspended'] ?? 0);
+        $qStats->free();
+    }
+
+    // ── FILTER TAB STATUS ───────────────────────────────────────────────────────
+    $statusFilter = isset($_GET['status']) ? trim(strtolower($_GET['status'])) : 'all';
+
+    // ── SORT PARAMETER (DEFAULT: TERBARU MENDAFTAR) ─────────────────────────────
+    $sortParam = isset($_GET['sort']) ? trim(strtolower($_GET['sort'])) : 'newest';
+    switch ($sortParam) {
+        case 'oldest':
+            $defaultOrder = "created_at ASC, id ASC";
+            break;
+        case 'name_asc':
+            $defaultOrder = "nama_lengkap ASC";
+            break;
+        case 'name_desc':
+            $defaultOrder = "nama_lengkap DESC";
+            break;
+        case 'newest':
+        default:
+            $sortParam = 'newest';
+            $defaultOrder = "created_at DESC, id DESC";
+            break;
+    }
+
+    $sortLabels = [
+        'newest'    => 'Terbaru Mendaftar',
+        'oldest'    => 'Terlama Mendaftar',
+        'name_asc'  => 'Nama (A - Z)',
+        'name_desc' => 'Nama (Z - A)'
+    ];
+    $activeSortLabel = $sortLabels[$sortParam] ?? 'Terbaru Mendaftar';
+
+    // ── SERVER-SIDE SEARCH WITH SMART RELEVANCE RANKING ─────────────────────────
     $search = isset($_GET['search']) ? trim($_GET['search']) : '';
     $searchSafe = $con->real_escape_string($search);
-    $searchCondition = "LOWER(status_akun) IN ('approved', 'verified', 'suspended')";
+
+    if ($statusFilter === 'active') {
+        $searchCondition = "LOWER(status_akun) IN ('approved', 'verified')";
+    } elseif ($statusFilter === 'suspended') {
+        $searchCondition = "LOWER(status_akun) = 'suspended'";
+    } else {
+        $searchCondition = "LOWER(status_akun) IN ('approved', 'verified', 'suspended')";
+    }
+
     if ($searchSafe !== '') {
-        $searchCondition .= " AND nama_lengkap LIKE '" . $searchSafe . "%'";
+        $searchCondition .= " AND (nama_lengkap LIKE '%" . $searchSafe . "%' OR no_hp LIKE '%" . $searchSafe . "%')";
+        // Smart Priority: kata/nama berawalan kata kunci diletakkan di atas, lalu diurutkan sesuai opsi sortir
+        $orderBy = "CASE 
+            WHEN nama_lengkap LIKE '" . $searchSafe . "%' THEN 1 
+            WHEN nama_lengkap LIKE '% " . $searchSafe . "%' THEN 2 
+            WHEN no_hp LIKE '" . $searchSafe . "%' THEN 3
+            ELSE 4 
+        END ASC, " . $defaultOrder;
+    } else {
+        $orderBy = $defaultOrder;
     }
 
     // Server-side pagination
@@ -38,8 +127,8 @@
         $offset = ($page - 1) * $limit;
     }
 
-    // ── ORDER BY created_at ASC = data terlama di atas ──────────────────────────
-    $sql = "SELECT id, no_hp, nama_lengkap, alamat_domisili, tanggal_lahir, created_at, status_akun, (NULL) AS status_verifikasi FROM pengguna WHERE {$searchCondition} ORDER BY created_at ASC LIMIT {$limit} OFFSET {$offset}";
+    // ── QUERY DENGAN SMART RELEVANCE & ORDER BY TERBARU ──────────────────────────
+    $sql = "SELECT id, no_hp, nama_lengkap, alamat_domisili, tanggal_lahir, created_at, status_akun, foto_profil, (NULL) AS status_verifikasi FROM pengguna WHERE {$searchCondition} ORDER BY {$orderBy} LIMIT {$limit} OFFSET {$offset}";
      
     $res = $con->query($sql);
     $users = [];
@@ -60,6 +149,74 @@
         return $s;
     }
     
+    // Helper to generate secure profile photo URL
+    function getUserPhotoUrl($userId, $filename) {
+        if (empty($filename)) return null;
+        $secret = defined('PROFILE_IMAGE_SECRET') ? PROFILE_IMAGE_SECRET : 'dev-change-this-secret';
+        $exp = time() + 86400; // valid for 24 hours
+        $payload = $userId . ':' . $filename . ':' . $exp;
+        $sig = hash_hmac('sha256', $payload, $secret);
+        return '../../user/foto_profil_image.php?id=' . urlencode($userId) . '&exp=' . $exp . '&sig=' . $sig;
+    }
+
+    // Helper to generate smart pagination range with dots
+    function getPaginationRange($currentPage, $totalPages, $delta = 1) {
+        if ($totalPages <= 7) {
+            return range(1, $totalPages);
+        }
+        $range = [];
+        $rangeWithDots = [];
+        $l = null;
+
+        $range[] = 1;
+        for ($i = $currentPage - $delta; $i <= $currentPage + $delta; $i++) {
+            if ($i > 1 && $i < $totalPages) {
+                $range[] = $i;
+            }
+        }
+        $range[] = $totalPages;
+
+        foreach ($range as $i) {
+            if ($l) {
+                if ($i - $l === 2) {
+                    $rangeWithDots[] = $l + 1;
+                } elseif ($i - $l !== 1) {
+                    $rangeWithDots[] = '...';
+                }
+            }
+            $rangeWithDots[] = $i;
+            $l = $i;
+        }
+        return $rangeWithDots;
+    }
+
+    // Helper to build safe filter tab URL with preserved search & sort
+    function buildFilterUrl($targetStatus, $search, $sort) {
+        $params = ['status' => $targetStatus];
+        if (!empty($search)) {
+            $params['search'] = $search;
+        }
+        if (!empty($sort) && $sort !== 'newest') {
+            $params['sort'] = $sort;
+        }
+        return '?' . http_build_query($params);
+    }
+
+    // Helper to build safe pagination URL with preserved filters & sort
+    function buildPaginationUrl($targetPage, $statusFilter, $search, $sort = 'newest') {
+        $params = ['page' => $targetPage];
+        if (!empty($statusFilter) && $statusFilter !== 'all') {
+            $params['status'] = $statusFilter;
+        }
+        if (!empty($search)) {
+            $params['search'] = $search;
+        }
+        if (!empty($sort) && $sort !== 'newest') {
+            $params['sort'] = $sort;
+        }
+        return '?' . http_build_query($params);
+    }
+    
     // Success message from redirect
     $success = isset($_GET['success']) ? trim($_GET['success']) : '';
     $querySuffix = $success !== '' ? '&success=' . urlencode($success) : '';
@@ -75,189 +232,562 @@
         return date('d/m/Y', $ts);
     }
     ?>
-    <div class="container-fluid">
+    <style>
+      .user-name-link:hover {
+        color: #FF5F0A !important;
+      }
+      #sortDropdownBtn:hover {
+        background-color: #F9FAFB !important;
+        border-color: #98A2B3 !important;
+      }
+      #sortDropdownBtn:focus, #sortDropdownBtn.show {
+        border-color: #FF5F0A !important;
+        box-shadow: 0 0 0 3px rgba(255, 95, 10, 0.12) !important;
+      }
+      .dropdown-item:hover {
+        background-color: #F8FAFC !important;
+        color: #101828 !important;
+      }
+      /* Sembunyikan scrollbar oranye pada tabel desktop */
+      .table-responsive {
+        overflow-x: auto;
+        scrollbar-width: none !important;
+        -ms-overflow-style: none !important;
+      }
+      .table-responsive::-webkit-scrollbar {
+        display: none !important;
+        height: 0 !important;
+        width: 0 !important;
+      }
+      #users_table {
+        margin-bottom: 0 !important;
+        border-bottom: 1px solid #EAECF0 !important;
+        table-layout: fixed !important;
+        width: 100% !important;
+      }
+      #users_table th {
+        background: #F9FAFB !important;
+        border-bottom: 1px solid #EAECF0 !important;
+        border-top: none !important;
+        border-left: none !important;
+        border-right: none !important;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        color: #475467 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.5px !important;
+        padding: 12px 14px !important;
+        cursor: default !important;
+        user-select: none !important;
+        box-shadow: none !important;
+      }
+      #users_table th.text-center {
+        padding: 12px 8px !important;
+      }
+      #users_table th:before,
+      #users_table th:after {
+        display: none !important;
+        content: "" !important;
+      }
+      #users_table td {
+        padding: 12px 14px !important;
+        vertical-align: middle !important;
+        border-bottom: 1px solid #F2F4F7 !important;
+        border-top: none !important;
+        border-left: none !important;
+        border-right: none !important;
+      }
+
+      /* Modern Professional Pagination */
+      .pagination-modern {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .btn-pagination-nav {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #344054;
+        background: #FFFFFF;
+        border: 1px solid #D0D5DD;
+        border-radius: 8px;
+        text-decoration: none !important;
+        transition: all 0.15s ease;
+        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+        line-height: 1.4;
+      }
+      .btn-pagination-nav:hover {
+        background: #F9FAFB;
+        color: #101828;
+        border-color: #D0D5DD;
+      }
+      .btn-pagination-nav.disabled {
+        background: #F9FAFB;
+        color: #D0D5DD;
+        border-color: #EAECF0;
+        cursor: not-allowed;
+        box-shadow: none;
+        pointer-events: none;
+      }
+      .btn-pagination-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 36px;
+        height: 34px;
+        padding: 0 6px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #475467;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        text-decoration: none !important;
+        transition: all 0.15s ease;
+      }
+      .btn-pagination-num:hover {
+        background: #F2F4F7;
+        color: #101828;
+      }
+      .btn-pagination-num.active {
+        background: #FF5F0A !important;
+        color: #FFFFFF !important;
+        border-color: #FF5F0A !important;
+        font-weight: 600 !important;
+        box-shadow: 0 1px 3px rgba(255, 95, 10, 0.25) !important;
+      }
+      .pagination-ellipsis {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 28px;
+        height: 34px;
+        color: #98A2B3;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .floating-action-menu {
+        position: absolute; display: none; min-width: 205px;
+        background: #FFFFFF; border: 1px solid #EAECF0;
+        border-radius: 12px; box-shadow: 0 10px 25px -5px rgba(16,24,40,0.12), 0 4px 6px -2px rgba(16,24,40,0.05);
+        z-index: 9999; padding: 6px;
+      }
+      .floating-action-menu.show { display: block; }
+      .floating-action-menu-item {
+        display: flex !important; align-items: center !important; gap: 10px !important;
+        width: 100%; padding: 8px 12px;
+        color: #344054; text-decoration: none; background: transparent;
+        border: none; text-align: left; cursor: pointer; font-size: 13px; font-weight: 500;
+        border-radius: 8px; transition: background-color 0.15s ease, color 0.15s ease;
+      }
+      .floating-action-menu-item:hover { background: #F8FAFC; color: #101828; }
+      .floating-action-menu-item.danger { color: #D92D20; }
+      .floating-action-menu-item.danger:hover { background: #FEF3F2; color: #B42318; }
+      .floating-action-menu-item.warning { color: #B54708; }
+      .floating-action-menu-item.warning:hover { background: #FFF9EB; color: #78350F; }
+      .floating-action-menu-item.success { color: #027A48; }
+      .floating-action-menu-item.success:hover { background: #ECFDF3; color: #054F31; }
+
+    </style>
+<div class="container-fluid">
       <div class="row">
         <?php include "../dashboard/menu.php"; ?>
     
-        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
-          <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
-            <div class="btn-toolbar mb-2 mb-md-0"></div>
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 pt-3 pb-5">
+
+          <!-- TOP WELCOME BAR (ENTERPRISE STANDARD) -->
+          <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-3 mb-4 border-bottom" style="border-color:#EAECF0 !important;">
+            <div>
+              <h3 class="mb-1" style="font-weight:700; color:#101828; font-size:22px; letter-spacing:-0.4px;">
+                Semua Pengguna
+              </h3>
+              <div class="d-flex align-items-center gap-2 flex-wrap" style="font-size:13px; color:#475467;">
+                <span style="font-weight:600; color:#344054;"><?php echo $tanggalIndonesia; ?></span>
+                <span style="color:#D0D5DD;">&bull;</span>
+                <span>Pusat database keanggotaan dan manajemen hak akses Koperasi GAS</span>
+              </div>
+            </div>
+            <div class="btn-toolbar mb-2 mb-md-0 d-flex gap-2">
+              <a href="tambah_pengguna.php" class="btn btn-sm d-flex align-items-center shadow-none" 
+                 style="gap:6px !important; border-radius:8px; font-weight:600; font-size:12.5px; padding:7px 14px; background:#FF5F0A; border:1px solid #FF5F0A; color:#FFFFFF;">
+                <i class="fe fe-user-plus" style="font-size:13px;"></i> Tambah Pengguna
+              </a>
+            </div>
           </div>
     
           <?php if (!empty($success)): ?>
-          <div id="successAlert" class="alert alert-success"><?php echo htmlspecialchars($success, ENT_QUOTES, 'UTF-8'); ?></div>
+          <div id="successAlert" class="alert alert-success d-flex align-items-center gap-2 mb-4" style="border-radius:10px; font-size:13px; font-weight:500;">
+            <span>✓</span> <span><?php echo htmlspecialchars($success, ENT_QUOTES, 'UTF-8'); ?></span>
+          </div>
           <?php endif; ?>
-    
-          <div class="card">
-            <div class="card-header text-center">
-              <h5 class="mb-0">Semua Pengguna</h5>
-            </div>
-            <div class="card-body">
-              <!-- ── TOOLBAR: Tambah + Search ───────────────────────────────── -->
-              <div class="d-flex justify-content-between align-items-center mb-3 gap-2 flex-wrap">
-                <a href="tambah_pengguna.php" class="btn btn-sm btn-primary flex-shrink-0">Tambah Pengguna</a>
-                <div class="search-wrapper flex-grow-1" style="max-width:320px;">
-                  <div class="input-group input-group-sm">
-                    <span class="input-group-text bg-white border-end-0" style="border-color:#d1d5db;">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                    </span>
-                    <input
-                      type="text"
-                      id="searchPengguna"
-                      class="form-control border-start-0"
-                      placeholder="Cari nama pengguna..."
-                      value="<?php echo htmlspecialchars($search, ENT_QUOTES, 'UTF-8'); ?>"
-                      style="border-color:#d1d5db; box-shadow:none;"
-                      autocomplete="off"
-                    />
-                    <?php if ($search !== ''): ?>
-                    <a href="?page=1" class="input-group-text bg-white text-muted" style="border-color:#d1d5db; text-decoration:none;" title="Hapus pencarian">&times;</a>
-                    <?php endif; ?>
+
+          <!-- MINI KPI SUMMARY CARDS -->
+          <div class="row g-3 mb-4">
+            
+            <!-- Card 1: Total Anggota -->
+            <div class="col-12 col-md-4">
+              <div class="card h-100 p-3" 
+                   style="background:linear-gradient(135deg, #FFFFFF 0%, #FFF9F5 100%); border:1.5px solid #FFD6BA; border-left:4px solid #FF5F0A !important; border-radius:12px; box-shadow:0 2px 8px rgba(255, 95, 10, 0.06);">
+                <div class="d-flex align-items-center justify-content-between">
+                  <span style="font-size:12px; font-weight:700; color:#344054; text-transform:uppercase; letter-spacing:0.5px;">
+                    Total Anggota
+                  </span>
+                  <div style="width:34px; height:34px; border-radius:9px; background:#FFF0E6; color:#EA580C; border:1px solid #FFD6BA; display:flex; align-items:center; justify-content:center; font-size:13.5px;">
+                    <i class="fa-solid fa-users"></i>
                   </div>
-                  <?php if ($search !== ''): ?>
-                  <small class="text-muted" style="font-size:0.78rem;">
-                    Menampilkan <?php echo $totalCount; ?> hasil untuk <strong>"<?php echo htmlspecialchars($search, ENT_QUOTES, 'UTF-8'); ?>"</strong>
-                  </small>
-                  <?php endif; ?>
+                </div>
+                <div class="mt-2">
+                  <h3 style="font-size:1.75rem; font-weight:700; color:#101828; margin:0;">
+                    <?php echo number_format($statTotal, 0, ',', '.'); ?>
+                  </h3>
+                  <span style="font-size:11.5px; color:#667085;">Anggota terdaftar di sistem</span>
                 </div>
               </div>
-              <!-- ─────────────────────────────────────────────────────────── -->
+            </div>
 
-              <style>
-                .card { overflow: visible !important; }
-                .card-header, .card-body { position: relative; z-index: 1; }
-                #users_table { font-size: 0.88rem; table-layout: auto; width: 100%; }
-                #users_table th {
-                  padding: 10px 8px; white-space: nowrap; font-weight: 700; background-color: #f6f7fb; border: 1px solid #e8e9ed; color: #344054; font-size: 0.9rem; text-align: center !important;
-                }
-                #users_table thead th:after, #users_table thead th:before { display:none !important; }
-                #users_table td { padding: 10px 8px; vertical-align: middle; overflow: hidden; border: 1px solid #eef0f4; color: #222; white-space: nowrap; text-overflow: ellipsis; }
-                .table-responsive { overflow-x: auto; max-width: 100%; }
-                .btn-sm { padding: 0.35rem 0.5rem; font-size: 0.78rem; margin: 2px; }
-                .cell-ellipsis { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
-                .cell-wrap { display: block; white-space: normal; word-wrap: break-word; overflow-wrap: anywhere; max-width: 320px; }
-                #users_table { table-layout: fixed; }
-                #users_table th:nth-child(1), #users_table td:nth-child(1) { width: 5%; white-space: nowrap; text-align: center; }
-                #users_table th:nth-child(2), #users_table td:nth-child(2) { width: 30%; text-align: left; }
-                #users_table th:nth-child(3), #users_table td:nth-child(3) { width: 30%; text-align: center; }
-                #users_table th:nth-child(4), #users_table td:nth-child(4) { width: 20%; text-align: center; }
-                #users_table th:nth-child(5), #users_table td:nth-child(5) { width: 15%; text-align: center; }
-                .table { margin-bottom: 0; border-radius: 8px; }
-                #users_table tbody tr:hover { background: #fbfcff; }
-                .pagination { gap: 0.4rem; }
-                .pagination .page-item { margin: 0 0.12rem; }
-                .pagination .page-link {
-                  border: 1px solid #d1d5db; border-radius: 0.9rem; min-width: 44px; min-height: 44px;
-                  padding: 0.5rem 0.75rem; display: inline-flex; align-items: center; justify-content: center;
-                  background: #fff; color: #374151; font-weight: 600;
-                }
-                .pagination .page-item.active .page-link { background: #FF4D00; border-color: #FF4D00; color: #fff; }
-                .pagination .page-item.disabled .page-link { opacity: 0.5; pointer-events: none; background: #fff; }
-                .pagination .page-link:hover { background: #f8f9fa; border-color: #d1d5db; }
-              </style>
-    
-              <div class="table-responsive">
-                <table class="table table-bordered table-hover mb-0 text-nowrap border-bottom w-100" id="users_table">
-                  <thead>
-                    <tr>
-                      <th class="text-center">No</th>
-                      <th class="text-center">Nama Pengguna</th>
-                      <th class="text-center">Nomor HP</th>
-                      <th class="text-center">Status</th>
-                      <th class="text-center">Aksi</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <?php
-                    // Nomor urut global (lanjut dari offset halaman sebelumnya)
-                    $rowNum = $offset + 1;
-                    foreach ($users as $u):
-                    ?>
-                    <?php
-                      $st_raw = $u['status_akun'] ?? $u['status_verifikasi'] ?? '';
-                      $st_text = htmlspecialchars($st_raw, ENT_QUOTES, 'UTF-8');
-                      $st_for_badge = strtoupper(trim($st_text));
-                      $badge = 'bg-secondary';
-                      $statusSlug = 'other';
-                      $isSuspended = strcasecmp(trim($st_raw), 'suspended') === 0;
-    
-                      if ($isSuspended) {
-                          $badge = 'bg-warning text-dark';
-                          $statusSlug = 'suspended';
-                          $st_text = 'Ditangguhkan';
-                      } elseif (strpos($st_for_badge, 'PEND') !== false) {
-                          $badge = 'bg-warning'; $statusSlug = 'pending';
-                      } elseif (strpos($st_for_badge, 'APPROV') !== false || strpos($st_for_badge, 'VERIF') !== false || strpos($st_for_badge, 'TER') !== false || strpos($st_for_badge, 'AKTIF') !== false) {
-                          $badge = 'bg-success'; $statusSlug = 'approved';
-                      } elseif (strpos($st_for_badge, 'DITOLAK') !== false || strpos($st_for_badge, 'REJECT') !== false) {
-                          $badge = 'bg-danger'; $statusSlug = 'rejected';
-                      }
-    
-                      if (!$isSuspended) {
-                          if (strcasecmp(trim($st_raw), 'verified') === 0) { $st_text = 'Berhasil'; }
-                          elseif (strcasecmp(trim($st_raw), 'approved') === 0) { $st_text = 'Disetujui'; }
-                      }
-    
-                      $sv = strtoupper(trim($u['status_verifikasi'] ?? $u['status_akun'] ?? ''));
-                      $canApprove = strpos($sv, 'PEND') !== false;
-                      $canReject  = strpos($sv, 'PEND') !== false;
-                    ?>
-                    <tr data-id="<?php echo htmlspecialchars($u['id'], ENT_QUOTES, 'UTF-8'); ?>">
-                      <td><?php echo $rowNum++; ?></td>
-                      <td class="ud_cell_nama"><?php echo htmlspecialchars($u['nama_lengkap'], ENT_QUOTES, 'UTF-8'); ?></td>
-                      <td><?php echo htmlspecialchars(displayLocalPhone($u['no_hp']), ENT_QUOTES, 'UTF-8'); ?></td>
-                      <td class="ud_cell_status"><span class="badge <?php echo $badge; ?>"><?php echo $st_text; ?></span></td>
-                      <td>
-                        <button
-                          type="button"
-                          class="btn btn-sm btn-light action-menu-button"
-                          data-user-id="<?php echo htmlspecialchars($u['id'], ENT_QUOTES, 'UTF-8'); ?>"
-                          data-can-approve="<?php echo $canApprove ? '1' : '0'; ?>"
-                          data-can-reject="<?php echo $canReject ? '1' : '0'; ?>"
-                          data-is-suspended="<?php echo $isSuspended ? '1' : '0'; ?>"
-                          aria-label="Tindakan pengguna">⋮</button>
-                      </td>
-                    </tr>
-                    <?php endforeach; ?>
-                    <?php if (empty($users)): ?>
-                    <tr>
-                      <td colspan="5" class="text-center text-muted py-4">
-                        <?php if ($search !== ''): ?>
-                          Tidak ada pengguna yang cocok dengan "<strong><?php echo htmlspecialchars($search, ENT_QUOTES, 'UTF-8'); ?></strong>".
-                        <?php else: ?>
-                          Belum ada data pengguna.
-                        <?php endif; ?>
-                      </td>
-                    </tr>
-                    <?php endif; ?>
-                  </tbody>
-                </table>
+            <!-- Card 2: Anggota Aktif -->
+            <div class="col-12 col-md-4">
+              <div class="card h-100 p-3" 
+                   style="background:#FFFFFF; border:1px solid #EAECF0; border-radius:12px; box-shadow:0 1px 3px rgba(16,24,40,0.04);">
+                <div class="d-flex align-items-center justify-content-between">
+                  <span style="font-size:12px; font-weight:600; color:#475467; text-transform:uppercase; letter-spacing:0.5px;">
+                    Anggota Aktif
+                  </span>
+                  <div style="width:34px; height:34px; border-radius:9px; background:#ECFDF3; color:#027A48; border:1px solid #A6F4C5; display:flex; align-items:center; justify-content:center; font-size:13.5px;">
+                    <i class="fa-solid fa-user-check"></i>
+                  </div>
+                </div>
+                <div class="mt-2">
+                  <h3 style="font-size:1.75rem; font-weight:700; color:#101828; margin:0;">
+                    <?php echo number_format($statActive, 0, ',', '.'); ?>
+                  </h3>
+                  <span style="font-size:11.5px; color:#027A48; font-weight:500;">
+                    <span style="width:6px; height:6px; border-radius:50%; background:#12B76A; display:inline-block;"></span> Akun aktif &amp; terverifikasi
+                  </span>
+                </div>
               </div>
             </div>
-    
-            <?php if ($totalPages > 1): ?>
-            <div class="d-flex justify-content-end mt-3 px-3 pb-3">
-              <nav>
-                <ul class="pagination">
-                  <li class="page-item <?= $page <= 1 ? 'disabled' : '' ?>">
-                    <a class="page-link" href="?page=<?= $page - 1 ?><?= $search !== '' ? '&search=' . urlencode($search) : '' ?>">&laquo;</a>
+
+            <!-- Card 3: Akun Ditangguhkan -->
+            <div class="col-12 col-md-4">
+              <div class="card h-100 p-3" 
+                   style="background:#FFFFFF; border:1px solid #EAECF0; border-radius:12px; box-shadow:0 1px 3px rgba(16,24,40,0.04);">
+                <div class="d-flex align-items-center justify-content-between">
+                  <span style="font-size:12px; font-weight:600; color:#475467; text-transform:uppercase; letter-spacing:0.5px;">
+                    Ditangguhkan
+                  </span>
+                  <div style="width:34px; height:34px; border-radius:9px; background:#FFF9EB; color:#B54708; border:1px solid #FEDF89; display:flex; align-items:center; justify-content:center; font-size:13.5px;">
+                    <i class="fa-solid fa-user-lock"></i>
+                  </div>
+                </div>
+                <div class="mt-2">
+                  <h3 style="font-size:1.75rem; font-weight:700; color:#B54708; margin:0;">
+                    <?php echo number_format($statSuspended, 0, ',', '.'); ?>
+                  </h3>
+                  <span style="font-size:11.5px; color:#98A2B3;">Akses login dibekukan</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- MAIN DATA CARD -->
+          <div class="card" style="border:1px solid #EAECF0; border-radius:14px; box-shadow:0 1px 3px rgba(16,24,40,0.04); overflow:hidden;">
+            
+            <!-- TOOLBAR: Filter Tabs + Sort Dropdown + Search -->
+            <div class="d-flex justify-content-between align-items-center p-3 border-bottom flex-wrap gap-3" style="border-color:#EAECF0 !important; background:#FFFFFF;">
+              
+              <!-- Filter Status Tabs -->
+              <div class="d-flex align-items-center gap-1 p-1" style="background:#F2F4F7; border-radius:9px;">
+                <a href="<?= buildFilterUrl('all', $search, $sortParam) ?>" 
+                   class="btn btn-sm text-decoration-none shadow-none" 
+                   style="font-size:12.5px; font-weight:600; border-radius:7px; padding:5px 12px; <?= $statusFilter === 'all' ? 'background:#FFFFFF; color:#101828; box-shadow:0 1px 3px rgba(16,24,40,0.08);' : 'color:#667085; background:transparent;' ?>">
+                  Semua (<?= $statTotal ?>)
+                </a>
+                <a href="<?= buildFilterUrl('active', $search, $sortParam) ?>" 
+                   class="btn btn-sm text-decoration-none shadow-none" 
+                   style="font-size:12.5px; font-weight:600; border-radius:7px; padding:5px 12px; <?= $statusFilter === 'active' ? 'background:#FFFFFF; color:#027A48; box-shadow:0 1px 3px rgba(16,24,40,0.08);' : 'color:#667085; background:transparent;' ?>">
+                  Aktif (<?= $statActive ?>)
+                </a>
+                <a href="<?= buildFilterUrl('suspended', $search, $sortParam) ?>" 
+                   class="btn btn-sm text-decoration-none shadow-none" 
+                   style="font-size:12.5px; font-weight:600; border-radius:7px; padding:5px 12px; <?= $statusFilter === 'suspended' ? 'background:#FFFFFF; color:#B54708; box-shadow:0 1px 3px rgba(16,24,40,0.08);' : 'color:#667085; background:transparent;' ?>">
+                  Ditangguhkan (<?= $statSuspended ?>)
+                </a>
+              </div>
+
+              <!-- Right Tools: Professional Sort Dropdown + Search Input -->
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <!-- Dropdown Urutan (Enterprise Standard) -->
+                <div class="dropdown">
+                  <button class="btn btn-sm dropdown-toggle shadow-none d-flex align-items-center gap-2" 
+                          type="button" 
+                          id="sortDropdownBtn" 
+                          data-bs-toggle="dropdown" 
+                          aria-expanded="false" 
+                          style="background:#FFFFFF; border:1px solid #D0D5DD; border-radius:8px; font-size:12.5px; font-weight:500; color:#344054; height:36px; padding:0 12px; transition:all 0.15s ease;">
+                    <i class="fa-solid fa-arrow-down-short-wide" style="font-size:12px; color:#667085;"></i>
+                    <span style="font-weight:600; color:#101828; white-space:nowrap;"><?= htmlspecialchars($activeSortLabel, ENT_QUOTES, 'UTF-8') ?></span>
+                  </button>
+                  <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="sortDropdownBtn" style="border:1px solid #EAECF0; border-radius:10px; padding:6px; min-width:195px; box-shadow:0 10px 25px -5px rgba(16,24,40,0.1) !important;">
+                    <li class="px-2 py-1 mb-1">
+                      <span style="font-size:11px; font-weight:700; color:#98A2B3; text-transform:uppercase; letter-spacing:0.5px;">Urutkan Berdasarkan</span>
+                    </li>
+                    <li>
+                      <a class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-2 px-2" 
+                         href="<?= buildFilterUrl($statusFilter, $search, 'newest') ?>" 
+                         style="font-size:12.5px; font-weight:<?= $sortParam === 'newest' ? '600' : '500' ?>; color:<?= $sortParam === 'newest' ? '#FF5F0A' : '#344054' ?>; background:<?= $sortParam === 'newest' ? '#FFF4ED' : 'transparent' ?>;">
+                        <span class="d-flex align-items-center gap-2">
+                          <i class="fe fe-calendar" style="font-size:13px; color:<?= $sortParam === 'newest' ? '#FF5F0A' : '#98A2B3' ?>;"></i>
+                          <span>Terbaru Mendaftar</span>
+                        </span>
+                        <?php if ($sortParam === 'newest'): ?>
+                          <i class="fe fe-check" style="font-size:14px; color:#FF5F0A;"></i>
+                        <?php endif; ?>
+                      </a>
+                    </li>
+                    <li>
+                      <a class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-2 px-2" 
+                         href="<?= buildFilterUrl($statusFilter, $search, 'oldest') ?>" 
+                         style="font-size:12.5px; font-weight:<?= $sortParam === 'oldest' ? '600' : '500' ?>; color:<?= $sortParam === 'oldest' ? '#FF5F0A' : '#344054' ?>; background:<?= $sortParam === 'oldest' ? '#FFF4ED' : 'transparent' ?>;">
+                        <span class="d-flex align-items-center gap-2">
+                          <i class="fe fe-clock" style="font-size:13px; color:<?= $sortParam === 'oldest' ? '#FF5F0A' : '#98A2B3' ?>;"></i>
+                          <span>Terlama Mendaftar</span>
+                        </span>
+                        <?php if ($sortParam === 'oldest'): ?>
+                          <i class="fe fe-check" style="font-size:14px; color:#FF5F0A;"></i>
+                        <?php endif; ?>
+                      </a>
+                    </li>
+                    <li><hr class="dropdown-divider my-1" style="border-color:#F2F4F7;"></li>
+                    <li>
+                      <a class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-2 px-2" 
+                         href="<?= buildFilterUrl($statusFilter, $search, 'name_asc') ?>" 
+                         style="font-size:12.5px; font-weight:<?= $sortParam === 'name_asc' ? '600' : '500' ?>; color:<?= $sortParam === 'name_asc' ? '#FF5F0A' : '#344054' ?>; background:<?= $sortParam === 'name_asc' ? '#FFF4ED' : 'transparent' ?>;">
+                        <span class="d-flex align-items-center gap-2">
+                          <i class="fe fe-type" style="font-size:13px; color:<?= $sortParam === 'name_asc' ? '#FF5F0A' : '#98A2B3' ?>;"></i>
+                          <span>Nama (A &rarr; Z)</span>
+                        </span>
+                        <?php if ($sortParam === 'name_asc'): ?>
+                          <i class="fe fe-check" style="font-size:14px; color:#FF5F0A;"></i>
+                        <?php endif; ?>
+                      </a>
+                    </li>
+                    <li>
+                      <a class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-2 px-2" 
+                         href="<?= buildFilterUrl($statusFilter, $search, 'name_desc') ?>" 
+                         style="font-size:12.5px; font-weight:<?= $sortParam === 'name_desc' ? '600' : '500' ?>; color:<?= $sortParam === 'name_desc' ? '#FF5F0A' : '#344054' ?>; background:<?= $sortParam === 'name_desc' ? '#FFF4ED' : 'transparent' ?>;">
+                        <span class="d-flex align-items-center gap-2">
+                          <i class="fe fe-type" style="font-size:13px; color:<?= $sortParam === 'name_desc' ? '#FF5F0A' : '#98A2B3' ?>;"></i>
+                          <span>Nama (Z &rarr; A)</span>
+                        </span>
+                        <?php if ($sortParam === 'name_desc'): ?>
+                          <i class="fe fe-check" style="font-size:14px; color:#FF5F0A;"></i>
+                        <?php endif; ?>
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+
+                <!-- Search Bar (Height 36px Matching) -->
+                <div class="search-wrapper" style="width:260px;">
+                  <div class="input-group" style="height:36px;">
+                    <span class="input-group-text bg-white border-end-0" style="border-color:#D0D5DD; border-radius:8px 0 0 8px; padding-left:11px; padding-right:8px; height:36px;">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="#667085" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    </span>
+                    <input type="text" id="searchPengguna" class="form-control border-start-0" placeholder="Cari nama atau nomor HP..." value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>" style="border-color:#D0D5DD; border-radius:0 8px 8px 0; font-size:12.5px; height:36px; box-shadow:none;" autocomplete="off">
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- TABLE -->
+            <div class="table-responsive m-0">
+              <table class="table align-middle mb-0 w-100" id="users_table" style="table-layout:fixed;">
+                <thead style="background:#F9FAFB !important;">
+                  <tr style="background:#F9FAFB !important; border-bottom:1px solid #EAECF0 !important;">
+                    <th class="text-center" style="background:#F9FAFB !important; border:none !important; border-bottom:1px solid #EAECF0 !important; width:6%; font-size:12px; font-weight:600; color:#475467; text-transform:uppercase; letter-spacing:0.5px; padding:12px 8px;">No</th>
+                    <th style="background:#F9FAFB !important; border:none !important; border-bottom:1px solid #EAECF0 !important; width:38%; font-size:12px; font-weight:600; color:#475467; text-transform:uppercase; letter-spacing:0.5px; padding:12px 14px;">Nama Anggota</th>
+                    <th class="text-center" style="background:#F9FAFB !important; border:none !important; border-bottom:1px solid #EAECF0 !important; width:26%; font-size:12px; font-weight:600; color:#475467; text-transform:uppercase; letter-spacing:0.5px; padding:12px 8px;">Nomor HP</th>
+                    <th class="text-center" style="background:#F9FAFB !important; border:none !important; border-bottom:1px solid #EAECF0 !important; width:18%; font-size:12px; font-weight:600; color:#475467; text-transform:uppercase; letter-spacing:0.5px; padding:12px 8px;">Status</th>
+                    <th class="text-center" style="background:#F9FAFB !important; border:none !important; border-bottom:1px solid #EAECF0 !important; width:12%; font-size:12px; font-weight:600; color:#475467; text-transform:uppercase; letter-spacing:0.5px; padding:12px 8px;">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <?php
+                  $rowNum = $offset + 1;
+                  foreach ($users as $u):
+                    $st_raw = $u['status_akun'] ?? $u['status_verifikasi'] ?? '';
+                    $isSuspended = strcasecmp(trim($st_raw), 'suspended') === 0;
+                    $sv = strtoupper(trim($u['status_verifikasi'] ?? $u['status_akun'] ?? ''));
+                    $canApprove = strpos($sv, 'PEND') !== false;
+                    $canReject  = strpos($sv, 'PEND') !== false;
+                  ?>
+                  <tr data-id="<?= htmlspecialchars($u['id'], ENT_QUOTES, 'UTF-8') ?>" style="border-bottom:1px solid #F2F4F7;">
+                    <td class="text-center" style="color:#667085; font-size:13px; font-weight:500;"><?= $rowNum++ ?></td>
+                    <td class="ud_cell_nama" style="padding:12px 14px;">
+                      <?php 
+                        $hasPhoto = !empty($u['foto_profil']);
+                        $photoUrl = $hasPhoto ? getUserPhotoUrl($u['id'], $u['foto_profil']) : null;
+                        $initial = strtoupper(substr(trim($u['nama_lengkap'] ?? 'A'), 0, 1));
+                        if ($initial === '') $initial = 'U';
+                      ?>
+                      <div class="d-flex align-items-center" style="gap: 12px !important;">
+                        <a href="detail_pengguna.php?id=<?= urlencode($u['id']) ?>" class="position-relative flex-shrink-0 d-block" style="width:38px; height:38px; text-decoration:none;" title="Lihat Profil <?= htmlspecialchars($u['nama_lengkap'], ENT_QUOTES, 'UTF-8') ?>">
+                          <?php if ($photoUrl): ?>
+                            <img src="<?= htmlspecialchars($photoUrl, ENT_QUOTES, 'UTF-8') ?>" 
+                                 alt="<?= htmlspecialchars($u['nama_lengkap'], ENT_QUOTES, 'UTF-8') ?>" 
+                                 style="width:38px; height:38px; border-radius:50%; object-fit:cover; border:1.5px solid #EAECF0; display:block;" 
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div style="display:none; width:38px; height:38px; border-radius:50%; background:#FFF0E6; color:#FF5F0A; font-weight:700; font-size:14px; align-items:center; justify-content:center; border:1.5px solid #FFD6AE;">
+                              <?= htmlspecialchars($initial) ?>
+                            </div>
+                          <?php else: ?>
+                            <div style="display:flex; width:38px; height:38px; border-radius:50%; background:#FFF0E6; color:#FF5F0A; font-weight:700; font-size:14px; align-items:center; justify-content:center; border:1.5px solid #FFD6AE;">
+                              <?= htmlspecialchars($initial) ?>
+                            </div>
+                          <?php endif; ?>
+                        </a>
+                        <div style="min-width: 0; flex: 1;">
+                          <a href="detail_pengguna.php?id=<?= urlencode($u['id']) ?>" class="user-name-link text-decoration-none" style="font-weight:600; color:#101828; font-size:13.5px; line-height:1.3; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; display:block;" title="Lihat Profil <?= htmlspecialchars($u['nama_lengkap'], ENT_QUOTES, 'UTF-8') ?>">
+                            <?= htmlspecialchars($u['nama_lengkap'], ENT_QUOTES, 'UTF-8') ?>
+                          </a>
+                          <div style="font-size:11.5px; color:#667085; line-height:1.2; margin-top:2px;">
+                            Bergabung: <?= !empty($u['created_at']) ? date('d M Y', strtotime($u['created_at'])) : '-' ?>
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="text-center">
+                      <div class="d-inline-flex align-items-center" style="gap: 8px !important; font-size:13px; font-weight:500; color:#344054;">
+                        <i class="fe fe-phone" style="font-size:12px; color:#98A2B3;"></i>
+                        <span><?= htmlspecialchars(displayLocalPhone($u['no_hp'])) ?></span>
+                      </div>
+                    </td>
+                    <td class="ud_cell_status text-center">
+                      <?php if ($isSuspended): ?>
+                        <span class="d-inline-flex align-items-center" style="background:#FFF9EB; color:#B54708; border:1px solid #FEDF89; font-size:11.5px; font-weight:600; padding:4px 10px; border-radius:12px; gap: 7px !important;">
+                          <span style="width:6px; height:6px; border-radius:50%; background:#F79009; display:inline-block; flex-shrink:0;"></span>
+                          <span>Ditangguhkan</span>
+                        </span>
+                      <?php else: ?>
+                        <span class="d-inline-flex align-items-center" style="background:#ECFDF3; color:#027A48; border:1px solid #A6F4C5; font-size:11.5px; font-weight:600; padding:4px 10px; border-radius:12px; gap: 7px !important;">
+                          <span style="width:6px; height:6px; border-radius:50%; background:#12B76A; display:inline-block; flex-shrink:0;"></span>
+                          <span>Disetujui</span>
+                        </span>
+                      <?php endif; ?>
+                    </td>
+                    <td class="text-center">
+                      <button type="button" class="btn btn-sm action-menu-button shadow-none" 
+                              data-user-id="<?= htmlspecialchars($u['id'], ENT_QUOTES, 'UTF-8') ?>"
+                              data-can-approve="<?= $canApprove ? '1' : '0' ?>"
+                              data-can-reject="<?= $canReject ? '1' : '0' ?>"
+                              data-is-suspended="<?= $isSuspended ? '1' : '0' ?>"
+                              aria-label="Tindakan pengguna"
+                              style="width:32px; height:32px; border-radius:8px; border:1px solid #D0D5DD; background:#FFFFFF; color:#475467; display:inline-flex; align-items:center; justify-content:center; font-size:14px;">
+                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                      </button>
+                    </td>
+                  </tr>
+                  <?php endforeach; ?>
+                  <?php if (empty($users)): ?>
+                  <tr>
+                    <td colspan="5" class="text-center text-muted py-5">
+                      <div class="d-flex flex-column align-items-center justify-content-center">
+                        <div style="width:48px; height:48px; border-radius:50%; background:#F2F4F7; color:#667085; display:flex; align-items:center; justify-content:center; font-size:20px; margin-bottom:10px;">
+                          <i class="fe fe-users"></i>
+                        </div>
+                        <div style="font-weight:600; font-size:14px; color:#101828; margin-bottom:4px;">Tidak Ada Data Pengguna</div>
+                        <div style="font-size:12.5px; color:#667085;">
+                          <?= $search !== '' ? 'Tidak ditemukan data dengan kata kunci "<strong>' . htmlspecialchars($search, ENT_QUOTES, 'UTF-8') . '</strong>"' : 'Belum ada anggota yang terdaftar pada kategori ini.' ?>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                  <?php endif; ?>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- FOOTER: Info & Professional Modern Pagination -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 p-3 border-top" style="border-color:#EAECF0 !important; background:#FFFFFF;">
+              <div style="font-size:13px; color:#475467; font-weight:500;">
+                Menampilkan <strong style="color:#101828; font-weight:600;"><?= ($totalCount > 0 ? $offset + 1 : 0) ?></strong> &ndash; <strong style="color:#101828; font-weight:600;"><?= min($offset + $limit, $totalCount) ?></strong> dari <strong style="color:#101828; font-weight:600;"><?= number_format($totalCount, 0, ',', '.') ?></strong> anggota
+              </div>
+              <?php if ($totalPages > 1): ?>
+              <nav aria-label="Navigasi Halaman">
+                <ul class="pagination-modern m-0 p-0 d-flex align-items-center list-unstyled" style="gap:5px;">
+                  <!-- Tombol Sebelumnya -->
+                  <li>
+                    <?php if ($page > 1): ?>
+                      <a href="<?= buildPaginationUrl($page - 1, $statusFilter, $search, $sortParam) ?>" 
+                         class="btn-pagination-nav" 
+                         aria-label="Halaman Sebelumnya">
+                        <i class="fe fe-chevron-left" style="font-size:13px;"></i>
+                        <span class="d-none d-sm-inline">Sebelumnya</span>
+                      </a>
+                    <?php else: ?>
+                      <span class="btn-pagination-nav disabled" aria-disabled="true">
+                        <i class="fe fe-chevron-left" style="font-size:13px;"></i>
+                        <span class="d-none d-sm-inline">Sebelumnya</span>
+                      </span>
+                    <?php endif; ?>
                   </li>
-                  <?php for ($i = 1; $i <= $totalPages; $i++): ?>
-                  <li class="page-item <?= $i == $page ? 'active' : '' ?>">
-                    <a class="page-link" href="?page=<?= $i ?><?= $search !== '' ? '&search=' . urlencode($search) : '' ?>" style="<?= $i == $page ? 'background-color:#FF4D00; border-color:#FF4D00; color:white;' : '' ?>">
-                      <?= $i ?>
-                    </a>
-                  </li>
-                  <?php endfor; ?>
-                  <li class="page-item <?= $page >= $totalPages ? 'disabled' : '' ?>">
-                    <a class="page-link" href="?page=<?= $page + 1 ?><?= $search !== '' ? '&search=' . urlencode($search) : '' ?>">&raquo;</a>
+
+                  <!-- Nomor Halaman & Ellipsis -->
+                  <?php 
+                    $pagesList = getPaginationRange($page, $totalPages, 1);
+                    foreach ($pagesList as $p):
+                      if ($p === '...'):
+                  ?>
+                    <li>
+                      <span class="pagination-ellipsis">&hellip;</span>
+                    </li>
+                  <?php elseif ($p == $page): ?>
+                    <li>
+                      <span class="btn-pagination-num active" aria-current="page"><?= $p ?></span>
+                    </li>
+                  <?php else: ?>
+                    <li>
+                      <a href="<?= buildPaginationUrl($p, $statusFilter, $search, $sortParam) ?>" 
+                         class="btn-pagination-num" 
+                         aria-label="Halaman <?= $p ?>">
+                        <?= $p ?>
+                      </a>
+                    </li>
+                  <?php 
+                      endif;
+                    endforeach; 
+                  ?>
+
+                  <!-- Tombol Selanjutnya -->
+                  <li>
+                    <?php if ($page < $totalPages): ?>
+                      <a href="<?= buildPaginationUrl($page + 1, $statusFilter, $search, $sortParam) ?>" 
+                         class="btn-pagination-nav" 
+                         aria-label="Halaman Selanjutnya">
+                        <span class="d-none d-sm-inline">Selanjutnya</span>
+                        <i class="fe fe-chevron-right" style="font-size:13px;"></i>
+                      </a>
+                    <?php else: ?>
+                      <span class="btn-pagination-nav disabled" aria-disabled="true">
+                        <span class="d-none d-sm-inline">Selanjutnya</span>
+                        <i class="fe fe-chevron-right" style="font-size:13px;"></i>
+                      </span>
+                    <?php endif; ?>
                   </li>
                 </ul>
               </nav>
+              <?php endif; ?>
             </div>
-            <?php endif; ?>
+
           </div>
-    
+
         </main>
       </div>
     </div>
@@ -846,51 +1376,35 @@
     <script src="../../../assets/plugins/datatable/responsive.bootstrap5.min.js"></script>
     <script src="../../../assets/js/table-data.js"></script>
     
-    <script>
-      var usersTable = null;
-      $(document).ready(function(){
-        if ($('#users_table').length) {
-          usersTable = $('#users_table').DataTable({
-            // ── Urutan diambil dari server (created_at ASC), DataTable tidak override ──
-            order: [],
-            columnDefs: [
-              { orderable: false, targets: [0, 1, 2, 3, 4] }
-            ],
-            dom: 'rt',
-            paging: false,
-            searching: false,
-            lengthChange: false,
-            info: false
-          });
-        }
-      });
-    </script>
+<!-- DataTables not needed for server-rendered users_table -->
 
-    <!-- ── Search: debounce lalu redirect ke server ─────────────────────────── -->
+    <!-- ── Search: Debounce Search Handler (Preserves Filters & Sort) ──────────── -->
     <script>
     (function(){
       var searchInput = document.getElementById('searchPengguna');
-      if (!searchInput) return;
-      var debounceTimer = null;
-      searchInput.addEventListener('input', function(){
-        clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(function(){
-          var val = searchInput.value.trim();
-          var url = new URL(window.location.href);
-          url.searchParams.set('page', '1');
-          if (val !== '') {
-            url.searchParams.set('search', val);
-          } else {
-            url.searchParams.delete('search');
-          }
-          window.location.href = url.toString();
-        }, 500); // 500ms debounce — tunggu sebentar sebelum redirect
-      });
-      // Fokus otomatis di akhir teks jika ada nilai search
-      if (searchInput.value !== '') {
-        var len = searchInput.value.length;
-        searchInput.focus();
-        searchInput.setSelectionRange(len, len);
+      if (searchInput) {
+        var debounceTimer = null;
+        searchInput.addEventListener('input', function(){
+          clearTimeout(debounceTimer);
+          debounceTimer = setTimeout(function(){
+            var val = searchInput.value.trim();
+            var url = new URL(window.location.href);
+            url.searchParams.set('page', '1');
+            if (val !== '') {
+              url.searchParams.set('search', val);
+            } else {
+              url.searchParams.delete('search');
+            }
+            window.location.href = url.toString();
+          }, 450);
+        });
+
+        // Fokus otomatis di akhir teks jika ada query pencarian
+        if (searchInput.value !== '') {
+          var len = searchInput.value.length;
+          searchInput.focus();
+          searchInput.setSelectionRange(len, len);
+        }
       }
     })();
     </script>
@@ -1009,30 +1523,7 @@
       </div>
     </div>
     
-    <style>
-      .table-responsive { overflow: visible !important; }
-      table { overflow: visible !important; }
-      #users_table_wrapper .table-responsive { overflow: visible !important; }
-      .floating-action-menu {
-        position: absolute; display: none; min-width: 190px;
-        background: #fff; border: 1px solid rgba(15,23,42,0.12);
-        border-radius: 10px; box-shadow: 0 15px 35px rgba(15,23,42,0.15);
-        z-index: 9999; overflow: hidden;
-      }
-      .floating-action-menu.show { display: block; }
-      .floating-action-menu-item {
-        display: block; width: 100%; padding: 0.75rem 1rem;
-        color: #1f2937; text-decoration: none; background: transparent;
-        border: none; text-align: left; cursor: pointer; font-size: 0.9rem;
-      }
-      .floating-action-menu-item:hover { background: #f8fafc; }
-      .floating-action-menu-item.danger { color: #dc2626; }
-      .floating-action-menu-item.warning { color: #d97706; }
-      .floating-action-menu-item.success { color: #16a34a; }
-      .pagination .page-link { background: #fff; border: 1px solid #d1d5db; color: #374151; }
-      .pagination .page-item.active .page-link { background: #FF4D00; border-color: #FF4D00; color: #fff; }
-      .pagination .page-link:hover { background: #f8f9fa; }
-    </style>
+    
     
     <script>
     (function(){
@@ -1059,11 +1550,12 @@
     
       function handleMenuAction(action, id) {
         if (!id) return;
-        if (action === 'detail' || action === 'edit') {
-          var fakeLink = document.createElement('a');
-          fakeLink.setAttribute('data-id', id);
-          if (action === 'edit') fakeLink.setAttribute('data-action', 'edit');
-          showUserDetail({ preventDefault: function() {} }, fakeLink);
+        if (action === 'detail') {
+          window.location.href = 'detail_pengguna.php?id=' + encodeURIComponent(id);
+          return;
+        }
+        if (action === 'edit') {
+          window.location.href = 'detail_pengguna.php?id=' + encodeURIComponent(id) + '&edit=1';
           return;
         }
         if (action === 'approve')   return approveUser(id);
@@ -1073,11 +1565,11 @@
         if (action === 'delete')    return deleteUser(id, false);
       }
     
-      function addMenuItem(menu, label, action, id, extraClass) {
+      function addMenuItem(menu, label, action, id, iconClass, extraClass) {
         var item = document.createElement('button');
         item.type = 'button';
         item.className = 'floating-action-menu-item' + (extraClass ? ' ' + extraClass : '');
-        item.textContent = label;
+        item.innerHTML = (iconClass ? '<i class="' + iconClass + '" style="font-size:14px; width:16px; opacity:0.85;"></i> ' : '') + '<span>' + label + '</span>';
         item.dataset.action = action;
         item.dataset.id = id;
         menu.appendChild(item);
@@ -1114,16 +1606,20 @@
     
         var menu = floatingMenu.querySelector('[role="menu"]');
         menu.innerHTML = '';
-        addMenuItem(menu, 'Detail', 'detail', id);
-        addMenuItem(menu, 'Edit', 'edit', id);
+        addMenuItem(menu, 'Lihat Profil', 'detail', id, 'fe fe-user');
+        addMenuItem(menu, 'Edit Data Anggota', 'edit', id, 'fe fe-edit-2');
 
         if (isSuspended) {
-          addMenuItem(menu, '✓ Cabut Penangguhan', 'unsuspend', id, 'success');
+          addMenuItem(menu, 'Aktifkan Kembali', 'unsuspend', id, 'fe fe-check-circle', 'success');
         } else {
-          addMenuItem(menu, '⏸ Tangguhkan Akun', 'suspend', id, 'warning');
+          addMenuItem(menu, 'Tangguhkan Akun', 'suspend', id, 'fe fe-slash', 'warning');
         }
-    
-        addMenuItem(menu, 'Hapus', 'delete', id, 'danger');
+
+        var divider = document.createElement('div');
+        divider.style.cssText = 'height:1px; background:#F2F4F7; margin:5px 0;';
+        menu.appendChild(divider);
+
+        addMenuItem(menu, 'Hapus Akun', 'delete', id, 'fe fe-trash-2', 'danger');
         activeButton = button;
         positionFloatingMenu(button);
       }
@@ -1132,7 +1628,6 @@
         if (floatingMenu) { floatingMenu.classList.remove('show'); floatingMenu.style.display = 'none'; }
         activeButton = null;
       }
-    
       document.addEventListener('DOMContentLoaded', function() {
         document.body.addEventListener('click', function(event) {
           var button = event.target.closest('.action-menu-button');
