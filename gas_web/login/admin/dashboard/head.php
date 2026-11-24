@@ -438,19 +438,18 @@
         resize: vertical !important;
       }
       .pengaturan-koperasi .form-control::-webkit-scrollbar {
-        width: 6px !important;
-        height: 6px !important;
+        width: 4px !important;
+        height: 4px !important;
       }
       .pengaturan-koperasi .form-control::-webkit-scrollbar-track {
-        background: #fff3ed !important;
-        border-radius: 10px !important;
+        background: transparent !important;
       }
       .pengaturan-koperasi .form-control::-webkit-scrollbar-thumb {
-        background: #ea580c !important;
-        border-radius: 10px !important;
+        background: #FF5F0A !important;
+        border-radius: 999px !important;
       }
       .pengaturan-koperasi .form-control::-webkit-scrollbar-thumb:hover {
-        background: #c2440a !important;
+        background: #EA580C !important;
       }
       .pengaturan-koperasi .form-control:focus {
         box-shadow: 0 0 0 0.12rem rgba(255,107,0,0.12) !important;
@@ -631,24 +630,24 @@
 
       /* Smooth transitions removed from global wildcard to prevent glitches */
 
-      /* Scrollbar Styling - Orange theme thin professional */
+      /* Scrollbar Styling - Ultra-Clean Modern SaaS Thin Bar */
+      * {
+        scrollbar-width: thin !important;
+        scrollbar-color: #FF5F0A transparent !important;
+      }
       ::-webkit-scrollbar {
-        width: 6px !important;
-        height: 6px !important;
+        width: 4px !important;
+        height: 4px !important;
       }
-
       ::-webkit-scrollbar-track {
-        background: #fff3ed !important;
-        border-radius: 10px !important;
+        background: transparent !important;
       }
-
       ::-webkit-scrollbar-thumb {
-        background: #ea580c !important;
-        border-radius: 10px !important;
+        background: #FF5F0A !important;
+        border-radius: 999px !important;
       }
-
       ::-webkit-scrollbar-thumb:hover {
-        background: #c2440a !important;
+        background: #EA580C !important;
       }
     </style>
 

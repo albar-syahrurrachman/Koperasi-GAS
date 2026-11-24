@@ -393,4 +393,185 @@ document.getElementById('comingSoonModal')
     });
   };
 })(window);
+
+// =========================================================================
+// GLOBAL ENTERPRISE SILENT REFRESH ENGINE FOR ADMIN
+// Automatically syncs data in background every 30s without jarring reload
+// =========================================================================
+(function() {
+  'use strict';
+
+  var REFRESH_INTERVAL_MS = 30000; // 30 seconds
+  var IDLE_TIMEOUT_MS = 4000;      // must be idle for 4 seconds after user interaction
+  var lastUserActivity = Date.now();
+  var isRefreshing = false;
+
+  // Track user activity to prevent refreshing during active interaction
+  ['mousemove', 'keydown', 'touchstart', 'scroll'].forEach(function(evt) {
+    window.addEventListener(evt, function() {
+      lastUserActivity = Date.now();
+    }, { passive: true });
+  });
+
+  function isSafeToRefresh() {
+    // 1. Don't refresh if document is hidden
+    if (document.hidden) return false;
+
+    // 2. Don't refresh if user interacted very recently
+    if (Date.now() - lastUserActivity < IDLE_TIMEOUT_MS) return false;
+
+    // 3. Don't refresh if any modal is open
+    var hasOpenModal = document.querySelector('.modal.show, .modal[style*="display: block"], #comingSoonModal[style*="display: flex"], [data-admin-dialog-backdrop]');
+    if (hasOpenModal) return false;
+
+    // 4. Don't refresh if user is currently focused on an input/select/textarea
+    var activeEl = document.activeElement;
+    if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT' || activeEl.isContentEditable)) {
+      if (activeEl.value && activeEl.value.trim().length > 0) return false;
+    }
+
+    // 5. Don't refresh on forms / edit / create / delete pages
+    var path = window.location.pathname.toLowerCase();
+    var blacklistKeywords = ['tambah', 'create', 'edit', 'delete', 'ubah', 'kwitansi', 'confirm'];
+    for (var i = 0; i < blacklistKeywords.length; i++) {
+      if (path.indexOf(blacklistKeywords[i]) !== -1) return false;
+    }
+
+    return true;
+  }
+
+  function triggerSilentRefresh() {
+    if (isRefreshing || !isSafeToRefresh()) return;
+
+    // A. Check if current page registered custom silent refresh handler
+    if (typeof window.pageSilentRefresh === 'function') {
+      try {
+        window.pageSilentRefresh();
+      } catch (e) {
+        console.warn('[SilentRefresh] Custom page handler error:', e);
+      }
+      return;
+    }
+
+    // B. Check for jQuery DataTables with ajax
+    if (window.jQuery && window.jQuery.fn && window.jQuery.fn.dataTable) {
+      try {
+        var tables = window.jQuery.fn.dataTable.tables({ api: true });
+        if (tables && tables.length > 0) {
+          var hasAjaxTable = false;
+          tables.each(function() {
+            if (this.ajax && typeof this.ajax.reload === 'function') {
+              this.ajax.reload(null, false);
+              hasAjaxTable = true;
+            }
+          });
+          if (hasAjaxTable) return;
+        }
+      } catch (err) {
+        // Fallback to fetch
+      }
+    }
+
+    // C. Non-ajax pages: Background Fetch & Seamless DOM Sync
+    isRefreshing = true;
+
+    var sep = window.location.href.indexOf('?') !== -1 ? '&' : '?';
+    var fetchUrl = window.location.href + sep + '_sync_ts=' + Date.now();
+
+    fetch(fetchUrl, {
+      method: 'GET',
+      cache: 'no-store',
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest',
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache'
+      }
+    })
+    .then(function(res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.text();
+    })
+    .then(function(html) {
+      var parser = new DOMParser();
+      var newDoc = parser.parseFromString(html, 'text/html');
+
+      // 1. Sync Live Clock Badge if exists
+      var curClock = document.getElementById('rekapLiveClockText');
+      var newClock = newDoc.getElementById('rekapLiveClockText');
+      if (curClock && newClock) {
+        curClock.textContent = newClock.textContent;
+      }
+
+      // 2. Sync Rekap Table if exists
+      var curRekapTbody = document.getElementById('rekapTableBody');
+      var newRekapTbody = newDoc.getElementById('rekapTableBody');
+      if (curRekapTbody && newRekapTbody) {
+        if (curRekapTbody.innerHTML !== newRekapTbody.innerHTML) {
+          curRekapTbody.innerHTML = newRekapTbody.innerHTML;
+          if (typeof window.rekapReinit === 'function') {
+            window.rekapReinit();
+          }
+        }
+      }
+
+      // 3. Sync Standard Tables (e.g. Setoran / Pencairan / Dashboard / Users)
+      var curTables = document.querySelectorAll('table:not(#rekap_table)');
+      curTables.forEach(function(curTable) {
+        if (!curTable.id) return;
+        var newTable = newDoc.getElementById(curTable.id);
+        if (newTable) {
+          var curTbody = curTable.querySelector('tbody');
+          var newTbody = newTable.querySelector('tbody');
+          if (curTbody && newTbody && curTbody.innerHTML !== newTbody.innerHTML) {
+            curTbody.innerHTML = newTbody.innerHTML;
+          }
+        }
+      });
+
+      // 4. Sync Summary Cards & KPI Badges (e.g. total numbers, balances)
+      var syncSelectors = [
+        '#rekapLiveClockWrapper',
+        '#rekapLiveClockText',
+        '.rekap-summary-card',
+        '.stat-card',
+        '.summary-box',
+        '#notifBadge',
+        '.badge-notif'
+      ];
+      syncSelectors.forEach(function(selector) {
+        var curEls = document.querySelectorAll(selector);
+        var newEls = newDoc.querySelectorAll(selector);
+        if (curEls.length && newEls.length && curEls.length === newEls.length) {
+          curEls.forEach(function(el, idx) {
+            if (el.innerHTML !== newEls[idx].innerHTML) {
+              el.innerHTML = newEls[idx].innerHTML;
+            }
+          });
+        }
+      });
+
+      // 5. Dispatch custom event for pages that want to hook into refresh
+      document.dispatchEvent(new CustomEvent('admin:silentRefreshDone', { detail: { doc: newDoc } }));
+    })
+    .catch(function(err) {
+      console.debug('[SilentRefresh] Sync notice:', err.message);
+    })
+    .finally(function() {
+      isRefreshing = false;
+    });
+  }
+
+  // Set recurring interval
+  setInterval(triggerSilentRefresh, REFRESH_INTERVAL_MS);
+
+  // When tab becomes visible after being backgrounded, trigger sync
+  document.addEventListener('visibilitychange', function() {
+    if (!document.hidden && Date.now() - lastUserActivity > 15000) {
+      triggerSilentRefresh();
+    }
+  });
+
+  // Expose manual trigger for buttons or scripts if needed
+  window.adminTriggerSilentRefresh = triggerSilentRefresh;
+})();
 </script>

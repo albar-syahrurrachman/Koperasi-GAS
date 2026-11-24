@@ -430,16 +430,21 @@ body {
   border-color: #FF4D00;
 }
 
-/* scrollbar */
+/* scrollbar - ultra clean thin 4px */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--orange) transparent;
+}
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 4px;
+  height: 4px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
   background: var(--orange);
-  border-radius: 8px;
+  border-radius: 999px;
 }
 
 @media (max-width: 991px) {

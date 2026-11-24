@@ -71,7 +71,9 @@ function rekap_tabungan_load_active_members($con, $search = '')
 {
     $condition = rekap_tabungan_get_active_member_condition($con);
     $searchClause = rekap_tabungan_build_search_clause($con, $search);
-    $sql = "SELECT p.id, p.nama_lengkap, p.no_hp FROM pengguna p WHERE {$condition} {$searchClause} ORDER BY p.nama_lengkap ASC";
+    $hasPhoto = rekap_tabungan_has_column($con, 'pengguna', 'foto_profil');
+    $photoCol = $hasPhoto ? ", p.foto_profil" : "";
+    $sql = "SELECT p.id, p.nama_lengkap, p.no_hp {$photoCol} FROM pengguna p WHERE {$condition} {$searchClause} ORDER BY p.nama_lengkap ASC";
     $result = $con->query($sql);
     $members = [];
 
@@ -81,11 +83,23 @@ function rekap_tabungan_load_active_members($con, $search = '')
                 'id' => intval($row['id']),
                 'nama_lengkap' => trim($row['nama_lengkap'] ?? ''),
                 'no_hp' => trim($row['no_hp'] ?? ''),
+                'foto_profil' => trim($row['foto_profil'] ?? ''),
             ];
         }
     }
 
     return $members;
+}
+
+if (!function_exists('rekap_tabungan_get_photo_url')) {
+    function rekap_tabungan_get_photo_url($userId, $filename) {
+        if (empty($filename)) return null;
+        $secret = defined('PROFILE_IMAGE_SECRET') ? PROFILE_IMAGE_SECRET : 'dev-change-this-secret';
+        $exp = time() + 86400;
+        $payload = $userId . ':' . $filename . ':' . $exp;
+        $sig = hash_hmac('sha256', $payload, $secret);
+        return '/gas_web/login/user/foto_profil_image.php?id=' . urlencode($userId) . '&exp=' . $exp . '&sig=' . $sig;
+    }
 }
 
 function rekap_tabungan_load_balances($con, array $memberIds, array $types)

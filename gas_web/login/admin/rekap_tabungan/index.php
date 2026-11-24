@@ -1,4 +1,5 @@
 <?php
+date_default_timezone_set('Asia/Jakarta');
 include "../dashboard/head.php";
 include "../dashboard/icon.php";
 include "../dashboard/header.php";
@@ -24,289 +25,1084 @@ foreach ($report['totals'] as $typeId => $amount) {
         $topTypeName = $types[$typeId] ?? '-';
     }
 }
-$summaryDate = date('d/m/Y H:i:s') . ' WIB';
+
+$activeSaversCount = 0;
+foreach ($report['rows'] as $r) {
+    if ($r['total'] > 0) {
+        $activeSaversCount++;
+    }
+}
+$zeroSaversCount = $totalMembers - $activeSaversCount;
+$percentSavers = ($totalMembers > 0) ? round(($activeSaversCount / $totalMembers) * 100, 1) : 0;
+
+$summaryDate = date('d/m/Y H:i') . ' WIB';
 
 function rekap_tabungan_format_balance_cell($amount)
 {
-    if (floatval($amount) <= 0) {
+    $amt = floatval($amount);
+    if ($amt <= 0) {
         return '<span class="dash-cell">—</span>';
     }
-    return 'Rp ' . number_format(floatval($amount), 0, ',', '.');
+    return '<span class="has-balance-val">Rp ' . number_format($amt, 0, ',', '.') . '</span>';
 }
 ?>
-<div class="container-fluid">
-  <div class="row">
-    <?php include "../dashboard/menu.php"; ?>
 
-    <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center pt-3 pb-2 mb-3 border-bottom">
-        <div>
-          <h4 class="fw-semibold">Rekap Tabungan</h4>
-          <p class="text-muted mb-1">Ringkasan saldo tabungan anggota aktif menurut jenis tabungan.</p>
-          <small class="text-muted">Data per: <?php echo htmlspecialchars($summaryDate, ENT_QUOTES, 'UTF-8'); ?></small>
-        </div>
-        <div class="btn-toolbar mb-3 mb-md-0">
-          <a href="../export_excel/rekap_tabungan.php?search=<?php echo urlencode($search); ?>" class="btn btn-sm rekap-export-btn rekap-export-excel me-2">
-            <span class="export-icon">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6 2h8l6 6v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM14 3.5V9h5.5L14 3.5z"/><path d="M9.75 17.5l1.25-3.75 1.25 3.75h1.5L12 12.5l1.5-4h-1.5l-.75 2.5L10.5 8.5H9l1.5 4-1.5 5h1.25z"/></svg>
-            </span>
-            Ekspor Excel
-          </a>
-          <a href="../export_pdf/rekap_tabungan.php?search=<?php echo urlencode($search); ?>" class="btn btn-sm rekap-export-btn rekap-export-pdf">
-            <span class="export-icon">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6 2h8l6 6v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM14 3.5V9h5.5L14 3.5z"/><path d="M8.5 17.5h1.5v-3h1.5V17.5h1.5v-7H8.5v7zm5-3h1.5v1.75c0 .41.34.75.75.75h.5c.41 0 .75-.34.75-.75V14.5c0-.41-.34-.75-.75-.75h-1.25V12.5H16.5v1.25h.75c.69 0 1.25.56 1.25 1.25v2c0 .69-.56 1.25-1.25 1.25h-1.25v1.25h-1.5v-5z"/></svg>
-            </span>
-            Ekspor PDF
-          </a>
-        </div>
-      </div>
+<head>
+  <!-- Google Fonts: Plus Jakarta Sans for Fintech & Modern Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-      <div class="row g-3 mb-4">
-        <div class="col-12 col-md-6 col-xl-3">
-          <div class="card rekap-summary-card h-100">
-            <div class="summary-card-row">
-              <div style="width:44px;height:44px;border-radius:10px;background:#fff3ee;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                <i class="fas fa-users" style="color:#FF6B35;font-size:1.1rem;"></i>
+  <link rel="stylesheet" href="../../../assets/css/action_buttons_modern.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="../../../assets/plugins/notify/css/jquery.growl.css" rel="stylesheet" />
+
+  <style>
+    body {
+      background-color: #F8FAFC !important;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* Sidebar Navigation Guarantee Single Line */
+    .sidebar .nav-link {
+      white-space: nowrap !important;
+      font-size: 0.86rem !important;
+      padding: 9px 12px !important;
+      margin: 4px 8px !important;
+      border-radius: 8px !important;
+    }
+
+    /* KPI Summary Cards */
+    .rekap-summary-card {
+      background: #FFFFFF;
+      border: 1px solid #EAECF0;
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+    .rekap-summary-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px -2px rgba(16, 24, 40, 0.08);
+    }
+    .summary-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .summary-card-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #667085;
+    }
+    .summary-card-icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+    .summary-card-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #101828;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      margin-bottom: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .summary-card-sub {
+      font-size: 12px;
+      color: #667085;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Modern Fintech Typography */
+    .fintech-amount-wrap {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .fintech-currency-prefix {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #667085;
+      user-select: none;
+    }
+    .fintech-amount-val {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #101828;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Modern Export Action Buttons */
+    .btn-export-modern {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none !important;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-export-modern.excel {
+      background: #ECFDF3;
+      border: 1px solid #A6F4C5;
+      color: #027A48;
+    }
+    .btn-export-modern.excel:hover {
+      background: #D1FADF;
+      color: #05603A;
+      box-shadow: 0 2px 4px rgba(2, 122, 72, 0.12);
+    }
+    .btn-export-modern.pdf {
+      background: #FEF3F2;
+      border: 1px solid #FECDCA;
+      color: #B42318;
+    }
+    .btn-export-modern.pdf:hover {
+      background: #FEE4E2;
+      color: #912018;
+      box-shadow: 0 2px 4px rgba(180, 35, 24, 0.12);
+    }
+
+    /* Filter & Search Bar */
+    .card-filter-shell {
+      background: #FFFFFF;
+      border: 1px solid #EAECF0;
+      border-radius: 14px;
+      box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .filter-header-bar {
+      padding: 16px 20px;
+      border-bottom: 1px solid #EAECF0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Filter Pills */
+    .filter-pills-wrap {
+      display: inline-flex;
+      background: #F2F4F7;
+      padding: 3px;
+      border-radius: 9px;
+      gap: 3px;
+    }
+    .filter-pill-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475467;
+      transition: all 0.15s ease;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .filter-pill-btn.active {
+      background: #FFFFFF;
+      color: #101828;
+      box-shadow: 0 1px 3px rgba(16, 24, 40, 0.1);
+    }
+    .filter-pill-badge {
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 10px;
+      background: #EAECF0;
+      color: #344054;
+    }
+    .filter-pill-btn.active .filter-pill-badge {
+      background: #FF5F0A;
+      color: #FFFFFF;
+    }
+
+    /* Search and Sort Inputs */
+    .input-search-wrap {
+      position: relative;
+      min-width: 260px;
+      flex-grow: 1;
+      max-width: 380px;
+    }
+    .input-search-wrap i {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #98A2B3;
+      font-size: 13px;
+      pointer-events: none;
+    }
+    .input-search-custom {
+      height: 38px;
+      padding: 6px 12px 6px 34px;
+      border: 1px solid #D0D5DD;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #101828;
+      background: #FFFFFF;
+      width: 100%;
+      transition: all 0.15s ease;
+    }
+    .input-search-custom:focus {
+      outline: none;
+      border-color: #FF5F0A;
+      box-shadow: 0 0 0 3px rgba(255, 95, 10, 0.14);
+    }
+    .select-sort-custom {
+      height: 38px;
+      padding: 6px 34px 6px 14px;
+      border: 1px solid #D0D5DD;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #344054;
+      background-color: #FFFFFF;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23475467' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 14px 14px;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      cursor: pointer;
+      outline: none;
+      transition: all 0.15s ease;
+    }
+    .select-sort-custom:hover {
+      border-color: #98A2B3;
+      background-color: #F9FAFB;
+    }
+    .select-sort-custom:focus {
+      border-color: #FF5F0A;
+      box-shadow: 0 0 0 3px rgba(255, 95, 10, 0.14);
+      background-color: #FFFFFF;
+    }
+
+    /* Enterprise Table & Freeze Columns */
+    .rekap-table-container {
+      position: relative;
+      overflow-x: auto;
+      max-width: 100%;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin !important;
+      scrollbar-color: #FF5F0A transparent !important;
+    }
+    .rekap-table-container::-webkit-scrollbar {
+      height: 4px !important;
+      width: 4px !important;
+    }
+    .rekap-table-container::-webkit-scrollbar-track {
+      background: transparent !important;
+    }
+    .rekap-table-container::-webkit-scrollbar-thumb {
+      background: #FF5F0A !important;
+      border-radius: 999px !important;
+    }
+    .rekap-table-container::-webkit-scrollbar-thumb:hover {
+      background: #EA580C !important;
+    }
+    #rekap_table {
+      width: max-content;
+      min-width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      margin-bottom: 0;
+      font-size: 13px;
+    }
+    #rekap_table thead th {
+      background-color: #F8FAFC;
+      color: #475467;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 12px 14px;
+      border-top: none;
+      border-bottom: 1.5px solid #EAECF0;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    #rekap_table tbody td {
+      padding: 12px 14px;
+      vertical-align: middle;
+      border-bottom: 1px solid #F2F4F7;
+      white-space: nowrap;
+      color: #344054;
+      background-color: #FFFFFF;
+      transition: background-color 0.15s ease;
+    }
+
+    /* Sticky Left Columns */
+    .sticky-col-no {
+      position: sticky !important;
+      left: 0;
+      z-index: 4;
+      background-color: #FFFFFF;
+      text-align: center;
+      width: 44px;
+      min-width: 44px;
+      border-right: 1px solid #EAECF0;
+      transition: background-color 0.15s ease;
+    }
+    thead .sticky-col-no {
+      z-index: 6;
+      background-color: #F8FAFC !important;
+    }
+    .sticky-col-member {
+      position: sticky !important;
+      left: 44px;
+      z-index: 4;
+      background-color: #FFFFFF;
+      min-width: 230px;
+      border-right: 2px solid #E2E8F0;
+      box-shadow: 4px 0 8px -2px rgba(16, 24, 40, 0.06);
+      transition: background-color 0.15s ease;
+    }
+    thead .sticky-col-member {
+      z-index: 6;
+      background-color: #F8FAFC !important;
+      box-shadow: 4px 0 8px -2px rgba(16, 24, 40, 0.06);
+    }
+
+    /* Sticky Right Column: Total Saldo */
+    .sticky-col-total {
+      position: sticky !important;
+      right: 0;
+      z-index: 4;
+      background-color: #FFFDFB;
+      border-left: 2px solid #FFD6BA;
+      min-width: 140px;
+      box-shadow: -4px 0 8px -2px rgba(16, 24, 40, 0.05);
+      transition: background-color 0.15s ease;
+    }
+    thead .sticky-col-total {
+      z-index: 6;
+      background-color: #FFF9F5 !important;
+      box-shadow: -4px 0 8px -2px rgba(16, 24, 40, 0.05);
+    }
+    tfoot .sticky-col-total {
+      z-index: 6;
+      background-color: #FFF4ED !important;
+      box-shadow: -4px 0 8px -2px rgba(16, 24, 40, 0.05);
+    }
+
+    /* Unified Seamless Hover across ALL columns simultaneously */
+    #rekap_table tbody tr:hover td {
+      background-color: #F8FAFC !important;
+    }
+    #rekap_table tbody tr:hover td.sticky-col-no,
+    #rekap_table tbody tr:hover td.sticky-col-member {
+      background-color: #F8FAFC !important;
+    }
+    #rekap_table tbody tr:hover td.sticky-col-total {
+      background-color: #FFF4ED !important;
+    }
+
+    /* Member Cell Layout */
+    .member-cell-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .member-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13.5px;
+      flex-shrink: 0;
+      border: 1.5px solid #EAECF0;
+      object-fit: cover;
+    }
+    .member-avatar.init {
+      background: #FFE4D6;
+      color: #FF5F0A;
+      border-color: #FFD6AE;
+    }
+    .member-name {
+      font-weight: 700;
+      color: #101828;
+      font-size: 13.5px;
+      line-height: 1.25;
+      margin-bottom: 2px;
+    }
+    .member-hp {
+      font-size: 12px;
+      color: #667085;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-wa-shortcut {
+      color: #25D366;
+      text-decoration: none;
+      font-size: 13px;
+      transition: transform 0.15s ease;
+    }
+    .btn-wa-shortcut:hover {
+      color: #128C7E;
+      transform: scale(1.15);
+    }
+
+    /* Cell Balance Formats */
+    .dash-cell {
+      color: #D0D5DD;
+      font-weight: 400;
+      user-select: none;
+    }
+    .has-balance-val {
+      font-weight: 600;
+      color: #101828;
+      font-variant-numeric: tabular-nums;
+    }
+    .total-saldo-cell {
+      font-weight: 800 !important;
+      color: #FF5F0A !important;
+      font-variant-numeric: tabular-nums;
+      font-size: 13.5px;
+    }
+
+    /* Table Footer Total Bar */
+    #rekap_table tfoot th {
+      background: #F8FAFC;
+      border-top: 2px solid #D0D5DD;
+      padding: 14px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #101828;
+      white-space: nowrap;
+    }
+
+    /* Action Buttons in Table */
+    .btn-table-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 7px;
+      background: #FFF4ED;
+      border: 1px solid #FFE4D6;
+      color: #FF5F0A;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-table-action:hover {
+      background: #FF5F0A;
+      color: #FFFFFF;
+      border-color: #FF5F0A;
+      box-shadow: 0 2px 5px rgba(255, 95, 10, 0.25);
+    }
+
+    /* Modern Professional Pagination (Identik 100% dengan approval_users.php & masuk/index.php) */
+    .pagination-modern {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-pagination-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #344054;
+      background: #FFFFFF;
+      border: 1px solid #D0D5DD;
+      border-radius: 8px;
+      text-decoration: none !important;
+      transition: all 0.15s ease;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+      line-height: 1.4;
+      cursor: pointer;
+    }
+    .btn-pagination-nav:hover {
+      background: #F9FAFB;
+      color: #101828;
+      border-color: #D0D5DD;
+    }
+    .btn-pagination-nav.disabled {
+      background: #F9FAFB;
+      color: #D0D5DD;
+      border-color: #EAECF0;
+      cursor: not-allowed;
+      box-shadow: none;
+      pointer-events: none;
+    }
+    .btn-pagination-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 36px;
+      height: 34px;
+      padding: 0 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #475467;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      text-decoration: none !important;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-pagination-num:hover {
+      background: #F2F4F7;
+      color: #101828;
+    }
+    .btn-pagination-num.active {
+      background: #FF5F0A !important;
+      color: #FFFFFF !important;
+      border-color: #FF5F0A !important;
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(255, 95, 10, 0.2);
+    }
+
+    /* Live Pulse Dot for Real-time Badge */
+    @keyframes livePulseDot {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      50% { transform: scale(1.25); opacity: 1; }
+      100% { transform: scale(0.95); opacity: 0.7; }
+    }
+    .pulse-live-dot {
+      animation: livePulseDot 2s infinite ease-in-out;
+    }
+
+  </style>
+</head>
+
+<body>
+  <div class="container-fluid">
+    <div class="row">
+      <?php include "../dashboard/menu.php"; ?>
+
+      <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 pt-3 pb-5">
+        
+        <!-- BREADCRUMBS & TOP HEADER -->
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pb-3 mb-4 border-bottom" style="border-color:#EAECF0 !important;">
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-1" style="font-size:12.5px;">
+              <span style="color:#667085;">Tabungan</span>
+              <span style="color:#D0D5DD;">/</span>
+              <span style="font-weight:600; color:#101828;">Rekap Tabungan</span>
+            </div>
+            <h4 class="mb-1" style="font-size:22px; font-weight:800; color:#101828; letter-spacing:-0.4px;">
+              Rekap Saldo Tabungan
+            </h4>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <span style="font-size:13px; color:#667085;">Ringkasan saldo simpanan seluruh anggota aktif menurut jenis produk tabungan.</span>
+              <span id="rekapLiveClockWrapper" class="d-inline-flex align-items-center" style="gap:6px; font-size:11.5px; font-weight:600; background:#F2F4F7; color:#344054; padding:3px 10px; border-radius:12px;" title="Terakhir diperbarui">
+                <span class="pulse-live-dot" style="width:7px; height:7px; border-radius:50%; background:#12B76A; display:inline-block;"></span>
+                <span id="rekapLiveClockText"><?= htmlspecialchars($summaryDate) ?></span>
+              </span>
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center gap-2">
+            <a href="../export_excel/rekap_tabungan.php?search=<?= urlencode($search) ?>" class="btn-export-modern excel" title="Unduh laporan dalam format Microsoft Excel">
+              <i class="fa-solid fa-file-excel" style="font-size:14px;"></i>
+              <span>Ekspor Excel</span>
+            </a>
+            <a href="../export_pdf/rekap_tabungan.php?search=<?= urlencode($search) ?>" class="btn-export-modern pdf" title="Cetak atau simpan laporan PDF">
+              <i class="fa-solid fa-file-pdf" style="font-size:14px;"></i>
+              <span>Ekspor PDF</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- KPI SUMMARY CARDS (4 CARDS) -->
+        <div class="row g-3 mb-4">
+          <!-- Card 1: Total Anggota Aktif -->
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="rekap-summary-card">
+              <div class="summary-card-header">
+                <span class="summary-card-label">Total Anggota Aktif</span>
+                <span class="summary-card-icon-box" style="background:#EFF8FF; color:#175CD3;">
+                  <i class="fa-solid fa-users"></i>
+                </span>
               </div>
-              <div>
-                <div class="summary-card-label">Total Anggota Aktif</div>
-                <div class="summary-card-value"><?php echo number_format($totalMembers); ?></div>
+              <div class="summary-card-value"><?= number_format($totalMembers) ?></div>
+              <div class="summary-card-sub">
+                <span>Anggota koperasi terdaftar</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Total Saldo Seluruh Tabungan -->
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="rekap-summary-card">
+              <div class="summary-card-header">
+                <span class="summary-card-label">Total Saldo Tabungan</span>
+                <span class="summary-card-icon-box" style="background:#FFF4ED; color:#FF5F0A;">
+                  <i class="fa-solid fa-wallet"></i>
+                </span>
+              </div>
+              <div class="summary-card-value">
+                <div class="fintech-amount-wrap">
+                  <span class="fintech-currency-prefix">Rp</span>
+                  <span class="fintech-amount-val"><?= number_format($totalSaldo, 0, ',', '.') ?></span>
+                </div>
+              </div>
+              <div class="summary-card-sub">
+                <span style="color:#027A48; font-weight:600;"><i class="fa-solid fa-circle-check"></i> <?= $activeSaversCount ?> Anggota Penabung</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Jenis Tabungan Terbanyak -->
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="rekap-summary-card">
+              <div class="summary-card-header">
+                <span class="summary-card-label">Produk Terbanyak</span>
+                <span class="summary-card-icon-box" style="background:#F4F3FF; color:#5925DC;">
+                  <i class="fa-solid fa-chart-pie"></i>
+                </span>
+              </div>
+              <div class="summary-card-value" style="font-size:1.15rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="<?= htmlspecialchars($topTypeName) ?>">
+                <?= htmlspecialchars($topTypeName) ?>
+              </div>
+              <div class="summary-card-sub">
+                <span>Rp <?= number_format($topTypeAmount, 0, ',', '.') ?> akumulasi</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 4: Penabung Aktif Ratio -->
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="rekap-summary-card">
+              <div class="summary-card-header">
+                <span class="summary-card-label">Rasio Penabung Aktif</span>
+                <span class="summary-card-icon-box" style="background:#ECFDF3; color:#027A48;">
+                  <i class="fa-solid fa-scale-balanced"></i>
+                </span>
+              </div>
+              <div class="summary-card-value"><?= $percentSavers ?>%</div>
+              <div class="summary-card-sub">
+                <span><?= $activeSaversCount ?> dari <?= $totalMembers ?> memiliki saldo &gt; 0</span>
               </div>
             </div>
           </div>
         </div>
-        <div class="col-12 col-md-6 col-xl-3">
-          <div class="card rekap-summary-card h-100">
-            <div class="summary-card-row">
-              <div style="width:44px;height:44px;border-radius:10px;background:#fff3ee;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                <i class="fas fa-wallet" style="color:#FF6B35;font-size:1.1rem;"></i>
-              </div>
-              <div>
-                <div class="summary-card-label">Total Saldo Seluruh Tabungan</div>
-                <div class="summary-card-value">Rp <?php echo number_format($totalSaldo, 0, ',', '.'); ?></div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="col-12 col-md-6 col-xl-3">
-          <div class="card rekap-summary-card h-100">
-            <div class="summary-card-row">
-              <div style="width:44px;height:44px;border-radius:10px;background:#fff3ee;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                <i class="fas fa-chart-pie" style="color:#FF6B35;font-size:1.1rem;"></i>
-              </div>
-              <div>
-                <div class="summary-card-label">Jenis Tabungan Terbanyak</div>
-                <div class="summary-card-value"><?php echo htmlspecialchars($topTypeName, ENT_QUOTES, 'UTF-8'); ?></div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="col-12 col-md-6 col-xl-3">
-          <div class="card rekap-summary-card h-100">
-            <div class="summary-card-row">
-              <div style="width:44px;height:44px;border-radius:10px;background:#fff3ee;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                <i class="fas fa-calendar-check" style="color:#FF6B35;font-size:1.1rem;"></i>
-              </div>
-              <div>
-                <div class="summary-card-label">Tanggal Data</div>
-                <div class="summary-card-value"><?php echo htmlspecialchars(date('d/m/Y'), ENT_QUOTES, 'UTF-8'); ?></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
 
-      <div class="card">
-        <div class="card-header text-center">
-          <h5 class="mb-0">Daftar Anggota dan Saldo per Jenis Tabungan</h5>
-        </div>
-        <div class="card-body">
-          <div class="d-flex justify-content-between align-items-center mb-3 gap-2 flex-wrap">
-            <div class="position-relative w-100" style="max-width: 100%;">
-              <i class="fas fa-magnifying-glass" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #9ca3af; pointer-events: none; z-index: 10;"></i>
-              <input type="text" id="rekap_search_input" class="form-control" placeholder="Cari nama anggota koperasi..." value="<?php echo htmlspecialchars($search, ENT_QUOTES, 'UTF-8'); ?>" style="border: 1.5px solid #e2e8f0; border-radius: 8px; padding: 10px 16px 10px 40px; width: 100%; transition: all 0.3s ease;" />
+        <!-- MAIN TABLE & SMART CONTROLS SHELL -->
+        <div class="card-filter-shell">
+          <!-- Control Bar: Filter Pills, Search, Sorting -->
+          <div class="filter-header-bar">
+            <!-- Left: Filter Tabs -->
+            <div class="filter-pills-wrap">
+              <button type="button" class="filter-pill-btn active" data-filter="all">
+                <span>Semua</span>
+                <span class="filter-pill-badge"><?= $totalMembers ?></span>
+              </button>
+              <button type="button" class="filter-pill-btn" data-filter="has_balance">
+                <span>Saldo &gt; 0</span>
+                <span class="filter-pill-badge"><?= $activeSaversCount ?></span>
+              </button>
+              <button type="button" class="filter-pill-btn" data-filter="zero_balance">
+                <span>Saldo Rp 0</span>
+                <span class="filter-pill-badge"><?= $zeroSaversCount ?></span>
+              </button>
+            </div>
+
+            <!-- Right: Search Box, Sorter & Per-Page Selector -->
+            <div class="d-flex align-items-center gap-2 flex-grow-1 justify-content-end flex-wrap">
+              <div class="input-search-wrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="customSearchInput" class="input-search-custom" 
+                       placeholder="Cari nama anggota atau nomor HP..." 
+                       value="<?= htmlspecialchars($search) ?>">
+              </div>
+
+              <select id="sortSelector" class="select-sort-custom" title="Urutkan data anggota">
+                <option value="default">Urutan: Default</option>
+                <option value="highest_balance">Saldo: Tertinggi</option>
+                <option value="lowest_balance">Saldo: Terendah</option>
+                <option value="name_asc">Nama: A - Z</option>
+                <option value="name_desc">Nama: Z - A</option>
+              </select>
             </div>
           </div>
 
-          <style>
-            #rekap_search_input:focus {
-              outline: none;
-              border-color: #FF6B35;
-              box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.15);
-            }
-            .rekap-export-btn {
-              display: inline-flex;
-              align-items: center;
-              justify-content: center;
-              padding: 0.55rem 1rem;
-              border-radius: 0.85rem;
-              font-weight: 600;
-              color: #fff;
-              min-width: 145px;
-              gap: 0.4rem;
-            }
-            .rekap-export-excel { background: #1D6F42; border: 1px solid #1D6F42; }
-            .rekap-export-pdf { background: #dc2626; border: 1px solid #dc2626; }
-            .rekap-export-btn .export-icon { display: inline-flex; align-items: center; justify-content: center; }
-            .bg-orange { background: #ff6b00; }
-            .rekap-summary-card {
-              background: #ffffff;
-              border-left: 4px solid #FF6B35;
-              border-radius: 12px !important;
-              box-shadow: 0 2px 8px rgba(0,0,0,0.08) !important;
-              padding: 20px;
-            }
-            .summary-card-row {
-              display: flex;
-              align-items: center;
-              gap: 16px;
-            }
-            .summary-card-icon {
-              width: 44px;
-              height: 44px;
-              border-radius: 10px;
-              background: #fff3ee;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              color: #FF6B35;
-              font-size: 1.1rem;
-            }
-            .summary-card-label {
-              font-size: 11px;
-              font-weight: 600;
-              letter-spacing: 0.08em;
-              text-transform: uppercase;
-              color: #718096;
-            }
-            .summary-card-value {
-              font-size: 1.1rem;
-              font-weight: 700;
-              color: #1a1f2e;
-            }
-            #rekap_table { font-size: 13px; table-layout: auto; width: max-content; border-collapse: collapse; margin-bottom: 0; border-radius: 12px; overflow: hidden; }
-            #rekap_table thead th {
-              padding: 16px;
-              white-space: nowrap;
-              font-size: 11px;
-              font-weight: 600;
-              background-color: #1a1f2e;
-              border: 1px solid #e8e9ed;
-              color: #ffffff;
-              text-transform: uppercase;
-              letter-spacing: 0.05em;
-              vertical-align: middle;
-              min-width: 120px;
-            }
-            #rekap_table tbody td {
-              padding: 12px 10px;
-              vertical-align: middle;
-              border: 1px solid #eef0f4;
-              color: #1f2937;
-              background: #ffffff;
-              white-space: nowrap;
-            }
-            #rekap_table tbody tr:nth-child(even) td { background: #f8f9fa; }
-            #rekap_table tbody tr:hover { background: #f8fafc; transform: scale(1.01); }
-            #rekap_table tbody tr:hover td { background: #f8fafc; }
-            .rekap-table-wrap { overflow-x: auto; max-width: 100%; }
-            .text-center { text-align: center !important; }
-            .text-left { text-align: left !important; }
-            .text-right { text-align: right !important; }
-            .total-saldo-cell { color: #FF6B35; font-weight: 700; }
-            .dash-cell { color: #cbd5e0; }
-          </style>
-
-          <div class="rekap-table-wrap">
-            <table class="table table-bordered table-hover mb-0 border-bottom" id="rekap_table">
+          <!-- FREEZE COLUMN RESPONSIVE TABLE -->
+          <div class="rekap-table-container">
+            <table class="table mb-0" id="rekap_table">
               <thead>
                 <tr>
-                  <th class="text-center" style="min-width:40px;background-color:#f6f7fb;color:#344054;font-size:0.9rem;font-weight:500;padding:10px 8px;border:1px solid #e8e9ed;white-space:nowrap;text-align:center !important;">No</th>
-                  <th class="text-center" style="min-width:180px;background-color:#f6f7fb;color:#344054;font-size:0.9rem;font-weight:500;padding:10px 8px;border:1px solid #e8e9ed;white-space:nowrap;text-align:center !important;">Nama Anggota</th>
-                  <th class="text-center" style="min-width:140px;background-color:#f6f7fb;color:#344054;font-size:0.9rem;font-weight:500;padding:10px 8px;border:1px solid #e8e9ed;white-space:nowrap;text-align:center !important;">Nomor HP</th>
-                  <?php foreach ($types as $typeName): ?>
-                    <th class="text-center" style="min-width:120px;background-color:#f6f7fb;color:#344054;font-size:0.9rem;font-weight:500;padding:10px 8px;border:1px solid #e8e9ed;white-space:nowrap;text-align:center !important;"><?php echo htmlspecialchars($typeName, ENT_QUOTES, 'UTF-8'); ?></th>
+                  <th class="sticky-col-no">No</th>
+                  <th class="sticky-col-member">Nama Anggota</th>
+                  <th class="text-center" style="min-width:130px;">Nomor HP</th>
+                  <?php foreach ($types as $typeId => $typeName): ?>
+                    <th class="text-end" style="min-width:130px;"><?= htmlspecialchars($typeName) ?></th>
                   <?php endforeach; ?>
-                  <th class="text-center" style="min-width:130px;background-color:#f6f7fb;color:#344054;font-size:0.9rem;font-weight:500;padding:10px 8px;border:1px solid #e8e9ed;white-space:nowrap;text-align:center !important;">Total Saldo</th>
+                  <th class="text-end sticky-col-total">Total Saldo</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody id="rekapTableBody">
                 <?php if (empty($members)): ?>
                   <tr>
-                    <td colspan="<?php echo 4 + count($types); ?>" class="text-center text-muted py-4">
-                      <?php if ($search !== ''): ?>
-                        Tidak ada anggota aktif yang cocok dengan "<strong><?php echo htmlspecialchars($search, ENT_QUOTES, 'UTF-8'); ?></strong>".
-                      <?php else: ?>
-                        Tidak ada anggota aktif yang dapat ditampilkan.
-                      <?php endif; ?>
+                    <td colspan="<?= 3 + count($types) ?>" class="text-center text-muted py-5">
+                      <div class="my-4">
+                        <i class="fa-solid fa-inbox fa-3x mb-3 text-secondary" style="opacity:0.4;"></i>
+                        <h6 class="fw-bold text-dark">Data Anggota Tidak Ditemukan</h6>
+                        <p class="text-muted small">Tidak ada anggota aktif yang memenuhi kriteria pencarian.</p>
+                      </div>
                     </td>
                   </tr>
                 <?php else: ?>
-                  <?php $rowNo = 1; ?>
-                  <?php foreach ($report['rows'] as $row): ?>
-                    <tr>
-                      <td class="text-center"><?php echo $rowNo++; ?></td>
-                      <td class="text-left"><?php echo htmlspecialchars($row['member']['nama_lengkap'], ENT_QUOTES, 'UTF-8'); ?></td>
-                      <td class="text-center"><?php echo htmlspecialchars($row['member']['no_hp'] ?? '-', ENT_QUOTES, 'UTF-8'); ?></td>
+                  <?php 
+                    $rowNo = 1;
+                    foreach ($report['rows'] as $row):
+                      $m = $row['member'];
+                      $uId = $m['id'];
+                      $uName = $m['nama_lengkap'];
+                      $uInitial = strtoupper(substr($uName, 0, 1)) ?: 'A';
+                      $uHp = $m['no_hp'] ?: '-';
+                      $cleanPhone = preg_replace('/[^0-9]/', '', $uHp);
+                      if (strncmp($cleanPhone, '0', 1) === 0) $cleanPhone = '62' . substr($cleanPhone, 1);
+                      $photoUrl = rekap_tabungan_get_photo_url($uId, $m['foto_profil'] ?? '');
+                      $rowTotal = floatval($row['total']);
+                  ?>
+                    <tr class="rekap-row" 
+                        data-id="<?= $uId ?>"
+                        data-name="<?= htmlspecialchars(strtolower($uName)) ?>"
+                        data-hp="<?= htmlspecialchars(strtolower($uHp)) ?>"
+                        data-total="<?= $rowTotal ?>"
+                        data-has-balance="<?= ($rowTotal > 0) ? 'true' : 'false' ?>">
+                      <td class="sticky-col-no row-number-cell"><?= $rowNo++ ?></td>
+                      <td class="sticky-col-member">
+                        <div class="member-cell-wrap">
+                          <?php if (!empty($photoUrl)): ?>
+                            <img src="<?= htmlspecialchars($photoUrl) ?>" alt="<?= htmlspecialchars($uName) ?>" class="member-avatar" onerror="this.outerHTML='<span class=\'member-avatar init\'><?= $uInitial ?></span>';">
+                          <?php else: ?>
+                            <span class="member-avatar init"><?= $uInitial ?></span>
+                          <?php endif; ?>
+                          <div>
+                            <div class="member-name text-truncate" style="max-width:180px;" title="<?= htmlspecialchars($uName) ?>">
+                              <?= htmlspecialchars($uName) ?>
+                            </div>
+                            <div class="member-hp">
+                              <span><?= htmlspecialchars($uHp) ?></span>
+                              <?php if (!empty($cleanPhone) && strlen($cleanPhone) >= 9): ?>
+                                <a href="https://wa.me/<?= $cleanPhone ?>?text=<?= urlencode('Halo ' . $uName . ', kami dari Koperasi GAS menginfokan terkait saldo tabungan Anda.') ?>" 
+                                   target="_blank" rel="noopener noreferrer" class="btn-wa-shortcut" title="Chat WhatsApp">
+                                  <i class="fa-brands fa-whatsapp"></i>
+                                </a>
+                              <?php endif; ?>
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="text-center text-muted" style="font-family:monospace;"><?= htmlspecialchars($uHp) ?></td>
                       <?php foreach ($types as $typeId => $typeName): ?>
-                        <td class="text-right"><?php echo rekap_tabungan_format_balance_cell($row['amounts'][$typeId] ?? 0); ?></td>
+                        <td class="text-end"><?= rekap_tabungan_format_balance_cell($row['amounts'][$typeId] ?? 0) ?></td>
                       <?php endforeach; ?>
-                      <td class="text-right total-saldo-cell"><?php echo rekap_tabungan_format_balance_cell($row['total']); ?></td>
+                      <td class="text-end sticky-col-total total-saldo-cell">
+                        <?= ($rowTotal > 0) ? 'Rp ' . number_format($rowTotal, 0, ',', '.') : '<span class="dash-cell">—</span>' ?>
+                      </td>
                     </tr>
                   <?php endforeach; ?>
                 <?php endif; ?>
               </tbody>
               <?php if (!empty($members)): ?>
-              <tfoot>
-                <tr>
-                  <th colspan="3" class="text-end">Total Semua:</th>
-                  <?php foreach ($report['totals'] as $amount): ?>
-                    <th class="text-right"><?php echo rekap_tabungan_format_balance_cell($amount); ?></th>
-                  <?php endforeach; ?>
-                  <th class="text-right total-saldo-cell"><?php echo rekap_tabungan_format_balance_cell($report['grand_total']); ?></th>
-                </tr>
-              </tfoot>
+                <tfoot>
+                  <tr>
+                    <th class="sticky-col-no"></th>
+                    <th class="sticky-col-member text-start">Total Akumulasi Seluruh:</th>
+                    <th class="text-center text-muted">-</th>
+                    <?php foreach ($report['totals'] as $amount): ?>
+                      <th class="text-end"><?= rekap_tabungan_format_balance_cell($amount) ?></th>
+                    <?php endforeach; ?>
+                    <th class="text-end sticky-col-total total-saldo-cell" style="font-size:14px;">
+                      Rp <?= number_format($report['grand_total'], 0, ',', '.') ?>
+                    </th>
+                  </tr>
+                </tfoot>
               <?php endif; ?>
             </table>
           </div>
+
+          <!-- FOOTER: Info & Pagination Identik approval_users.php & masuk/index.php -->
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 p-3 border-top" style="border-color:#EAECF0 !important; background:#FFFFFF;">
+            <div id="customTableInfo" style="font-size:13px; color:#475467; font-weight:500;">
+              Menampilkan 1 - <?= count($members) ?> dari <?= count($members) ?> anggota
+            </div>
+            <div id="customPaginationWrapper">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
         </div>
-      </div>
-    </main>
+
+      </main>
+    </div>
   </div>
-</div>
 
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-  const searchInput = document.getElementById('rekap_search_input');
-  const table = document.getElementById('rekap_table');
-  const tbody = table.querySelector('tbody');
-  
-  if (searchInput && tbody) {
-    searchInput.addEventListener('oninput' in searchInput ? 'input' : 'keyup', function() {
-      const searchTerm = this.value.toLowerCase().trim();
-      const rows = tbody.querySelectorAll('tr');
-      
-      rows.forEach(row => {
-        // Skip the "no results" message row
-        if (row.querySelector('td[colspan]')) {
-          row.style.display = searchTerm === '' ? 'table-row' : 'none';
-          return;
-        }
-        
-        // Get text content from name column (2nd td) and filter by name starting with search term
-        const cells = row.querySelectorAll('td');
-        if (cells.length < 2) {
-          row.style.display = 'table-row';
-          return;
-        }
-        
-        const nameCell = cells[1].textContent.toLowerCase();
-        const match = nameCell.startsWith(searchTerm);
-        row.style.display = match ? 'table-row' : 'none';
+  <?php include "../dashboard/js.php"; ?>
+
+  <!-- CLIENT-SIDE FILTER, INSTANT SEARCH & PAGINATION SCRIPT -->
+  <script>
+    (function() {
+      let allRows = [];
+      const searchInput = document.getElementById('customSearchInput');
+      const sortSelector = document.getElementById('sortSelector');
+      const filterPillBtns = document.querySelectorAll('.filter-pill-btn');
+      const tableInfo = document.getElementById('customTableInfo');
+      const pagWrapper = document.getElementById('customPaginationWrapper');
+
+      let currentFilter = 'all';
+      let currentSearch = (searchInput ? searchInput.value.toLowerCase().trim() : '');
+      let currentSort = (sortSelector ? sortSelector.value : 'default');
+      let currentPage = 1;
+      const rowsPerPage = 50;
+
+      function collectRows() {
+        allRows = Array.from(document.querySelectorAll('#rekapTableBody .rekap-row'));
+        allRows.forEach((r, i) => {
+          if (!r.getAttribute('data-initial-order')) {
+            r.setAttribute('data-initial-order', i);
+          }
+        });
+      }
+      collectRows();
+
+      // Filter Pill Buttons
+      filterPillBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+          filterPillBtns.forEach(b => b.classList.remove('active'));
+          this.classList.add('active');
+          currentFilter = this.getAttribute('data-filter');
+          currentPage = 1;
+          renderTable();
+        });
       });
-    });
-  }
-});
-</script>
 
-<?php include "../dashboard/js.php"; ?>
+      // Search listener
+      if (searchInput) {
+        searchInput.addEventListener('input', function() {
+          currentSearch = this.value.toLowerCase().trim();
+          currentPage = 1;
+          renderTable();
+        });
+      }
+
+      // Sort selector
+      if (sortSelector) {
+        sortSelector.addEventListener('change', function() {
+          currentSort = this.value;
+          currentPage = 1;
+          renderTable();
+        });
+      }
+
+      function getFilteredAndSortedRows() {
+        return allRows.filter(row => {
+          // 1. Balance Filter
+          const hasBalance = row.getAttribute('data-has-balance') === 'true';
+          if (currentFilter === 'has_balance' && !hasBalance) return false;
+          if (currentFilter === 'zero_balance' && hasBalance) return false;
+
+          // 2. Search Text
+          if (currentSearch !== '') {
+            const name = (row.getAttribute('data-name') || '').toLowerCase();
+            const hp = (row.getAttribute('data-hp') || '').toLowerCase();
+            if (!name.includes(currentSearch) && !hp.includes(currentSearch)) {
+              return false;
+            }
+          }
+          return true;
+        }).sort((a, b) => {
+          if (currentSort === 'highest_balance') {
+            return parseFloat(b.getAttribute('data-total') || 0) - parseFloat(a.getAttribute('data-total') || 0);
+          } else if (currentSort === 'lowest_balance') {
+            return parseFloat(a.getAttribute('data-total') || 0) - parseFloat(b.getAttribute('data-total') || 0);
+          } else if (currentSort === 'name_asc') {
+            return (a.getAttribute('data-name') || '').localeCompare(b.getAttribute('data-name') || '', 'id', { sensitivity: 'base' });
+          } else if (currentSort === 'name_desc') {
+            return (b.getAttribute('data-name') || '').localeCompare(a.getAttribute('data-name') || '', 'id', { sensitivity: 'base' });
+          }
+          // Default: original index
+          return parseInt(a.getAttribute('data-initial-order') || 0, 10) - parseInt(b.getAttribute('data-initial-order') || 0, 10);
+        });
+      }
+
+      function renderPagination(totalPages, current) {
+        if (!pagWrapper) return;
+        if (totalPages <= 1) {
+          pagWrapper.innerHTML = '';
+          return;
+        }
+
+        let html = '<nav aria-label="Navigasi Halaman">';
+        html += '<ul class="pagination-modern m-0 p-0 d-flex align-items-center list-unstyled" style="gap:5px;">';
+
+        // Tombol Sebelumnya
+        if (current > 1) {
+          html += '<li><button type="button" class="btn-pagination-nav" data-page="' + (current - 1) + '" aria-label="Halaman Sebelumnya"><i class="fa-solid fa-chevron-left" style="font-size:11px;"></i><span class="d-none d-sm-inline">Sebelumnya</span></button></li>';
+        } else {
+          html += '<li><span class="btn-pagination-nav disabled" aria-disabled="true"><i class="fa-solid fa-chevron-left" style="font-size:11px;"></i><span class="d-none d-sm-inline">Sebelumnya</span></span></li>';
+        }
+
+        // Nomor-nomor halaman dengan Smart Ellipsis
+        if (totalPages <= 7) {
+          for (let p = 1; p <= totalPages; p++) {
+            if (p === current) {
+              html += '<li><span class="btn-pagination-num active" aria-current="page">' + p + '</span></li>';
+            } else {
+              html += '<li><button type="button" class="btn-pagination-num" data-page="' + p + '">' + p + '</button></li>';
+            }
+          }
+        } else {
+          const delta = 1;
+          const range = [];
+          const rangeWithDots = [];
+          let l;
+
+          for (let i = 1; i <= totalPages; i++) {
+            if (i === 1 || i === totalPages || (i >= current - delta && i <= current + delta)) {
+              range.push(i);
+            }
+          }
+
+          for (let j = 0; j < range.length; j++) {
+            const itm = range[j];
+            if (l) {
+              if (itm - l === 2) {
+                rangeWithDots.push(l + 1);
+              } else if (itm - l !== 1) {
+                rangeWithDots.push('...');
+              }
+            }
+            rangeWithDots.push(itm);
+            l = itm;
+          }
+
+          for (let k = 0; k < rangeWithDots.length; k++) {
+            const it = rangeWithDots[k];
+            if (it === '...') {
+              html += '<li><span class="btn-pagination-num" style="cursor:default; color:#98A2B3;">&hellip;</span></li>';
+            } else if (it === current) {
+              html += '<li><span class="btn-pagination-num active" aria-current="page">' + it + '</span></li>';
+            } else {
+              html += '<li><button type="button" class="btn-pagination-num" data-page="' + it + '">' + it + '</button></li>';
+            }
+          }
+        }
+
+        // Tombol Selanjutnya
+        if (current < totalPages) {
+          html += '<li><button type="button" class="btn-pagination-nav" data-page="' + (current + 1) + '" aria-label="Halaman Selanjutnya"><span class="d-none d-sm-inline">Selanjutnya</span><i class="fa-solid fa-chevron-right" style="font-size:11px;"></i></button></li>';
+        } else {
+          html += '<li><span class="btn-pagination-nav disabled" aria-disabled="true"><span class="d-none d-sm-inline">Selanjutnya</span><i class="fa-solid fa-chevron-right" style="font-size:11px;"></i></span></li>';
+        }
+
+        html += '</ul></nav>';
+        pagWrapper.innerHTML = html;
+      }
+
+      if (pagWrapper) {
+        pagWrapper.addEventListener('click', function(e) {
+          const btn = e.target.closest('button[data-page]');
+          if (!btn) return;
+          currentPage = parseInt(btn.getAttribute('data-page'), 10);
+          renderTable();
+        });
+      }
+
+      function renderTable() {
+        const matchingRows = getFilteredAndSortedRows();
+        const tbody = document.getElementById('rekapTableBody');
+        const emptyState = document.getElementById('tableEmptyRow');
+        const totalMatching = matchingRows.length;
+        const totalPages = Math.ceil(totalMatching / rowsPerPage) || 1;
+
+        if (currentPage > totalPages) currentPage = totalPages;
+        if (currentPage < 1) currentPage = 1;
+
+        const startIndex = (currentPage - 1) * rowsPerPage;
+        const endIndex = startIndex + rowsPerPage;
+
+        // Hide all rows first
+        allRows.forEach(r => r.style.display = 'none');
+
+        if (totalMatching === 0) {
+          if (emptyState) emptyState.style.display = '';
+          if (tableInfo) tableInfo.innerHTML = `Tidak ada anggota yang cocok dengan filter`;
+          if (pagWrapper) pagWrapper.innerHTML = '';
+          return;
+        }
+
+        if (emptyState) emptyState.style.display = 'none';
+
+        // Slice rows for current page and re-append in sorted order
+        const pageRows = matchingRows.slice(startIndex, endIndex);
+        pageRows.forEach((row, idx) => {
+          row.style.display = '';
+          const numCell = row.querySelector('.row-number-cell');
+          if (numCell) numCell.textContent = startIndex + idx + 1;
+          tbody.appendChild(row);
+        });
+
+        const displayStart = totalMatching === 0 ? 0 : startIndex + 1;
+        const displayEnd = Math.min(endIndex, totalMatching);
+        if (tableInfo) {
+          tableInfo.innerHTML = `Menampilkan <strong>${displayStart} - ${displayEnd}</strong> dari <strong>${totalMatching}</strong> anggota`;
+        }
+
+        renderPagination(totalPages, currentPage);
+      }
+
+      // Expose reinit hook for Silent Refresh
+      window.rekapReinit = function() {
+        collectRows();
+        renderTable();
+      };
+
+      // Initial Render
+      renderTable();
+
+      // Real-time WIB clock live ticker
+      function updateLiveClock() {
+        const clockEl = document.getElementById('rekapLiveClockText');
+        if (!clockEl) return;
+        const now = new Date();
+        const d = String(now.getDate()).padStart(2, '0');
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const y = now.getFullYear();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        clockEl.textContent = `${d}/${m}/${y} ${hh}:${mm} WIB`;
+      }
+      setInterval(updateLiveClock, 30000);
+    })();
+  </script>
+</body>
