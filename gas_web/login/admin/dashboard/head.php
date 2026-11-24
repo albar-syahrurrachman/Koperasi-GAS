@@ -136,7 +136,7 @@
         --gas-danger: #ef4444;
         --gas-dark: #1f2937;
         --gas-light: #f3f4f6;
-        --sidebar-width: 240px;
+        --sidebar-width: 250px;
       }
 
       body {
@@ -174,14 +174,15 @@
 
       .sidebar .nav-link {
         color: #ffffff !important;
-        padding: 12px 20px;
-        margin: 6px 12px;
+        padding: 9px 12px !important;
+        margin: 4px 8px !important;
         border-left: 3px solid transparent;
-        border-radius: 0;
+        border-radius: 8px !important;
         transition: background 0.3s ease, color 0.3s ease, border-left-color 0.3s ease;
         font-weight: 500;
-        font-size: 0.95rem;
-        line-height: 1.2;
+        font-size: 0.86rem !important;
+        line-height: 1.25;
+        white-space: nowrap !important;
       }
 
       /* category labels inside sidebar */

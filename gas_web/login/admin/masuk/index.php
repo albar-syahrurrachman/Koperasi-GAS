@@ -13,20 +13,15 @@
 <body>
 
   <?php include "../dashboard/icon.php"; ?>
-
   <?php include "../dashboard/header.php"; ?>
 
   <?php
   // Koneksi sudah ada dari head.php
-  //fungsi tanggal
   include "../../koneksi/fungsi_indotgl.php";
-  //fungsi tanggal
   include "../../koneksi/fungsi_waktu.php";
 
-  //hari ini
   $hariini = date('Y-m-d');
   
-  // Cek apakah ada pesan sukses dari confirm_topup.php
   $success_message = null;
   if (session_status() === PHP_SESSION_NONE) {
       session_start();
@@ -36,238 +31,709 @@
       unset($_SESSION['success_message']);
   }
 
+  // Format Tanggal Hari Ini Bahasa Indonesia
+  $daftarHari = [
+    'Sunday' => 'Minggu', 'Monday' => 'Senin', 'Tuesday' => 'Selasa',
+    'Wednesday' => 'Rabu', 'Thursday' => 'Kamis', 'Friday' => 'Jumat', 'Saturday' => 'Sabtu'
+  ];
+  $daftarBulan = [
+    'January' => 'Januari', 'February' => 'Februari', 'March' => 'Maret', 'April' => 'April',
+    'May' => 'Mei', 'June' => 'Juni', 'July' => 'Juli', 'August' => 'Agustus',
+    'September' => 'September', 'October' => 'Oktober', 'November' => 'November', 'December' => 'Desember'
+  ];
+  $hariIni = $daftarHari[date('l')] ?? date('l');
+  $bulanIni = $daftarBulan[date('F')] ?? date('F');
+  $tanggalIndonesia = $hariIni . ', ' . date('d') . ' ' . $bulanIni . ' ' . date('Y');
+
+  // KPI STATS & TAB COUNTERS
+  $statTotalDana = 0;
+  $statPending   = 0;
+  $statDanaHariIni = 0;
+  $statTrxHariIni  = 0;
+  $tabTotalAll     = 0;
+  $tabTotalPending = 0;
+  $tabTotalApproved= 0;
+  $tabTotalRejected= 0;
+
+  if (isset($con)) {
+      $qKPI = $con->query("SELECT 
+          COUNT(*) AS total_all,
+          COALESCE(SUM(CASE WHEN LOWER(status) IN ('diterima','berhasil','sukses','success','disetujui','diterima_admin') THEN jumlah ELSE 0 END), 0) AS total_dana,
+          COALESCE(SUM(CASE WHEN LOWER(status) IN ('menunggu_admin','menunggu_penyerahan','menunggu','pending') THEN 1 ELSE 0 END), 0) AS total_pending,
+          COALESCE(SUM(CASE WHEN LOWER(status) IN ('diterima','berhasil','sukses','success','disetujui','diterima_admin') THEN 1 ELSE 0 END), 0) AS count_approved,
+          COALESCE(SUM(CASE WHEN LOWER(status) IN ('ditolak','gagal','failed','ditolak_admin') THEN 1 ELSE 0 END), 0) AS count_rejected,
+          COALESCE(SUM(CASE WHEN LOWER(status) IN ('diterima','berhasil','sukses','success','disetujui','diterima_admin') AND DATE(tanggal) = CURDATE() THEN jumlah ELSE 0 END), 0) AS dana_hari_ini,
+          COALESCE(SUM(CASE WHEN LOWER(status) IN ('diterima','berhasil','sukses','success','disetujui','diterima_admin') AND DATE(tanggal) = CURDATE() THEN 1 ELSE 0 END), 0) AS trx_hari_ini
+        FROM mulai_nabung");
+      if ($qKPI) {
+          $rowKPI = $qKPI->fetch_assoc();
+          $tabTotalAll      = intval($rowKPI['total_all'] ?? 0);
+          $statTotalDana    = floatval($rowKPI['total_dana'] ?? 0);
+          $statPending      = intval($rowKPI['total_pending'] ?? 0);
+          $tabTotalPending  = $statPending;
+          $tabTotalApproved = intval($rowKPI['count_approved'] ?? 0);
+          $tabTotalRejected = intval($rowKPI['count_rejected'] ?? 0);
+          $statDanaHariIni  = floatval($rowKPI['dana_hari_ini'] ?? 0);
+          $statTrxHariIni   = intval($rowKPI['trx_hari_ini'] ?? 0);
+          $qKPI->free();
+      }
+  }
   ?>
 
+  <!-- TOP HIGH-PRIORITY CSS: ELIMINATE FOUC / FLICKER -->
+  <style>
+    /* Spin animation for refresh button */
+    @keyframes spin-cw {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .spin-animation {
+      display: inline-block !important;
+      animation: spin-cw 0.6s linear infinite !important;
+    }
+
+    /* Hide orange horizontal scrollbar and lock table layout */
+    .table-responsive {
+      overflow-x: hidden !important;
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+    }
+    @media (max-width: 991px) {
+      .table-responsive {
+        overflow-x: auto !important;
+      }
+    }
+    .table-responsive::-webkit-scrollbar {
+      display: none !important;
+      height: 0 !important;
+      width: 0 !important;
+    }
+
+    /* Table styling */
+    #user_data {
+      margin-bottom: 0 !important;
+      border-bottom: 1px solid #EAECF0 !important;
+      font-size: 13px;
+      table-layout: fixed !important;
+      width: 100% !important;
+      border-collapse: collapse !important;
+    }
+    #user_data thead,
+    #user_data thead tr {
+      background: #F9FAFB !important;
+      background-color: #F9FAFB !important;
+      border-bottom: 1px solid #EAECF0 !important;
+    }
+    #user_data thead th,
+    #user_data th {
+      background: #F9FAFB !important;
+      background-color: #F9FAFB !important;
+      border-bottom: 1px solid #EAECF0 !important;
+      border-top: none !important;
+      border-left: none !important;
+      border-right: none !important;
+      font-size: 12px !important;
+      font-weight: 600 !important;
+      color: #475467 !important;
+      text-transform: uppercase !important;
+      letter-spacing: 0.5px !important;
+      padding: 12px 10px !important;
+      box-shadow: none !important;
+      vertical-align: middle !important;
+    }
+    #user_data thead th:before,
+    #user_data thead th:after,
+    table.dataTable thead > tr > th:before,
+    table.dataTable thead > tr > th:after,
+    table.dataTable thead > tr > th.sorting:before,
+    table.dataTable thead > tr > th.sorting:after,
+    table.dataTable thead > tr > th.sorting_asc:before,
+    table.dataTable thead > tr > th.sorting_asc:after,
+    table.dataTable thead > tr > th.sorting_desc:before,
+    table.dataTable thead > tr > th.sorting_desc:after {
+      display: none !important;
+      content: "" !important;
+    }
+    #user_data td {
+      padding: 12px 10px !important;
+      vertical-align: middle !important;
+      border-bottom: 1px solid #F2F4F7 !important;
+      border-top: none !important;
+      border-left: none !important;
+      border-right: none !important;
+      font-size: 13px !important;
+    }
+    #user_data tbody tr:hover {
+      background-color: #FAFAFA !important;
+    }
+
+    /* Status Filter Tabs */
+    .status-tab-btn {
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 7px;
+      padding: 6px 12px;
+      color: #667085;
+      background: transparent;
+      border: none;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .status-tab-btn:hover {
+      color: #101828;
+    }
+    .status-tab-btn.active-tab {
+      background: #FFFFFF !important;
+      color: #101828 !important;
+      box-shadow: 0 1px 3px rgba(16, 24, 40, 0.08) !important;
+    }
+    .status-tab-btn.active-tab.tab-pending {
+      color: #B54708 !important;
+    }
+    .status-tab-btn.active-tab.tab-approved {
+      color: #027A48 !important;
+    }
+    .status-tab-btn.active-tab.tab-rejected {
+      color: #B42318 !important;
+    }
+
+    /* Modern DataTables Pagination Override */
+      /* 4. Modern Professional Pagination (Identik 100% dengan approval_users.php) */
+  .pagination-modern {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn-pagination-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #344054;
+    background: #FFFFFF;
+    border: 1px solid #D0D5DD;
+    border-radius: 8px;
+    text-decoration: none !important;
+    transition: all 0.15s ease;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+    line-height: 1.4;
+    cursor: pointer;
+  }
+  .btn-pagination-nav:hover {
+    background: #F9FAFB;
+    color: #101828;
+    border-color: #D0D5DD;
+  }
+  .btn-pagination-nav.disabled {
+    background: #F9FAFB;
+    color: #D0D5DD;
+    border-color: #EAECF0;
+    cursor: not-allowed;
+    box-shadow: none;
+    pointer-events: none;
+  }
+  .btn-pagination-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 34px;
+    padding: 0 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #475467;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    text-decoration: none !important;
+    transition: all 0.15s ease;
+    cursor: pointer;
+  }
+  .btn-pagination-num:hover {
+    background: #F2F4F7;
+    color: #101828;
+  }
+  .btn-pagination-num.active {
+    background: #FF5F0A !important;
+    color: #FFFFFF !important;
+    border-color: #FF5F0A !important;
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(255, 95, 10, 0.2);
+  }
+  #user_data_paginate {
+    display: none !important;
+  }
+
+  .dataTables_paginate {
+      padding: 12px 16px !important;
+      display: flex !important;
+      justify-content: flex-end !important;
+      align-items: center !important;
+      background: #FFFFFF !important;
+    }
+    .dataTables_paginate .pagination {
+      margin: 0 !important;
+      gap: 5px !important;
+    }
+    .dataTables_paginate .page-item .page-link {
+      border-radius: 8px !important;
+      border: 1px solid #D0D5DD !important;
+      color: #344054 !important;
+      font-size: 13px !important;
+      font-weight: 500 !important;
+      padding: 6px 12px !important;
+      background: #FFFFFF !important;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05) !important;
+    }
+    .dataTables_paginate .page-item.active .page-link {
+      background: #FF5F0A !important;
+      border-color: #FF5F0A !important;
+      color: #FFFFFF !important;
+      font-weight: 600 !important;
+      box-shadow: 0 1px 3px rgba(255, 95, 10, 0.25) !important;
+    }
+    .dataTables_paginate .page-item.disabled .page-link {
+      background: #F9FAFB !important;
+      border-color: #EAECF0 !important;
+      color: #D0D5DD !important;
+    }
+
+    /* ========================================================
+       MODERN MODAL DESIGN SYSTEM (FINTECH / ENTERPRISE GRADE)
+       ======================================================== */
+    .modal-modern .modal-dialog {
+      margin: 1.75rem auto;
+    }
+    .modal-modern .modal-content {
+      border: 1px solid #EAECF0 !important;
+      border-radius: 16px !important;
+      box-shadow: 0 20px 25px -5px rgba(16, 24, 40, 0.1), 0 8px 10px -6px rgba(16, 24, 40, 0.04) !important;
+      overflow: hidden !important;
+      background: #FFFFFF !important;
+    }
+    .modal-modern .modal-header {
+      padding: 18px 24px !important;
+      background: #FFFFFF !important;
+      border-bottom: 1px solid #F2F4F7 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+    }
+    .modal-modern .modal-title-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .modal-modern .modal-icon-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #FFF4ED;
+      border: 1px solid #FFE4D6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FF5F0A;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .modal-modern .modal-title-text {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #101828;
+      margin: 0;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+    .modal-modern .modal-subtitle-text {
+      font-size: 12px;
+      color: #667085;
+      margin: 2px 0 0 0;
+      line-height: 1.25;
+    }
+    .modal-modern .btn-close-modern {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid #EAECF0;
+      background: #FFFFFF;
+      color: #667085;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      padding: 0;
+      line-height: 1;
+    }
+    .modal-modern .btn-close-modern:hover {
+      background: #F9FAFB;
+      border-color: #D0D5DD;
+      color: #1D2939;
+    }
+    .modal-modern .modal-body {
+      padding: 22px 24px !important;
+      background: #FFFFFF !important;
+      max-height: calc(85vh - 150px);
+      overflow-y: auto;
+    }
+    .modal-modern .form-group-item {
+      margin-bottom: 16px;
+    }
+    .modal-modern .form-group-item:last-child {
+      margin-bottom: 0;
+    }
+    .modal-modern .form-label-modern {
+      font-size: 12.5px !important;
+      font-weight: 600 !important;
+      color: #344054 !important;
+      margin-bottom: 6px !important;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-modern .form-label-modern .req-star {
+      color: #F04438;
+      margin-left: 2px;
+    }
+    .modal-modern .form-label-modern .label-hint {
+      font-size: 11px;
+      font-weight: 400;
+      color: #98A2B3;
+    }
+    .modal-modern .form-control-modern,
+    .modal-modern .form-select-modern {
+      height: 42px !important;
+      border: 1px solid #D0D5DD !important;
+      border-radius: 8px !important;
+      font-size: 13px !important;
+      color: #101828 !important;
+      padding: 8px 12px !important;
+      background-color: #FFFFFF !important;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+      width: 100% !important;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+    }
+    .modal-modern .form-control-modern:focus,
+    .modal-modern .form-select-modern:focus {
+      border-color: #FF5F0A !important;
+      outline: none !important;
+      box-shadow: 0 0 0 3px rgba(255, 95, 10, 0.14) !important;
+    }
+    .modal-modern .form-control-modern[readonly],
+    .modal-modern .form-control-modern[disabled],
+    .modal-modern .form-select-modern[disabled] {
+      background-color: #F8FAFC !important;
+      border-color: #EAECF0 !important;
+      color: #475467 !important;
+      cursor: not-allowed !important;
+      box-shadow: none !important;
+    }
+    .modal-modern textarea.form-control-modern {
+      height: auto !important;
+      min-height: 72px !important;
+      padding: 10px 12px !important;
+      resize: vertical;
+    }
+    .modal-modern .input-group-modern {
+      display: flex;
+      width: 100%;
+    }
+    .modal-modern .input-group-modern .input-addon-rp {
+      background-color: #F8FAFC;
+      border: 1px solid #D0D5DD;
+      border-right: none;
+      border-radius: 8px 0 0 8px;
+      padding: 0 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #475467;
+      display: flex;
+      align-items: center;
+    }
+    .modal-modern .input-group-modern .form-control-modern {
+      border-radius: 0 8px 8px 0 !important;
+      font-weight: 600;
+    }
+    .modal-modern .modal-footer {
+      padding: 14px 24px !important;
+      background: #F9FAFB !important;
+      border-top: 1px solid #EAECF0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-end !important;
+      gap: 10px !important;
+    }
+    .modal-modern .btn-modal-cancel {
+      background: #FFFFFF !important;
+      border: 1px solid #D0D5DD !important;
+      border-radius: 8px !important;
+      padding: 8px 16px !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      color: #344054 !important;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05) !important;
+      transition: all 0.15s ease !important;
+      cursor: pointer;
+    }
+    .modal-modern .btn-modal-cancel:hover {
+      background: #F2F4F7 !important;
+      border-color: #D0D5DD !important;
+      color: #101828 !important;
+    }
+    .modal-modern .btn-modal-submit {
+      background: #FF5F0A !important;
+      border: 1px solid #FF5F0A !important;
+      border-radius: 8px !important;
+      padding: 8px 18px !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05) !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      transition: all 0.15s ease !important;
+      cursor: pointer;
+    }
+    .modal-modern .btn-modal-submit:hover {
+      background: #E04F00 !important;
+      border-color: #E04F00 !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 6px -1px rgba(255, 95, 10, 0.25) !important;
+    }
+
+    /* Select2 customizations for Setor Manual inside modal */
+    .modal-modern .select2-container { width: 100% !important; }
+    .modal-modern .select2-container--default .select2-selection--single {
+      height: 42px !important;
+      padding: 0 12px !important;
+      font-size: 13px !important;
+      border: 1px solid #D0D5DD !important;
+      border-radius: 8px !important;
+      display: flex !important;
+      align-items: center !important;
+      background-color: #FFFFFF !important;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05) !important;
+    }
+    .modal-modern .select2-container--default .select2-selection--single .select2-selection__rendered {
+      line-height: 40px !important;
+      padding-left: 0 !important;
+      color: #101828 !important;
+      font-size: 13px !important;
+    }
+    .modal-modern .select2-container--default .select2-selection--single .select2-selection__arrow {
+      height: 40px !important;
+      right: 10px !important;
+    }
+    .modal-modern .select2-container--default.select2-container--open .select2-selection--single,
+    .modal-modern .select2-container--default.select2-container--focus .select2-selection--single {
+      border-color: #FF5F0A !important;
+      box-shadow: 0 0 0 3px rgba(255, 95, 10, 0.14) !important;
+    }
+    .select2-dropdown {
+      border: 1px solid #EAECF0 !important;
+      border-radius: 8px !important;
+      box-shadow: 0 10px 25px -5px rgba(16,24,40,0.1) !important;
+    }
+    .select2-search--dropdown .select2-search__field {
+      border: 1px solid #D0D5DD !important;
+      border-radius: 6px !important;
+      font-size: 12.5px !important;
+      padding: 6px 10px !important;
+    }
+    .select2-results__option--highlighted[aria-selected] {
+      background-color: #FFF4ED !important;
+      color: #FF5F0A !important;
+      font-weight: 500 !important;
+    }
+  </style>
 
   <div class="container-fluid">
     <div class="row">
 
       <?php include "../dashboard/menu.php"; ?>
 
+      <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 pt-3 pb-5">
 
-      <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
-        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
-          <div class="btn-toolbar mb-2 mb-md-0"></div>
+        <!-- TOP WELCOME BAR (ENTERPRISE STANDARD) -->
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-3 mb-4 border-bottom" style="border-color:#EAECF0 !important;">
+          <div>
+            <h3 class="mb-1" style="font-weight:700; color:#101828; font-size:22px; letter-spacing:-0.4px;">
+              Setoran Tabungan
+            </h3>
+            <div class="d-flex align-items-center gap-2 flex-wrap" style="font-size:13px; color:#475467;">
+              <span style="font-weight:600; color:#344054;"><?php echo $tanggalIndonesia; ?></span>
+              <span style="color:#D0D5DD;">&bull;</span>
+              <span>Pusat verifikasi, pencatatan, dan rekonsiliasi setoran dana tabungan Koperasi GAS</span>
+            </div>
+          </div>
+          <div class="btn-toolbar mb-2 mb-md-0 d-flex gap-2">
+            <a href="tambah.php" class="btn btn-sm d-flex align-items-center shadow-none" 
+               style="gap:6px !important; border-radius:8px; font-weight:600; font-size:12.5px; padding:7px 14px; background:#FF5F0A; border:1px solid #FF5F0A; color:#FFFFFF; text-decoration:none;">
+              <i class="fe fe-plus-circle" style="font-size:13px;"></i> Setor Manual
+            </a>
+          </div>
         </div>
 
-        <!-- ISI HALAMAN -->
+        <?php if (!empty($success_message)): ?>
+        <div id="successAlert" class="alert alert-success d-flex align-items-center gap-2 mb-4" style="border-radius:10px; font-size:13px; font-weight:500;">
+          <span>✓</span> <span><?php echo htmlspecialchars($success_message, ENT_QUOTES, 'UTF-8'); ?></span>
+        </div>
+        <?php endif; ?>
 
-        <!-- Row -->
-        <div class="row row-sm">
-          <div class="col-lg-12">
-            <div class="card">
-              <div class="card-header" align="center">
-                <h5 style="margin: 0;">Setoran Tabungan</h5>
+        <!-- MINI KPI SUMMARY CARDS -->
+        <div class="row g-3 mb-4">
+          
+          <!-- Card 1: Total Dana Masuk -->
+          <div class="col-12 col-md-4">
+            <div class="card h-100 p-3" 
+                 style="background:linear-gradient(135deg, #FFFFFF 0%, #FFF9F5 100%); border:1.5px solid #FFD6BA; border-left:4px solid #FF5F0A !important; border-radius:12px; box-shadow:0 2px 8px rgba(255, 95, 10, 0.06);">
+              <div class="d-flex align-items-center justify-content-between">
+                <span style="font-size:12px; font-weight:700; color:#344054; text-transform:uppercase; letter-spacing:0.5px;">
+                  Total Dana Masuk
+                </span>
+                <div style="width:34px; height:34px; border-radius:9px; background:#FFF0E6; color:#EA580C; border:1px solid #FFD6BA; display:flex; align-items:center; justify-content:center; font-size:13.5px;">
+                  <i class="fa-solid fa-vault"></i>
+                </div>
               </div>
-              <div class="card-body">
-                <style>
-                  #user_data {
-                    font-size: 0.88rem;
-                    table-layout: auto;
-                    width: 100%;
-                  }
-                  #user_data th {
-                    padding: 10px 8px;
-                    white-space: nowrap;
-                    font-weight: 700;
-                    background-color: #f6f7fb;
-                    border: 1px solid #e8e9ed;
-                    color: #344054;
-                    font-size: 0.9rem;
-                  }
-                  #user_data thead th.sorting:after,
-                  #user_data thead th.sorting_asc:after,
-                  #user_data thead th.sorting_desc:after,
-                  #user_data thead th.sorting:before,
-                  #user_data thead th.sorting_asc:before,
-                  #user_data thead th.sorting_desc:before,
-                  #user_data thead th:after,
-                  #user_data thead th:before {
-                    display: none !important;
-                    content: none !important;
-                    background-image: none !important;
-                  }
-                  #user_data thead th { text-align: center !important; }
-                  #user_data thead th.text-start { text-align: center !important; }
-                  #user_data thead th.text-end { text-align: center !important; }
-                  #user_data thead th.text-center { text-align: center !important; }
-
-                  #user_data td {
-                    padding: 10px 8px;
-                    vertical-align: middle;
-                    overflow: visible;
-                    border: 1px solid #eef0f4;
-                    color: #222;
-                  }
-                  #user_data tbody tr { height: auto; }
-
-                  .table-responsive { overflow-x: auto; max-width: 100%; }
-
-                  .btn-sm { padding: 0.35rem 0.5rem; font-size: 0.78rem; margin: 2px; }
-                  .btn-approve, .btn-reject { min-width: 48px; border-radius: 6px; }
-
-                  .cell-ellipsis { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
-                  .cell-wrap { display: block; white-space: normal; word-wrap: break-word; overflow-wrap: anywhere; max-width: 320px; }
-
-                  #user_data { table-layout: fixed; }
-                  #user_data th { white-space: nowrap; }
-                  #user_data td { overflow: hidden; text-overflow: ellipsis; }
-                  #user_data td:nth-child(3) .cell-wrap { white-space: normal; }
-
-                  #user_data th:nth-child(1),
-                  #user_data td:nth-child(1) { width: 4%; min-width: 40px; white-space: nowrap; text-align: center; }
-                  
-                  #user_data th:nth-child(2),
-                  #user_data td:nth-child(2) { width: 10%; min-width: 90px; white-space: nowrap; text-align: center; }
-                  
-                  #user_data th:nth-child(3),
-                  #user_data td:nth-child(3) { width: 22%; min-width: 140px; text-align: left; }
-                  
-                  #user_data th:nth-child(4),
-                  #user_data td:nth-child(4) { width: 18%; min-width: 100px; white-space: nowrap; text-align: center; }
-                  
-                  #user_data th:nth-child(5),
-                  #user_data td:nth-child(5) { width: 12%; min-width: 80px; white-space: nowrap; text-align: right; padding-right: 12px; }
-                  
-                  #user_data th:nth-child(6),
-                  #user_data td:nth-child(6) { width: 12%; min-width: 80px; white-space: nowrap; text-align: center; }
-                  
-                  #user_data th:nth-child(7),
-                  #user_data td:nth-child(7) { width: 12%; min-width: 90px; white-space: nowrap; text-align: center; }
-
-                  .table { margin-bottom: 0; border-radius: 8px; }
-
-                  #user_data tbody tr:hover { background: #fbfcff; }
-
-                  .btn-setor-manual {
-                    background: linear-gradient(135deg, var(--gas-primary) 0%, #e85a00 100%);
-                    border: none;
-                    color: white;
-                    font-weight: 600;
-                    font-size: 0.85rem;
-                    padding: 0.45rem 1rem;
-                    border-radius: 8px;
-                    transition: all 0.3s ease;
-                    box-shadow: 0 2px 8px rgba(255, 107, 0, 0.2);
-                    display: inline-flex;
-                    align-items: center;
-                    gap: 0.5rem;
-                    letter-spacing: 0.3px;
-                  }
-
-                  .btn-setor-manual:hover {
-                    background: linear-gradient(135deg, #e85a00 0%, #d64e00 100%);
-                    transform: translateY(-2px);
-                    box-shadow: 0 4px 12px rgba(255, 107, 0, 0.3);
-                    color: white;
-                    text-decoration: none;
-                  }
-
-                  .btn-setor-manual:active {
-                    transform: translateY(0);
-                    box-shadow: 0 2px 6px rgba(255, 107, 0, 0.2);
-                  }
-
-                  .btn-setor-manual i {
-                    font-size: 1rem;
-                  }
-
-                  #modalSetorManual .select2-container { width: 100% !important; }
-                  #modalSetorManual .select2-container--default .select2-selection--single {
-                    height: 50px;
-                    padding: 0.375rem 0.75rem;
-                    font-size: 1rem;
-                    line-height: 1.5;
-                    color: #495057;
-                    background-color: #fff;
-                    border: 2px solid #ced4da;
-                    border-radius: 0.25rem;
-                  }
-                  #modalSetorManual .select2-container--default .select2-selection--single .select2-selection__rendered {
-                    line-height: 38px;
-                    padding-left: 0;
-                    color: #495057;
-                  }
-                  #modalSetorManual .select2-container--default .select2-selection--single .select2-selection__arrow {
-                    height: 48px;
-                    right: 8px;
-                  }
-                  #modalSetorManual .select2-container--default .select2-selection--single .select2-selection__placeholder {
-                    color: #6c757d;
-                  }
-                  #modalSetorManual .select2-container--default.select2-container--open .select2-selection--single,
-                  #modalSetorManual .select2-container--default.select2-container--focus .select2-selection--single {
-                    border-color: #FF4D00;
-                    outline: 0;
-                    box-shadow: 0 0 0 0.2rem rgba(255,77,0,.25);
-                  }
-                  #modalSetorManual .select2-results__option--highlighted[aria-selected] {
-                    background-color: #FF4D00 !important;
-                    color: white !important;
-                  }
-                  #modalSetorManual .select2-results__option--highlighted.select2-results__option--selectable {
-                    background-color: #FF4D00 !important;
-                  }
-                  .select2-container--default .select2-search--dropdown .select2-search__field {
-                    padding: 8px 12px;
-                    border: 1px solid #ddd !important;
-                    border-radius: 4px !important;
-                    font-size: 0.9rem;
-                    outline: none !important;
-                    box-shadow: none !important;
-                  }
-                  .select2-dropdown {
-                    border: 1px solid #ddd !important;
-                    border-radius: 0.375rem !important;
-                    box-shadow: 0 2px 8px rgba(0,0,0,0.1) !important;
-                  }
-                  .select2-search--dropdown {
-                    padding: 6px !important;
-                  }
-                </style>
-                
-                <div class="mb-3">
-                  <button type="button" class="btn-setor-manual" data-bs-toggle="modal" data-bs-target="#modalSetorManual">
-                    <i class="fas fa-plus-circle"></i> Setor Manual
-                  </button>
-                </div>
-
-                <div class="mb-3">
-                  <div class="row g-2 align-items-center">
-                    <div class="col-auto">
-                      <select id="filter_status" class="form-select form-select-sm" style="min-width: 160px;">
-                        <option value="all">Semua</option>
-                        <option value="pending">Menunggu</option>
-                        <option value="approved">Disetujui</option>
-                        <option value="rejected">Ditolak</option>
-                      </select>
-                    </div>
-                    <div class="col-auto">
-                      <button id="btn_apply_filters" class="btn btn-sm btn-primary">Terapkan</button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="table-responsive">
-                  <table class="table table-bordered table-hover mb-0 border-bottom" id="user_data" border="1" style="width:100%; table-layout:fixed;">
-                    <thead>
-                      <tr>
-                        <th class="text-center">No</th>
-                        <th class="text-center" style="width:110px">Tanggal</th>
-                        <th class="text-center">Nama Pengguna</th>
-                        <th class="text-center">Jenis Tabungan</th>
-                        <th class="text-center">Jumlah</th>
-                        <th class="text-center">Status</th>
-                        <th class="text-center">Aksi</th>
-                      </tr>
-                    </thead>
-                  </table>
-                </div>
+              <div class="mt-2">
+                <h3 style="font-size:1.6rem; font-weight:700; color:#101828; margin:0; letter-spacing:-0.5px;">
+                  Rp <?php echo number_format($statTotalDana, 0, ',', '.'); ?>
+                </h3>
+                <span style="font-size:11.5px; color:#667085;">Akumulasi saldo setoran berhasil</span>
               </div>
             </div>
           </div>
+
+          <!-- Card 2: Menunggu Verifikasi -->
+          <div class="col-12 col-md-4">
+            <div class="card h-100 p-3" 
+                 style="background:#FFFFFF; border:1px solid #EAECF0; border-radius:12px; box-shadow:0 1px 3px rgba(16,24,40,0.04);">
+              <div class="d-flex align-items-center justify-content-between">
+                <span style="font-size:12px; font-weight:600; color:#475467; text-transform:uppercase; letter-spacing:0.5px;">
+                  Menunggu Verifikasi
+                </span>
+                <div style="width:34px; height:34px; border-radius:9px; background:#FFF9EB; color:#B54708; border:1px solid #FEDF89; display:flex; align-items:center; justify-content:center; font-size:13.5px;">
+                  <i class="fa-solid fa-clock-rotate-left"></i>
+                </div>
+              </div>
+              <div class="mt-2">
+                <h3 style="font-size:1.6rem; font-weight:700; color:#B54708; margin:0;">
+                  <?php echo number_format($statPending, 0, ',', '.'); ?>
+                </h3>
+                <span style="font-size:11.5px; color:<?= $statPending > 0 ? '#B54708' : '#98A2B3' ?>; font-weight:500;">
+                  <?= $statPending > 0 ? '⚠️ Butuh persetujuan admin segera' : 'Semua transaksi telah diproses' ?>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Setoran Hari Ini -->
+          <div class="col-12 col-md-4">
+            <div class="card h-100 p-3" 
+                 style="background:#FFFFFF; border:1px solid #EAECF0; border-radius:12px; box-shadow:0 1px 3px rgba(16,24,40,0.04);">
+              <div class="d-flex align-items-center justify-content-between">
+                <span style="font-size:12px; font-weight:600; color:#475467; text-transform:uppercase; letter-spacing:0.5px;">
+                  Setoran Hari Ini
+                </span>
+                <div style="width:34px; height:34px; border-radius:9px; background:#ECFDF3; color:#027A48; border:1px solid #A6F4C5; display:flex; align-items:center; justify-content:center; font-size:13.5px;">
+                  <i class="fa-solid fa-chart-line"></i>
+                </div>
+              </div>
+              <div class="mt-2">
+                <h3 style="font-size:1.6rem; font-weight:700; color:#101828; margin:0; letter-spacing:-0.5px;">
+                  Rp <?php echo number_format($statDanaHariIni, 0, ',', '.'); ?>
+                </h3>
+                <span style="font-size:11.5px; color:#027A48; font-weight:500;">
+                  <span style="width:6px; height:6px; border-radius:50%; background:#12B76A; display:inline-block;"></span>
+                  <?php echo number_format($statTrxHariIni, 0, ',', '.'); ?> transaksi disetujui hari ini
+                </span>
+              </div>
+            </div>
+          </div>
+
         </div>
-        <!-- End Row -->
+
+        <!-- MAIN DATA CARD -->
+        <div class="card" style="border:1px solid #EAECF0; border-radius:14px; box-shadow:0 1px 3px rgba(16,24,40,0.04); overflow:hidden;">
+          
+          <!-- TOOLBAR: Filter Tabs + Search + Refresh -->
+          <div class="d-flex justify-content-between align-items-center p-3 border-bottom flex-wrap gap-3" style="border-color:#EAECF0 !important; background:#FFFFFF;">
+            
+            <!-- Filter Status Tabs -->
+            <div class="d-flex align-items-center gap-1 p-1" style="background:#F2F4F7; border-radius:9px;">
+              <button type="button" class="status-tab-btn active-tab shadow-none" data-status="all">
+                Semua (<?= $tabTotalAll ?>)
+              </button>
+              <button type="button" class="status-tab-btn tab-pending shadow-none" data-status="pending">
+                Menunggu (<?= $tabTotalPending ?>)
+              </button>
+              <button type="button" class="status-tab-btn tab-approved shadow-none" data-status="approved">
+                Disetujui (<?= $tabTotalApproved ?>)
+              </button>
+              <button type="button" class="status-tab-btn tab-rejected shadow-none" data-status="rejected">
+                Ditolak (<?= $tabTotalRejected ?>)
+              </button>
+            </div>
+
+            <!-- Right Tools: Refresh + Search Bar -->
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <!-- Refresh Button -->
+              <button type="button" id="btnRefreshMasuk" class="btn btn-sm shadow-none d-flex align-items-center" 
+                      title="Segarkan data setoran"
+                      style="gap:6px !important; background:#FFFFFF; border:1px solid #D0D5DD; border-radius:8px; font-size:12.5px; font-weight:500; color:#344054; height:36px; padding:0 12px; transition:all 0.15s ease;">
+                <i class="fe fe-rotate-cw" id="refreshIcon" style="font-size:12px; color:#667085;"></i>
+                <span>Refresh</span>
+              </button>
+
+              <!-- Search Bar -->
+              <div class="search-wrapper" style="width:260px;">
+                <div class="input-group" style="height:36px;">
+                  <span class="input-group-text bg-white border-end-0" style="border-color:#D0D5DD; border-radius:8px 0 0 8px; padding-left:11px; padding-right:8px; height:36px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="#667085" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  </span>
+                  <input type="text" id="searchMasuk" class="form-control border-start-0" placeholder="Cari nama, nomor HP..." style="border-color:#D0D5DD; border-radius:0 8px 8px 0; font-size:12.5px; height:36px; box-shadow:none;" autocomplete="off">
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- TABLE -->
+          <div class="table-responsive m-0">
+            <table class="table align-middle mb-0 w-100" id="user_data" style="table-layout:fixed;">
+              <thead style="background:#F9FAFB !important;">
+                <tr style="background:#F9FAFB !important; border-bottom:1px solid #EAECF0 !important;">
+                  <th class="text-center" style="background:#F9FAFB !important; border:none !important; border-bottom:1px solid #EAECF0 !important; width:5%; font-size:12px; font-weight:600; color:#475467; text-transform:uppercase; letter-spacing:0.5px; padding:12px 8px;">No</th>
+                  <th class="text-center" style="background:#F9FAFB !important; border:none !important; border-bottom:1px solid #EAECF0 !important; width:14%; font-size:12px; font-weight:600; color:#475467; text-transform:uppercase; letter-spacing:0.5px; padding:12px 8px;">Tanggal</th>
+                  <th style="background:#F9FAFB !important; border:none !important; border-bottom:1px solid #EAECF0 !important; width:25%; font-size:12px; font-weight:600; color:#475467; text-transform:uppercase; letter-spacing:0.5px; padding:12px 14px;">Nama Anggota</th>
+                  <th class="text-center" style="background:#F9FAFB !important; border:none !important; border-bottom:1px solid #EAECF0 !important; width:15%; font-size:12px; font-weight:600; color:#475467; text-transform:uppercase; letter-spacing:0.5px; padding:12px 8px;">Jenis Tabungan</th>
+                  <th class="text-end" style="background:#F9FAFB !important; border:none !important; border-bottom:1px solid #EAECF0 !important; width:14%; font-size:12px; font-weight:600; color:#475467; text-transform:uppercase; letter-spacing:0.5px; padding:12px 14px;">Jumlah</th>
+                  <th class="text-center" style="background:#F9FAFB !important; border:none !important; border-bottom:1px solid #EAECF0 !important; width:11%; font-size:12px; font-weight:600; color:#475467; text-transform:uppercase; letter-spacing:0.5px; padding:12px 8px;">Status</th>
+                  <th class="text-center" style="background:#F9FAFB !important; border:none !important; border-bottom:1px solid #EAECF0 !important; width:16%; font-size:12px; font-weight:600; color:#475467; text-transform:uppercase; letter-spacing:0.5px; padding:12px 8px;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <!-- FOOTER: Info & Pagination Identik approval_users.php (Photo 4) -->
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 p-3 border-top" style="border-color:#EAECF0 !important; background:#FFFFFF;">
+            <div id="customTableInfo" style="font-size:13px; color:#475467; font-weight:500;">
+              Menampilkan data transaksi
+            </div>
+            <div id="customPaginationWrapper"></div>
+          </div>
+
+        </div>
 
 
       </main>
@@ -372,56 +838,179 @@
       window.location.href = './confirm_topup.php?id=' + encodeURIComponent(id);
     });
 
+    var currentSearch = '';
+
     var dataTable = $('#user_data').DataTable({
-      "processing": true,
+      "processing": false,
       "serverSide": true,
       "ordering": false,
-      "order": [[0, 'asc']],
+      "order": [],
       "pageLength": 10,
       "lengthChange": false,
-      "responsive": true,
+      "responsive": false,
       "autoWidth": false,
       "language": {
-        "sEmptyTable": "Tidak ada data yang tersedia dalam tabel.",
-        "oPaginate": { "sPrevious": "«", "sNext": "»" }
+        "sEmptyTable": "Tidak ada data setoran yang tersedia.",
+        "oPaginate": { "sPrevious": "« Sebelumnya", "sNext": "Selanjutnya »" }
       },
       "ajax": {
         url: "/gas_web/login/function/fetch_masuk.php",
         type: "POST",
         data: function(d) {
           d.status_filter = currentFilter;
+          d.search = { value: currentSearch };
         },
         error: function(xhr, status, error) {
           console.error('DataTables Ajax error:', status, error);
         }
       },
       "columnDefs": [
-        { "targets": 0, "orderable": false, "className": "dt-center" },
-        { "targets": 1, "className": "dt-center" },
-        { "targets": 2, "className": "dt-left" },
-        { "targets": 3, "className": "dt-center" },
-        { "targets": 4, "className": "dt-right" },
-        { "targets": 5, "orderable": false, "className": "dt-center" },
-        { "targets": 6, "orderable": false, "className": "dt-center" },
-        { "targets": [1,2,3,4], "orderable": true },
-        { "targets": [0,5,6], "responsivePriority": 1 }
+        { "targets": [0,1,3,5,6], "className": "text-center", "orderable": false },
+        { "targets": 2, "className": "text-start", "orderable": false },
+        { "targets": 4, "className": "text-end", "orderable": false }
       ],
       "drawCallback": function(settings) {
         var api = this.api();
         var pageInfo = api.page.info();
         api.column(0, {page: 'current'}).nodes().each(function(cell, i) {
-          cell.innerHTML = '<div class="text-center">' + (pageInfo.start + i + 1) + '</div>';
+          cell.innerHTML = '<span style="color:#667085; font-size:13px; font-weight:500;">' + (pageInfo.start + i + 1) + '</span>';
         });
+        if (typeof initTooltips === 'function') initTooltips();
+        renderCustomPagination(api);
       },
-      "dom": "tp",
+      "dom": "rtp",
       "bPaginate": true,
       "bInfo": false
     });
 
-    $('#btn_apply_filters').on('click', function(){ setFilter($('#filter_status').val()); });
-    setFilter($('#filter_status').val() || 'all');
+    // Filter Tabs Handler
+    $('.status-tab-btn').on('click', function(e) {
+      e.preventDefault();
+      $('.status-tab-btn').removeClass('active-tab');
+      $(this).addClass('active-tab');
+      currentFilter = $(this).data('status');
+      dataTable.ajax.reload();
+    });
 
-    function approveMasuk(id){
+    // Search Input with Debounce Handler
+    var searchTimer = null;
+    $('#searchMasuk').on('input', function() {
+      clearTimeout(searchTimer);
+      var val = $(this).val().trim();
+      searchTimer = setTimeout(function() {
+        currentSearch = val;
+        dataTable.ajax.reload();
+      }, 400);
+    });
+
+    // Refresh Data Handler with smooth spinner
+    $('#btnRefreshMasuk').on('click', function() {
+      var $btn = $(this);
+      var $icon = $('#refreshIcon');
+      $btn.prop('disabled', true);
+      $icon.addClass('spin-animation');
+      setTimeout(function() {
+        window.location.reload();
+      }, 300);
+    });
+
+      function renderCustomPagination(api) {
+    var pageInfo = api.page.info();
+    var totalRecords = pageInfo.recordsDisplay;
+    var current = pageInfo.page + 1; // 1-based index
+    var totalPages = pageInfo.pages || 1;
+    var start = totalRecords > 0 ? (pageInfo.start + 1) : 0;
+    var end = pageInfo.end || 0;
+
+    // 1. Info di sisi kiri footer (Sesuai Foto 4)
+    if (totalRecords > 0) {
+      $('#customTableInfo').html('Menampilkan <strong style="color:#101828; font-weight:600;">' + start + '</strong> &ndash; <strong style="color:#101828; font-weight:600;">' + end + '</strong> dari <strong style="color:#101828; font-weight:600;">' + totalRecords.toLocaleString('id-ID') + '</strong> transaksi');
+    } else {
+      $('#customTableInfo').html('Tidak ada data transaksi');
+    }
+
+    // 2. Tombol Navigasi di sisi kanan footer (Identik 100% Foto 4)
+    if (totalPages <= 1) {
+      $('#customPaginationWrapper').html('');
+      return;
+    }
+
+    var html = '<nav aria-label="Navigasi Halaman">';
+    html += '<ul class="pagination-modern m-0 p-0 d-flex align-items-center list-unstyled" style="gap:5px;">';
+
+    // Tombol Sebelumnya
+    if (current > 1) {
+      html += '<li><button type="button" class="btn-pagination-nav" onclick="goToCustomPage(' + (current - 2) + ')" aria-label="Halaman Sebelumnya"><i class="fe fe-chevron-left" style="font-size:13px;"></i><span class="d-none d-sm-inline">Sebelumnya</span></button></li>';
+    } else {
+      html += '<li><span class="btn-pagination-nav disabled" aria-disabled="true"><i class="fe fe-chevron-left" style="font-size:13px;"></i><span class="d-none d-sm-inline">Sebelumnya</span></span></li>';
+    }
+
+    // Nomor-nomor halaman dengan Smart Ellipsis
+    if (totalPages <= 7) {
+      for (var p = 1; p <= totalPages; p++) {
+        if (p === current) {
+          html += '<li><span class="btn-pagination-num active" aria-current="page">' + p + '</span></li>';
+        } else {
+          html += '<li><button type="button" class="btn-pagination-num" onclick="goToCustomPage(' + (p - 1) + ')">' + p + '</button></li>';
+        }
+      }
+    } else {
+      var delta = 1;
+      var range = [];
+      var rangeWithDots = [];
+      var l;
+
+      range.push(1);
+      for (var i = current - delta; i <= current + delta; i++) {
+        if (i > 1 && i < totalPages) {
+          range.push(i);
+        }
+      }
+      range.push(totalPages);
+
+      for (var k = 0; k < range.length; k++) {
+        var item = range[k];
+        if (l) {
+          if (item - l === 2) {
+            rangeWithDots.push(l + 1);
+          } else if (item - l !== 1) {
+            rangeWithDots.push('...');
+          }
+        }
+        rangeWithDots.push(item);
+        l = item;
+      }
+
+      for (var j = 0; j < rangeWithDots.length; j++) {
+        var itm = rangeWithDots[j];
+        if (itm === '...') {
+          html += '<li><span class="btn-pagination-num" style="cursor:default; color:#98A2B3;">&hellip;</span></li>';
+        } else if (itm === current) {
+          html += '<li><span class="btn-pagination-num active" aria-current="page">' + itm + '</span></li>';
+        } else {
+          html += '<li><button type="button" class="btn-pagination-num" onclick="goToCustomPage(' + (itm - 1) + ')">' + itm + '</button></li>';
+        }
+      }
+    }
+
+    // Tombol Selanjutnya
+    if (current < totalPages) {
+      html += '<li><button type="button" class="btn-pagination-nav" onclick="goToCustomPage(' + current + ')" aria-label="Halaman Selanjutnya"><span class="d-none d-sm-inline">Selanjutnya</span><i class="fe fe-chevron-right" style="font-size:13px;"></i></button></li>';
+    } else {
+      html += '<li><span class="btn-pagination-nav disabled" aria-disabled="true"><span class="d-none d-sm-inline">Selanjutnya</span><i class="fe fe-chevron-right" style="font-size:13px;"></i></span></li>';
+    }
+
+    html += '</ul></nav>';
+    $('#customPaginationWrapper').html(html);
+  }
+
+  function goToCustomPage(pageIdx) {
+    if (window.dataTable) {
+      window.dataTable.page(pageIdx).draw('page');
+    }
+  }
+
+  function approveMasuk(id){
       pendingActionId = id;
       pendingActionType = 'approve';
       var modalEl = document.getElementById('modal_confirm_approve');
@@ -457,15 +1046,18 @@
         data: { id: id },
         dataType: 'json',
         success: function(res) {
-          if (res.success) {
+          if (res.success && res.data) {
             var d = res.data;
             $('#editId').val(d.id_mulai_nabung);
             $('#editNamaPengguna').val(d.nama_pengguna);
-            var parts = d.tanggal.split('-');
-            $('#editTanggal').val(parts[2] + '/' + parts[1] + '/' + parts[0]);
+            if (d.tanggal) {
+              $('#editTanggal').val(d.tanggal.substring(0, 10));
+            }
             $('#editJenisTabungan').val(d.jenis_tabungan);
             $('#editJumlah').val(d.jumlah);
             $('#editStatus').val(d.status);
+            var st = (d.status || 'berhasil');
+            $('#editStatusDisplay').val(st.charAt(0).toUpperCase() + st.slice(1));
             $('#editKeterangan').val(d.keterangan || '');
             var modal = new bootstrap.Modal(document.getElementById('modalEditMasuk'));
             modal.show();
@@ -478,7 +1070,6 @@
         }
       });
     }
- 
     $(document).off('click', '#btnSimpanEdit').on('click', '#btnSimpanEdit', function() {
       var id      = $('#editId').val();
       var tanggal = $('#editTanggal').val();
@@ -622,22 +1213,32 @@
   </script>
 
   <!-- Modal Detail -->
-  <div id="myModal" class="modal fade" tabindex="-1">
-    <div class="modal-dialog">
+  <div id="myModal" class="modal fade modal-modern" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 500px;">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title">Detail Setoran Tabungan</h5>
+          <div class="modal-title-wrapper">
+            <div class="modal-icon-badge">
+              <i class="fas fa-file-invoice"></i>
+            </div>
+            <div>
+              <h5 class="modal-title-text">Detail Setoran Tabungan</h5>
+              <p class="modal-subtitle-text">Informasi lengkap rincian setoran anggota</p>
+            </div>
+          </div>
+          <button type="button" class="btn-close-modern" data-bs-dismiss="modal" aria-label="Close">
+            <i class="fas fa-times"></i>
+          </button>
         </div>
         <div class="modal-body">
           <div class="fetched-data"></div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Tutup</button>
+          <button type="button" class="btn-modal-cancel" data-bs-dismiss="modal">Tutup</button>
         </div>
       </div>
     </div>
   </div>
-
   <script>
     $(document).ready(function() {
       $('#myModal').on('show.bs.modal', function(e) {
@@ -714,11 +1315,22 @@
   ?>
 
   <!-- modal delete -->
-  <div id="mdDelete" class="modal fade" tabindex="-1" role="dialog">
-    <div class="modal-dialog" role="document">
+  <div id="mdDelete" class="modal fade modal-modern" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 480px;" role="document">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title">Hapus Transaksi</h5>
+          <div class="modal-title-wrapper">
+            <div class="modal-icon-badge" style="background:#FEF3F2; border-color:#FEE4E2; color:#D92D20;">
+              <i class="fas fa-trash-alt"></i>
+            </div>
+            <div>
+              <h5 class="modal-title-text">Hapus Transaksi</h5>
+              <p class="modal-subtitle-text">Konfirmasi penghapusan data setoran</p>
+            </div>
+          </div>
+          <button type="button" class="btn-close-modern" data-bs-dismiss="modal" aria-label="Close">
+            <i class="fas fa-times"></i>
+          </button>
         </div>
         <div class="modal-body">
           <div class="fetched-data"></div>
@@ -726,7 +1338,6 @@
       </div>
     </div>
   </div>
-
   <script type="text/javascript">
     $(document).ready(function() {
       $('#mdDelete').on('show.bs.modal', function(e) {
@@ -742,33 +1353,47 @@
   </script>
 
   <!-- Modal Setor Manual Admin -->
-  <div id="modalSetorManual" class="modal fade" tabindex="-1" role="dialog">
-    <div class="modal-dialog" role="document">
+  <div id="modalSetorManual" class="modal fade modal-modern" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 520px;" role="document">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title">Setor Saldo Manual</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          <div class="modal-title-wrapper">
+            <div class="modal-icon-badge">
+              <i class="fas fa-wallet"></i>
+            </div>
+            <div>
+              <h5 class="modal-title-text">Setor Saldo Manual</h5>
+              <p class="modal-subtitle-text">Pencatatan setoran tunai langsung ke rekening anggota</p>
+            </div>
+          </div>
+          <button type="button" class="btn-close-modern" data-bs-dismiss="modal" aria-label="Close">
+            <i class="fas fa-times"></i>
+          </button>
         </div>
         <div class="modal-body">
           <form id="formSetorManual">
-            <div class="mb-3">
-              <label for="idPengguna" class="form-label">Pengguna <span class="text-danger">*</span></label>
-              <select class="form-control" id="idPengguna" name="id_pengguna" required>
+            <div class="form-group-item">
+              <label for="idPengguna" class="form-label-modern">
+                <span>Pengguna <span class="req-star">*</span></span>
+                <span class="label-hint">Hanya akun aktif</span>
+              </label>
+              <select class="form-control-modern" id="idPengguna" name="id_pengguna" required>
                 <option value="">-- Pilih Pengguna --</option>
               </select>
-              <small class="form-text text-muted">Hanya pengguna aktif yang ditampilkan</small>
             </div>
-            <div class="mb-3">
-              <label for="idJenisTabungan" class="form-label">Jenis Tabungan <span class="text-danger">*</span></label>
-              <select class="form-control" id="idJenisTabungan" name="id_jenis_tabungan" required>
+            
+            <div class="form-group-item">
+              <label for="idJenisTabungan" class="form-label-modern">Jenis Tabungan <span class="req-star">*</span></label>
+              <select class="form-select-modern" id="idJenisTabungan" name="id_jenis_tabungan" required>
                 <option value="">-- Pilih Jenis Tabungan --</option>
               </select>
             </div>
-            <div class="mb-3" id="divBulanTahun" style="display:none;">
-              <label class="form-label">Periode</label>
-              <div class="row">
+            
+            <div class="form-group-item" id="divBulanTahun" style="display:none;">
+              <label class="form-label-modern">Periode Simpanan Wajib</label>
+              <div class="row g-2">
                 <div class="col-6">
-                  <select class="form-control" id="bulanWajib">
+                  <select class="form-select-modern" id="bulanWajib">
                     <option value="1">Januari</option><option value="2">Februari</option>
                     <option value="3">Maret</option><option value="4">April</option>
                     <option value="5">Mei</option><option value="6">Juni</option>
@@ -778,37 +1403,45 @@
                   </select>
                 </div>
                 <div class="col-6">
-                  <input type="number" class="form-control" id="tahunWajib" value="2026">
+                  <input type="number" class="form-control-modern" id="tahunWajib" value="<?php echo date('Y'); ?>">
                 </div>
               </div>
             </div>
-            <div class="mb-3">
-              <label for="jumlahSetor" class="form-label">Nominal Setoran <span class="text-danger">*</span></label>
-              <div class="input-group">
-                <span class="input-group-text">Rp</span>
-                <input type="number" class="form-control text-end" id="jumlahSetor" name="jumlah" 
+            
+            <div class="form-group-item">
+              <label for="jumlahSetor" class="form-label-modern">
+                <span>Nominal Setoran <span class="req-star">*</span></span>
+                <span id="jumlahSetorHint" class="label-hint">Min Rp 1</span>
+              </label>
+              <div class="input-group-modern">
+                <span class="input-addon-rp">Rp</span>
+                <input type="number" class="form-control-modern text-end" id="jumlahSetor" name="jumlah" 
                        placeholder="0" min="1" max="1000000000" step="100" required>
               </div>
-              <small id="jumlahSetorHint" class="form-text text-muted d-block">Nominal harus lebih dari Rp 0</small>
-              <small id="jumlahSetorError" class="form-text text-danger d-none d-block"></small>
+              <small id="jumlahSetorError" class="form-text text-danger d-none"></small>
             </div>
-            <div class="mb-3">
-              <label for="tanggalSetor" class="form-label">Tanggal Setor</label>
-              <input type="date" class="form-control" id="tanggalSetor" name="tanggal_setor">
+            
+            <div class="form-group-item">
+              <label for="tanggalSetor" class="form-label-modern">Tanggal Setor</label>
+              <input type="date" class="form-control-modern" id="tanggalSetor" name="tanggal_setor">
             </div>
-            <div class="mb-3">
-              <label for="keteranganSetor" class="form-label">Keterangan (Opsional)</label>
-              <textarea class="form-control" id="keteranganSetor" name="keterangan" 
-                        rows="3" placeholder="Catatan atau alasan setor manual..."></textarea>
+            
+            <div class="form-group-item">
+              <label for="keteranganSetor" class="form-label-modern">Keterangan <span class="label-hint">Opsional</span></label>
+              <textarea class="form-control-modern" id="keteranganSetor" name="keterangan" 
+                        rows="2" placeholder="Catatan atau bukti setor manual..."></textarea>
             </div>
+            
             <input type="hidden" id="adminId" name="admin_id" value="<?php echo isset($id) ? intval($id) : ''; ?>">
             <input type="hidden" id="hiddenNamaPengguna" name="nama_pengguna" value="">
             <input type="hidden" id="hiddenNoHp" name="no_hp" value="">
           </form>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-          <button type="button" class="btn btn-primary" id="btnSimpanSetor">Simpan Setor</button>
+          <button type="button" class="btn-modal-cancel" data-bs-dismiss="modal">Batal</button>
+          <button type="button" class="btn-modal-submit" id="btnSimpanSetor">
+            <i class="fas fa-check"></i> Simpan Setor
+          </button>
         </div>
       </div>
     </div>
@@ -1167,27 +1800,40 @@
   </script>
   
   <!-- Modal Edit Setoran -->
-  <div id="modalEditMasuk" class="modal fade" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
+  <div id="modalEditMasuk" class="modal fade modal-modern" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 500px;">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title">Edit Setoran Tabungan</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          <div class="modal-title-wrapper">
+            <div class="modal-icon-badge">
+              <i class="fas fa-edit"></i>
+            </div>
+            <div>
+              <h5 class="modal-title-text">Edit Setoran Tabungan</h5>
+              <p class="modal-subtitle-text">Perbarui rincian transaksi setoran tabungan</p>
+            </div>
+          </div>
+          <button type="button" class="btn-close-modern" data-bs-dismiss="modal" aria-label="Close">
+            <i class="fas fa-times"></i>
+          </button>
         </div>
         <div class="modal-body">
           <form id="formEditMasuk">
             <input type="hidden" id="editId" name="id_mulai_nabung">
-            <div class="mb-3">
-              <label class="form-label">Nama Pengguna</label>
-              <input type="text" class="form-control bg-light" id="editNamaPengguna" readonly>
+            
+            <div class="form-group-item">
+              <label class="form-label-modern">Nama Pengguna</label>
+              <input type="text" class="form-control-modern" id="editNamaPengguna" readonly>
             </div>
-            <div class="mb-3">
-              <label class="form-label">Tanggal <span class="text-danger">*</span></label>
-              <input type="text" class="form-control" id="editTanggal" name="tanggal" placeholder="DD/MM/YYYY" required>
+            
+            <div class="form-group-item">
+              <label class="form-label-modern">Tanggal <span class="req-star">*</span></label>
+              <input type="date" class="form-control-modern" id="editTanggal" name="tanggal" required>
             </div>
-            <div class="mb-3">
-              <label class="form-label">Jenis Tabungan <span class="text-danger">*</span></label>
-              <select class="form-select" id="editJenisTabungan" name="jenis_tabungan" required>
+            
+            <div class="form-group-item">
+              <label class="form-label-modern">Jenis Tabungan <span class="req-star">*</span></label>
+              <select class="form-select-modern" id="editJenisTabungan" name="jenis_tabungan" required>
                 <option value="">-- Pilih Jenis Tabungan --</option>
                 <option value="Dividen">Dividen</option>
                 <option value="SHU">SHU</option>
@@ -1201,75 +1847,100 @@
                 <option value="Tabungan Umrah">Tabungan Umrah</option>
               </select>
             </div>
-            <div class="mb-3">
-              <label class="form-label">Jumlah <span class="text-danger">*</span></label>
-              <div class="input-group">
-                <span class="input-group-text">Rp</span>
-                <input type="number" class="form-control text-end" id="editJumlah" name="jumlah" min="1" required>
+            
+            <div class="form-group-item">
+              <label class="form-label-modern">Jumlah <span class="req-star">*</span></label>
+              <div class="input-group-modern">
+                <span class="input-addon-rp">Rp</span>
+                <input type="number" class="form-control-modern text-end" id="editJumlah" name="jumlah" min="1" required>
               </div>
             </div>
-            <div class="mb-3">
-              <label class="form-label">Status <span class="text-secondary">(Tidak dapat diubah)</span></label>
-              <select class="form-select bg-light" id="editStatus" name="status" disabled>
-                <option value="menunggu">Menunggu</option>
-                <option value="berhasil">Berhasil</option>
-                <option value="ditolak">Ditolak</option>
-              </select>
+            
+            <div class="form-group-item">
+              <label class="form-label-modern">
+                <span>Status</span>
+                <span class="label-hint">(Tidak dapat diubah di sini)</span>
+              </label>
+              <input type="text" class="form-control-modern" id="editStatusDisplay" readonly value="Berhasil">
+              <input type="hidden" id="editStatus" name="status">
             </div>
-            <div class="mb-3">
-              <label class="form-label">Keterangan</label>
-              <textarea class="form-control" id="editKeterangan" name="keterangan" rows="2" placeholder="Opsional..."></textarea>
+            
+            <div class="form-group-item">
+              <label class="form-label-modern">Keterangan <span class="label-hint">Opsional</span></label>
+              <textarea class="form-control-modern" id="editKeterangan" name="keterangan" rows="2" placeholder="Catatan transaksi..."></textarea>
             </div>
           </form>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-          <button type="button" class="btn btn-primary" id="btnSimpanEdit">
-            <i class="fas fa-save"></i> Simpan Perubahan
+          <button type="button" class="btn-modal-cancel" data-bs-dismiss="modal">Batal</button>
+          <button type="button" class="btn-modal-submit" id="btnSimpanEdit">
+            <i class="fas fa-check"></i> Simpan Perubahan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Confirmation Modal Reject -->
+  <div class="modal fade modal-modern" id="modal_confirm_reject" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-title-wrapper">
+            <div class="modal-icon-badge" style="background:#FEF3F2; border-color:#FEE4E2; color:#D92D20;">
+              <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div>
+              <h5 class="modal-title-text">Tolak Setoran</h5>
+              <p class="modal-subtitle-text">Konfirmasi tindakan admin</p>
+            </div>
+          </div>
+          <button type="button" class="btn-close-modern" data-bs-dismiss="modal" aria-label="Close">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body text-secondary" style="font-size:13.5px; line-height:1.5;">
+          Apakah Anda yakin ingin menolak transaksi setoran tabungan ini? Tindakan ini tidak dapat dibatalkan.
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-modal-cancel" data-bs-dismiss="modal">Batal</button>
+          <button type="button" class="btn-modal-submit" style="background:#D92D20; border-color:#D92D20;" id="modal_confirm_reject_yes_btn">
+            Ya, Tolak
           </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Confirmation Modal Reject -->
-  <div class="modal fade" id="modal_confirm_reject" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Konfirmasi</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          Apakah Anda yakin ingin menolak setoran tabungan ini?
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-          <button type="button" class="btn btn-danger" id="modal_confirm_reject_yes_btn">Ya, Tolak</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- Confirmation Modal Approve -->
-  <div class="modal fade" id="modal_confirm_approve" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+  <div class="modal fade modal-modern" id="modal_confirm_approve" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title">Konfirmasi</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          <div class="modal-title-wrapper">
+            <div class="modal-icon-badge" style="background:#ECFDF3; border-color:#D1FADF; color:#039855;">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <div>
+              <h5 class="modal-title-text">Setujui Setoran</h5>
+              <p class="modal-subtitle-text">Konfirmasi tindakan admin</p>
+            </div>
+          </div>
+          <button type="button" class="btn-close-modern" data-bs-dismiss="modal" aria-label="Close">
+            <i class="fas fa-times"></i>
+          </button>
         </div>
-        <div class="modal-body">
-          Apakah Anda yakin ingin menyetujui setoran tabungan ini?
+        <div class="modal-body text-secondary" style="font-size:13.5px; line-height:1.5;">
+          Apakah Anda yakin ingin menyetujui transaksi setoran tabungan ini? Saldo tabungan anggota akan bertambah secara otomatis.
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-          <button type="button" class="btn btn-primary" id="modal_confirm_approve_yes_btn">Ya, Setujui</button>
+          <button type="button" class="btn-modal-cancel" data-bs-dismiss="modal">Batal</button>
+          <button type="button" class="btn-modal-submit" style="background:#039855; border-color:#039855;" id="modal_confirm_approve_yes_btn">
+            Ya, Setujui
+          </button>
         </div>
       </div>
     </div>
   </div>
-
 </body>
 
 </html>

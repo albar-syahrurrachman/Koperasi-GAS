@@ -92,7 +92,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $penarikan = null;
     $matches = null;
     $tkid = null;
-    if (preg_match('/^TK-\d{14}-(\d+)$/', $no_keluar, $matches)) {
+    if (preg_match('/^(?:TK|WDR|PK)-\d+-(0*\d+)$/i', $no_keluar, $matches)) {
+        $tkid = intval($matches[1]);
+    } elseif (preg_match('/^TK-\d{14}-(\d+)$/', $no_keluar, $matches)) {
         $tkid = intval($matches[1]);
     } elseif (ctype_digit($no_keluar)) {
         $tkid = intval($no_keluar);

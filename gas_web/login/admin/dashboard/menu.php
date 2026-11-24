@@ -108,7 +108,7 @@
           <?php $active = (strpos($_SERVER['REQUEST_URI'], '/admin/simpanan_pokok') !== false) ? 'active' : ''; ?>
           <a class="nav-link d-flex align-items-center gap-2 <?php echo $active; ?>" href="../simpanan_pokok/">
             <i class="zmdi zmdi-assignment-check"></i>
-            Persetujuan Simpanan Pokok
+            Simpanan Pokok
           </a>
         </li>
 
@@ -116,7 +116,7 @@
           <?php $active = (strpos($_SERVER['REQUEST_URI'], '/admin/simpanan_wajib') !== false) ? 'active' : ''; ?>
           <a class="nav-link d-flex align-items-center gap-2 <?php echo $active; ?>" href="../simpanan_wajib/">
             <i class="zmdi zmdi-calendar-note"></i>
-            Monitoring Simpanan Wajib
+            Simpanan Wajib
           </a>
         </li>
 
@@ -136,7 +136,7 @@
 <li class="nav-item">
   <a class="nav-link d-flex align-items-center gap-2" href="../tracking_pembayaran/">
     <i class="zmdi zmdi-money"></i>
-    Tracking Pembayaran Pinjaman
+    Tracking Pembayaran
   </a>
 </li>
 

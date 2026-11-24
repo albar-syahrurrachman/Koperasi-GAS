@@ -12,6 +12,11 @@ $jenis_tabungan = isset($_POST['jenis_tabungan'])  ? trim($_POST['jenis_tabungan
 $jumlah         = isset($_POST['jumlah'])          ? floatval($_POST['jumlah'])        : 0;
 $keterangan     = isset($_POST['keterangan'])      ? trim($_POST['keterangan'])        : '';
 
+// Normalisasi format tanggal jika DD/MM/YYYY menjadi YYYY-MM-DD
+if (preg_match('/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/', $tanggal, $m)) {
+    $tanggal = sprintf('%04d-%02d-%02d', $m[3], $m[2], $m[1]);
+}
+
 // Validasi
 if (!$id) {
     echo json_encode(['success' => false, 'message' => 'ID tidak valid']);
