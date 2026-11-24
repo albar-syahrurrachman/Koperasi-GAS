@@ -110,13 +110,13 @@ try {
         }
 
         $userHtml = '<div class="d-flex align-items-center" style="gap: 12px !important;">
-            <a href="#" onclick="showUserDetailFromRekap(event, this)" data-id="' . $userId . '" data-name="' . $namaAttr . '" data-phone="' . $hpAttr . '" class="position-relative flex-shrink-0 d-block" style="width:38px; height:38px; text-decoration:none;" title="Periksa Berkas ' . $namaEsc . '">
+            <a href="detail.php?id=' . $userId . '" class="position-relative flex-shrink-0 d-block" style="width:38px; height:38px; text-decoration:none;" title="Verifikasi Berkas ' . $namaEsc . '">
                 <div style="display:flex; width:38px; height:38px; border-radius:50%; background:#FFF0E6; color:#FF5F0A; font-weight:700; font-size:14px; align-items:center; justify-content:center; border:1.5px solid #FFD6AE;">
                     ' . $initial . '
                 </div>
             </a>
             <div style="min-width: 0; flex: 1;">
-                <a href="#" onclick="showUserDetailFromRekap(event, this)" data-id="' . $userId . '" data-name="' . $namaAttr . '" data-phone="' . $hpAttr . '" class="user-name-link text-decoration-none" style="font-weight:600; color:#101828; font-size:13.5px; line-height:1.3; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; display:block;" title="Periksa Berkas ' . $namaEsc . '">
+                <a href="detail.php?id=' . $userId . '" class="user-name-link text-decoration-none" style="font-weight:600; color:#101828; font-size:13.5px; line-height:1.3; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; display:block;" title="Verifikasi Berkas ' . $namaEsc . '">
                     ' . $namaEsc . '
                 </a>
                 <div style="font-size:11.5px; color:#667085; line-height:1.2; margin-top:2px;">

@@ -493,22 +493,16 @@ $isRejected = in_array($rawStatus, ['ditolak', 'gagal', 'failed', 'ditolak_admin
 
       <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 pt-3 pb-5">
 
-        <!-- BREADCRUMBS & TOP NAVIGATION BAR -->
+        <!-- TOP HEADER & ACTION BAR -->
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pb-3 mb-4 border-bottom" style="border-color:#EAECF0 !important;">
-          <div class="d-flex align-items-center gap-2">
+          <div class="d-flex align-items-center gap-2.5">
             <a href="./" class="btn btn-sm shadow-none d-inline-flex align-items-center" 
                style="gap:6px; background:#FFFFFF; border:1px solid #D0D5DD; color:#344054; border-radius:8px; font-weight:600; font-size:12.5px; padding:7px 14px; text-decoration:none;">
               <i class="fe fe-arrow-left"></i>
               <span>Kembali</span>
             </a>
-            <div class="vr" style="height:20px; opacity:0.2;"></div>
             <div>
-              <div class="d-flex align-items-center gap-2">
-                <span style="font-size:12.5px; color:#667085;">Setoran Tabungan</span>
-                <span style="color:#D0D5DD;">/</span>
-                <span style="font-size:12.5px; font-weight:600; color:#101828;">Detail Transaksi</span>
-              </div>
-              <h4 class="mb-0 mt-0.5" style="font-weight:700; color:#101828; font-size:19px; letter-spacing:-0.3px;">
+              <h4 class="mb-0" style="font-weight:700; color:#101828; font-size:19px; letter-spacing:-0.3px;">
                 Setoran #<?= htmlspecialchars($noTransaksi) ?>
               </h4>
             </div>

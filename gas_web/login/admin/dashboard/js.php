@@ -543,6 +543,18 @@ document.getElementById('comingSoonModal')
         var newEls = newDoc.querySelectorAll(selector);
         if (curEls.length && newEls.length && curEls.length === newEls.length) {
           curEls.forEach(function(el, idx) {
+            // Guard 1: Skip if element is flagged not to sync
+            if (el.hasAttribute('data-no-sync') || el.closest('[data-no-sync]')) return;
+
+            // Guard 2: Never overwrite valid loaded live numeric figures with unhydrated 0 or empty placeholder
+            var curText = (el.textContent || '').trim();
+            var newText = (newEls[idx].textContent || '').trim();
+            var isPlaceholder = (newText === '0' || newText === 'Rp 0' || newText === 'Rp. 0' || newText === '-' || newText === '');
+            var hasLiveValue = (curText !== '0' && curText !== 'Rp 0' && curText !== 'Rp. 0' && curText !== '-' && curText !== '');
+            if (isPlaceholder && hasLiveValue) {
+              return;
+            }
+
             if (el.innerHTML !== newEls[idx].innerHTML) {
               el.innerHTML = newEls[idx].innerHTML;
             }

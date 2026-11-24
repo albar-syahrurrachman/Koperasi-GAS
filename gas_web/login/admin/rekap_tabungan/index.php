@@ -35,6 +35,19 @@ foreach ($report['rows'] as $r) {
 $zeroSaversCount = $totalMembers - $activeSaversCount;
 $percentSavers = ($totalMembers > 0) ? round(($activeSaversCount / $totalMembers) * 100, 1) : 0;
 
+$daftarHari = [
+  'Sunday' => 'Minggu', 'Monday' => 'Senin', 'Tuesday' => 'Selasa',
+  'Wednesday' => 'Rabu', 'Thursday' => 'Kamis', 'Friday' => 'Jumat', 'Saturday' => 'Sabtu'
+];
+$daftarBulan = [
+  'January' => 'Januari', 'February' => 'Februari', 'March' => 'Maret', 'April' => 'April',
+  'May' => 'Mei', 'June' => 'Juni', 'July' => 'Juli', 'August' => 'Agustus',
+  'September' => 'September', 'October' => 'Oktober', 'November' => 'November', 'December' => 'Desember'
+];
+$hariIni = $daftarHari[date('l')] ?? date('l');
+$bulanIni = $daftarBulan[date('F')] ?? date('F');
+$tanggalIndonesia = $hariIni . ', ' . date('d') . ' ' . $bulanIni . ' ' . date('Y');
+
 $summaryDate = date('d/m/Y H:i') . ' WIB';
 
 function rekap_tabungan_format_balance_cell($amount)
@@ -201,43 +214,29 @@ function rekap_tabungan_format_balance_cell($amount)
       gap: 12px;
     }
 
-    /* Filter Pills */
-    .filter-pills-wrap {
-      display: inline-flex;
-      background: #F2F4F7;
-      padding: 3px;
-      border-radius: 9px;
-      gap: 3px;
-    }
-    .filter-pill-btn {
-      border: none;
-      background: transparent;
-      padding: 6px 12px;
-      border-radius: 7px;
-      font-size: 12px;
+    /* Status Filter Tabs (Identical to Pencairan Tabungan) */
+    .status-tab-btn {
+      font-size: 12.5px;
       font-weight: 600;
-      color: #475467;
+      border-radius: 7px;
+      padding: 6px 14px;
+      color: #667085;
+      background: transparent;
+      border: none;
+      text-decoration: none;
       transition: all 0.15s ease;
-      cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
+      cursor: pointer;
     }
-    .filter-pill-btn.active {
-      background: #FFFFFF;
+    .status-tab-btn:hover {
       color: #101828;
-      box-shadow: 0 1px 3px rgba(16, 24, 40, 0.1);
     }
-    .filter-pill-badge {
-      font-size: 10.5px;
-      padding: 1px 6px;
-      border-radius: 10px;
-      background: #EAECF0;
-      color: #344054;
-    }
-    .filter-pill-btn.active .filter-pill-badge {
-      background: #FF5F0A;
-      color: #FFFFFF;
+    .status-tab-btn.active-tab {
+      background: #FFFFFF !important;
+      color: #101828 !important;
+      box-shadow: 0 1px 3px rgba(16, 24, 40, 0.08) !important;
     }
 
     /* Search and Sort Inputs */
@@ -334,17 +333,18 @@ function rekap_tabungan_format_balance_cell($amount)
       font-size: 13px;
     }
     #rekap_table thead th {
-      background-color: #F8FAFC;
-      color: #475467;
-      font-size: 11.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      padding: 12px 14px;
-      border-top: none;
-      border-bottom: 1.5px solid #EAECF0;
-      white-space: nowrap;
-      vertical-align: middle;
+      background-color: #F9FAFB !important;
+      color: #475467 !important;
+      font-size: 12px !important;
+      font-weight: 600 !important;
+      text-transform: uppercase !important;
+      letter-spacing: 0.5px !important;
+      padding: 12px 12px !important;
+      border-top: none !important;
+      border-bottom: 1px solid #EAECF0 !important;
+      white-space: nowrap !important;
+      vertical-align: middle !important;
+      text-align: center !important;
     }
     #rekap_table tbody td {
       padding: 12px 14px;
@@ -370,7 +370,7 @@ function rekap_tabungan_format_balance_cell($amount)
     }
     thead .sticky-col-no {
       z-index: 6;
-      background-color: #F8FAFC !important;
+      background-color: #F9FAFB !important;
     }
     .sticky-col-member {
       position: sticky !important;
@@ -384,7 +384,7 @@ function rekap_tabungan_format_balance_cell($amount)
     }
     thead .sticky-col-member {
       z-index: 6;
-      background-color: #F8FAFC !important;
+      background-color: #F9FAFB !important;
       box-shadow: 4px 0 8px -2px rgba(16, 24, 40, 0.06);
     }
 
@@ -401,7 +401,7 @@ function rekap_tabungan_format_balance_cell($amount)
     }
     thead .sticky-col-total {
       z-index: 6;
-      background-color: #FFF9F5 !important;
+      background-color: #F9FAFB !important;
       box-shadow: -4px 0 8px -2px rgba(16, 24, 40, 0.05);
     }
     tfoot .sticky-col-total {
@@ -410,13 +410,13 @@ function rekap_tabungan_format_balance_cell($amount)
       box-shadow: -4px 0 8px -2px rgba(16, 24, 40, 0.05);
     }
 
-    /* Unified Seamless Hover across ALL columns simultaneously */
+    /* Unified Seamless Hover across ALL columns simultaneously (Identik Pencairan Tabungan) */
     #rekap_table tbody tr:hover td {
-      background-color: #F8FAFC !important;
+      background-color: #FAFAFA !important;
     }
     #rekap_table tbody tr:hover td.sticky-col-no,
     #rekap_table tbody tr:hover td.sticky-col-member {
-      background-color: #F8FAFC !important;
+      background-color: #FAFAFA !important;
     }
     #rekap_table tbody tr:hover td.sticky-col-total {
       background-color: #FFF4ED !important;
@@ -442,9 +442,9 @@ function rekap_tabungan_format_balance_cell($amount)
       object-fit: cover;
     }
     .member-avatar.init {
-      background: #FFE4D6;
-      color: #FF5F0A;
-      border-color: #FFD6AE;
+      background: #FFF0E6 !important;
+      color: #FF5F0A !important;
+      border: 1.5px solid #FFD6AE !important;
     }
     .member-name {
       font-weight: 700;
@@ -609,23 +609,16 @@ function rekap_tabungan_format_balance_cell($amount)
 
       <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 pt-3 pb-5">
         
-        <!-- BREADCRUMBS & TOP HEADER -->
+        <!-- TOP HEADER (IDENTIK DENGAN PENCAIRAN TABUNGAN) -->
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pb-3 mb-4 border-bottom" style="border-color:#EAECF0 !important;">
           <div>
-            <div class="d-flex align-items-center gap-2 mb-1" style="font-size:12.5px;">
-              <span style="color:#667085;">Tabungan</span>
-              <span style="color:#D0D5DD;">/</span>
-              <span style="font-weight:600; color:#101828;">Rekap Tabungan</span>
-            </div>
-            <h4 class="mb-1" style="font-size:22px; font-weight:800; color:#101828; letter-spacing:-0.4px;">
+            <h3 class="mb-1" style="font-weight:700; color:#101828; font-size:22px; letter-spacing:-0.4px;">
               Rekap Saldo Tabungan
-            </h4>
-            <div class="d-flex align-items-center gap-2 flex-wrap">
-              <span style="font-size:13px; color:#667085;">Ringkasan saldo simpanan seluruh anggota aktif menurut jenis produk tabungan.</span>
-              <span id="rekapLiveClockWrapper" class="d-inline-flex align-items-center" style="gap:6px; font-size:11.5px; font-weight:600; background:#F2F4F7; color:#344054; padding:3px 10px; border-radius:12px;" title="Terakhir diperbarui">
-                <span class="pulse-live-dot" style="width:7px; height:7px; border-radius:50%; background:#12B76A; display:inline-block;"></span>
-                <span id="rekapLiveClockText"><?= htmlspecialchars($summaryDate) ?></span>
-              </span>
+            </h3>
+            <div class="d-flex align-items-center gap-2 flex-wrap" style="font-size:13px; color:#475467;">
+              <span style="font-weight:600; color:#344054;"><?php echo $tanggalIndonesia; ?></span>
+              <span style="color:#D0D5DD;">•</span>
+              <span>Ringkasan saldo simpanan seluruh anggota aktif menurut jenis produk tabungan.</span>
             </div>
           </div>
 
@@ -719,53 +712,52 @@ function rekap_tabungan_format_balance_cell($amount)
         <div class="card-filter-shell">
           <!-- Control Bar: Filter Pills, Search, Sorting -->
           <div class="filter-header-bar">
-            <!-- Left: Filter Tabs -->
-            <div class="filter-pills-wrap">
-              <button type="button" class="filter-pill-btn active" data-filter="all">
-                <span>Semua</span>
-                <span class="filter-pill-badge"><?= $totalMembers ?></span>
+            <!-- Left: Filter Tabs (Identik Pencairan Tabungan) -->
+            <div class="d-flex align-items-center gap-1 p-1 flex-wrap" style="background:#F2F4F7; border-radius:9px;">
+              <button type="button" class="status-tab-btn active-tab shadow-none" data-filter="all">
+                Semua (<?= $totalMembers ?>)
               </button>
-              <button type="button" class="filter-pill-btn" data-filter="has_balance">
-                <span>Saldo &gt; 0</span>
-                <span class="filter-pill-badge"><?= $activeSaversCount ?></span>
+              <button type="button" class="status-tab-btn shadow-none" data-filter="has_balance">
+                Saldo &gt; 0 (<?= $activeSaversCount ?>)
               </button>
-              <button type="button" class="filter-pill-btn" data-filter="zero_balance">
-                <span>Saldo Rp 0</span>
-                <span class="filter-pill-badge"><?= $zeroSaversCount ?></span>
+              <button type="button" class="status-tab-btn shadow-none" data-filter="zero_balance">
+                Saldo Rp 0 (<?= $zeroSaversCount ?>)
               </button>
             </div>
 
-            <!-- Right: Search Box, Sorter & Per-Page Selector -->
+            <!-- Right: Sorter (Left) & Search Box (Right) - Swapped as requested -->
             <div class="d-flex align-items-center gap-2 flex-grow-1 justify-content-end flex-wrap">
-              <div class="input-search-wrap">
-                <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="text" id="customSearchInput" class="input-search-custom" 
-                       placeholder="Cari nama anggota atau nomor HP..." 
-                       value="<?= htmlspecialchars($search) ?>">
-              </div>
-
-              <select id="sortSelector" class="select-sort-custom" title="Urutkan data anggota">
+              <select id="sortSelector" class="select-sort-custom" title="Urutkan data anggota" style="height:36px; min-width:170px;">
                 <option value="default">Urutan: Default</option>
                 <option value="highest_balance">Saldo: Tertinggi</option>
                 <option value="lowest_balance">Saldo: Terendah</option>
                 <option value="name_asc">Nama: A - Z</option>
                 <option value="name_desc">Nama: Z - A</option>
               </select>
+
+              <div class="search-wrapper" style="width:250px;">
+                <div class="input-group" style="height:36px;">
+                  <span class="input-group-text bg-white border-end-0" style="border-color:#D0D5DD; border-radius:8px 0 0 8px; padding-left:11px; padding-right:8px; height:36px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="#667085" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  </span>
+                  <input type="text" id="customSearchInput" class="form-control border-start-0" placeholder="Cari nama, no. HP..." style="border-color:#D0D5DD; border-radius:0 8px 8px 0; font-size:12.5px; height:36px; box-shadow:none;" autocomplete="off" value="<?= htmlspecialchars($search) ?>">
+                </div>
+              </div>
             </div>
           </div>
 
           <!-- FREEZE COLUMN RESPONSIVE TABLE -->
           <div class="rekap-table-container">
             <table class="table mb-0" id="rekap_table">
-              <thead>
-                <tr>
-                  <th class="sticky-col-no">No</th>
-                  <th class="sticky-col-member">Nama Anggota</th>
+              <thead style="background:#F9FAFB !important;">
+                <tr style="background:#F9FAFB !important; border-bottom:1px solid #EAECF0 !important;">
+                  <th class="sticky-col-no text-center">No</th>
+                  <th class="sticky-col-member text-center">Nama Anggota</th>
                   <th class="text-center" style="min-width:130px;">Nomor HP</th>
                   <?php foreach ($types as $typeId => $typeName): ?>
-                    <th class="text-end" style="min-width:130px;"><?= htmlspecialchars($typeName) ?></th>
+                    <th class="text-center" style="min-width:130px;"><?= htmlspecialchars($typeName) ?></th>
                   <?php endforeach; ?>
-                  <th class="text-end sticky-col-total">Total Saldo</th>
+                  <th class="text-center sticky-col-total">Total Saldo</th>
                 </tr>
               </thead>
               <tbody id="rekapTableBody">
@@ -875,7 +867,7 @@ function rekap_tabungan_format_balance_cell($amount)
       let allRows = [];
       const searchInput = document.getElementById('customSearchInput');
       const sortSelector = document.getElementById('sortSelector');
-      const filterPillBtns = document.querySelectorAll('.filter-pill-btn');
+      const filterPillBtns = document.querySelectorAll('.status-tab-btn');
       const tableInfo = document.getElementById('customTableInfo');
       const pagWrapper = document.getElementById('customPaginationWrapper');
 
@@ -895,11 +887,11 @@ function rekap_tabungan_format_balance_cell($amount)
       }
       collectRows();
 
-      // Filter Pill Buttons
+      // Filter Status Tab Buttons
       filterPillBtns.forEach(btn => {
         btn.addEventListener('click', function() {
-          filterPillBtns.forEach(b => b.classList.remove('active'));
-          this.classList.add('active');
+          filterPillBtns.forEach(b => b.classList.remove('active-tab'));
+          this.classList.add('active-tab');
           currentFilter = this.getAttribute('data-filter');
           currentPage = 1;
           renderTable();

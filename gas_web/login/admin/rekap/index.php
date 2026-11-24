@@ -1015,7 +1015,7 @@ if (isset($con)) {
     function handleMenuAction(action, id, name, phone) {
       if (!id) return;
       if (action === 'review') {
-        showUserDetailFromRekap(null, { dataset: { id: id, name: name, phone: phone } });
+        window.location.href = 'detail.php?id=' + encodeURIComponent(id);
         return;
       }
       if (action === 'approve') {
@@ -1145,39 +1145,15 @@ if (isset($con)) {
   }
 
   // =========================================================================
-  // MODAL INSPEKSI BERKAS (KYC REVIEW)
+  // NAVIGASI FULL PAGE INSPEKSI BERKAS (KYC REVIEW)
   // =========================================================================
   function showUserDetailFromRekap(e, el) {
     if (e) e.preventDefault();
     var id = el && (el.dataset.id || (el.getAttribute && el.getAttribute('data-id'))) ? (el.dataset.id || el.getAttribute('data-id')) : null;
-    var name = el && (el.dataset.name || (el.getAttribute && el.getAttribute('data-name'))) ? (el.dataset.name || el.getAttribute('data-name')) : '';
-    var phone = el && (el.dataset.phone || (el.getAttribute && el.getAttribute('data-phone'))) ? (el.dataset.phone || el.getAttribute('data-phone')) : '';
-
-    if (!id) { showAlert('Error', 'ID Pengguna tidak valid.', 'error'); return; }
-
-    activeActionUserId = id;
-    activeActionUserName = name;
-    activeActionUserPhone = phone;
-
-    $('#kycModalLoading').show();
-    $('#kycModalContent').hide();
-    $('#kycModalSubTitle').text('Memuat rincian data calon anggota...');
-    currentUserKtpUrl = null;
-    currentUserSelfieUrl = null;
-
-    var kycModal = new bootstrap.Modal(document.getElementById('kyc_review_modal'));
-    kycModal.show();
-
-    fetch('../../../flutter_api/get_profil.php?id_pengguna=' + encodeURIComponent(id))
-      .then(async function(r) {
-        var text = await r.text();
-        var j = text ? JSON.parse(text) : {};
-        if (!r.ok || !j.success) throw new Error(j.message || 'Gagal memuat profil pengguna');
-        return j.data || {};
-      })
-      .then(function(data) {
-        activeActionUserName = data.nama_lengkap || name;
-        activeActionUserPhone = data.no_hp || phone;
+    if (id) {
+      window.location.href = 'detail.php?id=' + encodeURIComponent(id);
+    }
+  }
 
         $('#kycModalSubTitle').text('ID #' + (data.id || id) + ' • Terdaftar: ' + formatWaktuDaftar(data.created_at));
         $('#kycModalNama').text(data.nama_lengkap || 'Tanpa Nama');

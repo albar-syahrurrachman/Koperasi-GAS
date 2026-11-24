@@ -395,26 +395,23 @@
             if ($initialName === '') $initialName = 'A';
           ?>
 
-          <!-- TOP BREADCRUMB & HEADER -->
-          <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
-            <div>
-              <div class="d-flex align-items-center gap-2 mb-1" style="font-size:13px;">
-                <a href="index.php" class="d-inline-flex align-items-center justify-content-center" 
-                   style="width:28px; height:28px; border-radius:6px; background:#FFFFFF; border:1px solid #D0D5DD; color:#475467; text-decoration:none;" 
-                   title="Kembali ke Daftar Setoran">
-                  <i class="fas fa-arrow-left" style="font-size:11px;"></i>
-                </a>
-                <span class="text-muted">/</span>
-                <a href="index.php" style="color:#667085; text-decoration:none; font-weight:500;">Setoran Tabungan</a>
-                <span class="text-muted">/</span>
-                <span style="color:#1D2939; font-weight:600;">Edit Transaksi #<?php echo $id_transaksi; ?></span>
+          <!-- TOP HEADER & ACTION BAR -->
+          <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+            <div class="d-flex align-items-center gap-2.5">
+              <a href="index.php" class="btn btn-sm d-inline-flex align-items-center shadow-none" 
+                 style="gap:6px !important; border:1px solid #D0D5DD; background:#FFFFFF; color:#344054; font-weight:500; font-size:13px; border-radius:8px; padding:7px 14px; box-shadow:0 1px 2px rgba(16,24,40,0.05);" 
+                 title="Kembali ke Daftar Setoran">
+                <i class="fas fa-arrow-left" style="font-size:12px;"></i>
+                <span>Kembali</span>
+              </a>
+              <div>
+                <h4 style="font-size:20px; font-weight:700; color:#101828; margin:0; letter-spacing:-0.4px;">
+                  Edit Setoran Tabungan
+                </h4>
+                <p style="font-size:13px; color:#667085; margin:2px 0 0 0;">
+                  Perbarui rincian transaksi setoran tabungan untuk <strong><?php echo htmlspecialchars($namaPengguna); ?></strong>
+                </p>
               </div>
-              <h4 style="font-size:22px; font-weight:700; color:#101828; margin:0; letter-spacing:-0.02em;">
-                Edit Setoran Tabungan
-              </h4>
-              <p style="font-size:13px; color:#667085; margin:3px 0 0 0;">
-                Perbarui rincian transaksi setoran tabungan untuk <strong><?php echo htmlspecialchars($namaPengguna); ?></strong>
-              </p>
             </div>
             <div>
               <a href="index.php" class="btn btn-sm" style="background:#FFFFFF; border:1px solid #D0D5DD; color:#344054; border-radius:8px; font-weight:600; font-size:12.5px; padding:7px 14px; text-decoration:none;">

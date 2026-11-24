@@ -329,15 +329,6 @@ $waUrl = "https://wa.me/{$waPhone}?text={$waMessage}";
       
       <!-- TOP NAVIGATION & HEADER ACTION BAR -->
       <div class="mb-4">
-        <!-- Breadcrumb -->
-        <nav aria-label="breadcrumb">
-          <ol class="breadcrumb mb-2" style="font-size:12.5px;">
-            <li class="breadcrumb-item"><a href="../dashboard/" class="text-decoration-none" style="color:#667085;">Dashboard</a></li>
-            <li class="breadcrumb-item"><a href="approval_users.php" class="text-decoration-none" style="color:#667085;">Semua Pengguna</a></li>
-            <li class="breadcrumb-item active" aria-current="page" style="color:#FF5F0A; font-weight:600;">Detail Anggota</li>
-          </ol>
-        </nav>
-
         <!-- Page Header & Action Buttons -->
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
           <div class="d-flex align-items-center gap-2">
