@@ -227,18 +227,18 @@ if ($initial === '') $initial = 'U';
   <div class="row">
     <?php include "../dashboard/menu.php"; ?>
 
-    <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 pt-3 pb-5">
+    <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4 pb-5" style="background:#F8F9FA; min-height:100vh;">
       
       <!-- TOP NAVIGATION BAR -->
-      <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 pb-3 mb-4 border-bottom" style="border-color:#EAECF0 !important;">
-        <div class="d-flex align-items-center gap-2.5">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 pb-4 mb-4 border-bottom" style="border-color:#EAECF0 !important;">
+        <div class="d-flex align-items-center" style="gap:20px;">
           <a href="./" class="btn btn-sm shadow-none d-inline-flex align-items-center flex-shrink-0" 
-             style="gap:6px; background:#FFFFFF; border:1px solid #D0D5DD; color:#344054; border-radius:8px; font-weight:600; font-size:12.5px; padding:7px 14px; text-decoration:none;">
+             style="gap:6px; background:#FFFFFF; border:1px solid #D0D5DD; color:#344054; border-radius:8px; font-weight:600; font-size:12.5px; padding:7px 14px; text-decoration:none; white-space:nowrap;">
             <i class="fe fe-arrow-left"></i>
             <span>Kembali</span>
           </a>
-          <div>
-            <h4 class="mb-0" style="font-weight:700; color:#101828; font-size:20px; letter-spacing:-0.4px;">
+          <div style="border-left:2px solid #EAECF0; padding-left:20px;">
+            <h4 class="mb-0" style="font-weight:700; color:#101828; font-size:19px; letter-spacing:-0.3px;">
               Verifikasi Berkas Identitas (KYC)
             </h4>
             <div class="text-muted" style="font-size:12px; margin-top:2px;">
