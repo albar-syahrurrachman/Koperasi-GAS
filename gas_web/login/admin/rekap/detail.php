@@ -231,13 +231,13 @@ if ($initial === '') $initial = 'U';
       
       <!-- TOP NAVIGATION BAR -->
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 pb-3 mb-4 border-bottom" style="border-color:#EAECF0 !important;">
-        <div class="d-flex align-items-center" style="gap:20px;">
+        <div class="d-flex align-items-center gap-2.5">
           <a href="./" class="btn btn-sm shadow-none d-inline-flex align-items-center flex-shrink-0" 
-             style="gap:6px; background:#FFFFFF; border:1px solid #D0D5DD; color:#344054; border-radius:8px; font-weight:600; font-size:12.5px; padding:7px 14px; text-decoration:none; white-space:nowrap;">
+             style="gap:6px; background:#FFFFFF; border:1px solid #D0D5DD; color:#344054; border-radius:8px; font-weight:600; font-size:12.5px; padding:7px 14px; text-decoration:none;">
             <i class="fe fe-arrow-left"></i>
             <span>Kembali</span>
           </a>
-          <div style="border-left:2px solid #EAECF0; padding-left:20px;">
+          <div>
             <h4 class="mb-0" style="font-weight:700; color:#101828; font-size:20px; letter-spacing:-0.4px;">
               Verifikasi Berkas Identitas (KYC)
             </h4>
