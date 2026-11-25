@@ -231,13 +231,13 @@ if ($initial === '') $initial = 'U';
       
       <!-- TOP NAVIGATION BAR -->
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 pb-3 mb-4 border-bottom" style="border-color:#EAECF0 !important;">
-        <div class="d-flex align-items-center gap-2.5">
-          <a href="./" class="btn btn-sm shadow-none d-inline-flex align-items-center" 
-             style="gap:6px; background:#FFFFFF; border:1px solid #D0D5DD; color:#344054; border-radius:8px; font-weight:600; font-size:12.5px; padding:7px 14px; text-decoration:none;">
+        <div class="d-flex align-items-center" style="gap:20px;">
+          <a href="./" class="btn btn-sm shadow-none d-inline-flex align-items-center flex-shrink-0" 
+             style="gap:6px; background:#FFFFFF; border:1px solid #D0D5DD; color:#344054; border-radius:8px; font-weight:600; font-size:12.5px; padding:7px 14px; text-decoration:none; white-space:nowrap;">
             <i class="fe fe-arrow-left"></i>
             <span>Kembali</span>
           </a>
-          <div>
+          <div style="border-left:2px solid #EAECF0; padding-left:20px;">
             <h4 class="mb-0" style="font-weight:700; color:#101828; font-size:20px; letter-spacing:-0.4px;">
               Verifikasi Berkas Identitas (KYC)
             </h4>
@@ -447,11 +447,13 @@ if ($initial === '') $initial = 'U';
 
             <!-- Panduan Verifikasi -->
             <div class="mt-4 p-3 rounded-2" style="background:#F8FAFC; border:1px solid #EAECF0;">
-              <div class="d-flex gap-2.5">
-                <i class="fe fe-shield text-primary mt-1" style="font-size:16px; flex-shrink:0;"></i>
-                <div style="font-size:12.5px; line-height:1.5; color:#475467;">
-                  <strong>Panduan Verifikasi KYC:</strong>
-                  <ul class="mb-0 mt-1 ps-3">
+              <div class="d-flex gap-3" style="align-items:flex-start;">
+                <div style="width:34px; height:34px; min-width:34px; border-radius:9px; background:#EFF8FF; color:#175CD3; border:1px solid #B2DDFF; display:flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0; margin-top:1px;">
+                  <i class="fe fe-shield"></i>
+                </div>
+                <div style="font-size:12.5px; line-height:1.6; color:#475467;">
+                  <strong style="color:#344054; font-size:13px;">Panduan Verifikasi KYC:</strong>
+                  <ul class="mb-0 mt-2 ps-3" style="line-height:1.75;">
                     <li>Pastikan nama lengkap, tanggal lahir, dan NIK pada fisik KTP cocok dengan data pendaftaran.</li>
                     <li>Pastikan wajah pada foto selfie identik dengan foto pada KTP dan tidak buram / diedit.</li>
                     <li>Setelah disetujui, akun anggota otomatis aktif dan sistem akan otomatis mengirimkan notifikasi WhatsApp konfirmasi aktivasi akun.</li>
