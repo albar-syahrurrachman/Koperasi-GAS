@@ -145,7 +145,18 @@ $userId = intval($_GET['user_id']);
 @file_put_contents(__DIR__ . '/../../flutter_api/api_debug.log', date('c') . " [verification_image] request user_id=" . var_export($userId, true) . " type=" . $type . "\n", FILE_APPEND);
 
 // Query using id_pengguna (do NOT select column 'id')
-$stmt = $con->prepare("SELECT foto_ktp, foto_selfie FROM verifikasi_pengguna WHERE id_pengguna = ? ORDER BY created_at DESC LIMIT 1");
+$verOrderCol = 'id';
+try {
+    $chkCol = @$con->query("SHOW COLUMNS FROM verifikasi_pengguna LIKE 'created_at'");
+    if ($chkCol && $chkCol->num_rows > 0) {
+        $verOrderCol = 'created_at';
+    }
+} catch (Throwable $e) {}
+
+$stmt = $con->prepare("SELECT foto_ktp, foto_selfie FROM verifikasi_pengguna WHERE id_pengguna = ? ORDER BY {$verOrderCol} DESC LIMIT 1");
+if (!$stmt) {
+    $stmt = $con->prepare("SELECT foto_ktp, foto_selfie FROM verifikasi_pengguna WHERE id_pengguna = ? LIMIT 1");
+}
 if (!$stmt) {
     http_response_code(500);
     @file_put_contents(__DIR__ . '/../../flutter_api/api_debug.log', date('c') . " [verification_image] DB prepare failed for user_id=" . $userId . "\n", FILE_APPEND);
@@ -172,21 +183,26 @@ if (empty($path)) {
 
 // Build candidate real paths to check; do not expose them to clients
 $maybe_paths = [];
-if (strpos($path, '/') === false && strpos($path, '\\') === false && preg_match('/^[a-zA-Z0-9_\-\.]+$/', basename($path))) {
-    // legacy filename - check old public folder and also new storage folders
-    $maybe_paths[] = __DIR__ . '/../../flutter_api/foto_verifikasi/' . basename($path);
-    $maybe_paths[] = dirname(__DIR__, 3) . '/gas_web/flutter_api/foto_verifikasi/' . basename($path);
+$baseFilename = basename($path);
+if ($baseFilename !== '') {
+    $maybe_paths[] = __DIR__ . '/../../flutter_api/foto_verifikasi/' . $baseFilename;
+    $maybe_paths[] = dirname(__DIR__, 2) . '/flutter_api/foto_verifikasi/' . $baseFilename;
+    $maybe_paths[] = dirname(__DIR__, 3) . '/gas_web/flutter_api/foto_verifikasi/' . $baseFilename;
     if (defined('KYC_STORAGE_KTP')) {
-        $maybe_paths[] = KYC_STORAGE_KTP . basename($path);
-        // support per-user subfolder (admin provides user_id)
-        $maybe_paths[] = KYC_STORAGE_KTP . $userId . DIRECTORY_SEPARATOR . basename($path);
+        $maybe_paths[] = KYC_STORAGE_KTP . $baseFilename;
+        $maybe_paths[] = KYC_STORAGE_KTP . $userId . DIRECTORY_SEPARATOR . $baseFilename;
     }
     if (defined('KYC_STORAGE_SELFIE')) {
-        $maybe_paths[] = KYC_STORAGE_SELFIE . basename($path);
-        $maybe_paths[] = KYC_STORAGE_SELFIE . $userId . DIRECTORY_SEPARATOR . basename($path);
+        $maybe_paths[] = KYC_STORAGE_SELFIE . $baseFilename;
+        $maybe_paths[] = KYC_STORAGE_SELFIE . $userId . DIRECTORY_SEPARATOR . $baseFilename;
     }
-} else {
+}
+if (!empty($path)) {
     $maybe_paths[] = $path;
+    $maybe_paths[] = __DIR__ . '/../../' . ltrim($path, '/\\');
+    $maybe_paths[] = __DIR__ . '/../../flutter_api/' . ltrim($path, '/\\');
+    $maybe_paths[] = dirname(__DIR__, 2) . '/' . ltrim($path, '/\\');
+    $maybe_paths[] = dirname(__DIR__, 3) . '/gas_web/' . ltrim($path, '/\\');
 } 
 
 // Log candidate paths and their realpath results for debugging

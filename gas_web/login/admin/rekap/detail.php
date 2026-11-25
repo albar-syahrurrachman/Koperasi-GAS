@@ -66,11 +66,33 @@ if (!empty($userData['created_at'])) {
     } catch (Exception $e) {}
 }
 
+// Load storage_config.php for KYC token signing
+$storageCandidates = [
+    realpath(__DIR__ . '/../../flutter_api/storage_config.php'),
+    realpath(dirname(__DIR__, 2) . '/flutter_api/storage_config.php'),
+    realpath(dirname(__DIR__, 3) . '/flutter_api/storage_config.php'),
+];
+foreach ($storageCandidates as $s) {
+    if ($s && file_exists($s)) { require_once $s; break; }
+}
+
+if (!function_exists('generateKycToken')) {
+    function generateKycToken($uid, $type) {
+        if (!defined('PROFILE_IMAGE_SECRET')) return '';
+        $exp = time() + 7200; // 2 jam valid
+        $payload = $uid . '|' . $type . '|' . $exp;
+        $hmac = hash_hmac('sha256', $payload, PROFILE_IMAGE_SECRET);
+        return base64_encode($uid . ':' . $type . ':' . $exp . ':' . $hmac);
+    }
+}
+
 // Query Dokumen KYC (KTP & Selfie)
 $hasKtp = false;
 $hasSelfie = false;
 $ktpUrl = '';
 $selfieUrl = '';
+$ktpFallback = '';
+$selfieFallback = '';
 
 try {
     $verOrderCol = 'id';
@@ -79,6 +101,9 @@ try {
         $verOrderCol = 'created_at';
     }
     $verStmt = $con->prepare("SELECT foto_ktp, foto_selfie FROM verifikasi_pengguna WHERE id_pengguna = ? ORDER BY {$verOrderCol} DESC LIMIT 1");
+    if (!$verStmt) {
+        $verStmt = $con->prepare("SELECT foto_ktp, foto_selfie FROM verifikasi_pengguna WHERE id_pengguna = ? LIMIT 1");
+    }
     if ($verStmt) {
         $verStmt->bind_param("i", $userId);
         $verStmt->execute();
@@ -87,13 +112,22 @@ try {
         $verStmt->close();
 
         if ($verRow) {
-            if (!empty($verRow['foto_ktp'])) {
+            $ktpRaw = trim((string)($verRow['foto_ktp'] ?? ''));
+            $selfieRaw = trim((string)($verRow['foto_selfie'] ?? ''));
+
+            if (!empty($ktpRaw)) {
                 $hasKtp = true;
-                $ktpUrl = '../view_kyc_image.php?id_user=' . $userId . '&type=ktp';
+                $tToken = generateKycToken($userId, 'ktp');
+                $tokenParam = $tToken ? '&token=' . rawurlencode($tToken) : '';
+                $ktpUrl = '../verification_image.php?user_id=' . $userId . '&type=ktp' . $tokenParam;
+                $ktpFallback = '../../../flutter_api/foto_verifikasi/' . rawurlencode(basename($ktpRaw));
             }
-            if (!empty($verRow['foto_selfie'])) {
+            if (!empty($selfieRaw)) {
                 $hasSelfie = true;
-                $selfieUrl = '../view_kyc_image.php?id_user=' . $userId . '&type=selfie';
+                $sToken = generateKycToken($userId, 'selfie');
+                $tokenParam = $sToken ? '&token=' . rawurlencode($sToken) : '';
+                $selfieUrl = '../verification_image.php?user_id=' . $userId . '&type=selfie' . $tokenParam;
+                $selfieFallback = '../../../flutter_api/foto_verifikasi/' . rawurlencode(basename($selfieRaw));
             }
         }
     }
@@ -208,8 +242,6 @@ if ($initial === '') $initial = 'U';
               Verifikasi Berkas Identitas (KYC)
             </h4>
             <div class="text-muted" style="font-size:12px; margin-top:2px;">
-              <span>ID #USR-<?= sprintf('%04d', $userId) ?></span>
-              <span class="mx-1">•</span>
               <span>Terdaftar: <?= htmlspecialchars($daftarStr) ?></span>
             </div>
           </div>
@@ -225,16 +257,7 @@ if ($initial === '') $initial = 'U';
           </a>
           <?php endif; ?>
 
-          <?php if ($isPending): ?>
-          <button type="button" class="btn btn-sm btn-outline-danger shadow-none d-inline-flex align-items-center" id="btnTopReject" style="gap:6px; border-radius:8px; font-weight:600; font-size:12.5px; padding:7px 14px;">
-            <i class="fe fe-x-circle"></i>
-            <span>Tolak Pengajuan</span>
-          </button>
-          <button type="button" class="btn btn-sm btn-success shadow-none d-inline-flex align-items-center" id="btnTopApprove" style="gap:6px; background:#12B76A; border-color:#12B76A; border-radius:8px; font-weight:600; font-size:12.5px; padding:7px 16px;">
-            <i class="fe fe-check-circle"></i>
-            <span>Setujui &amp; Aktifkan Akun</span>
-          </button>
-          <?php elseif ($isApproved): ?>
+          <?php if ($isApproved): ?>
           <span class="badge" style="background:#ECFDF3; color:#027A48; border:1px solid #A6F4C5; font-size:12px; font-weight:600; padding:6px 12px; border-radius:8px;">
             <i class="fe fe-check-circle me-1"></i> Akun Telah Aktif
           </span>
@@ -324,10 +347,10 @@ if ($initial === '') $initial = 'U';
         <div class="col-12 col-lg-8">
           
           <div class="kyc-full-card p-4 mb-4">
-            <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom" style="border-color:#F2F4F7 !important;">
-              <div>
-                <h5 class="fw-bold text-dark mb-0" style="font-size:16px;">Inspeksi Dokumen Identitas (Side-by-Side)</h5>
-                <p class="text-muted mb-0" style="font-size:12.5px;">Bandingkan kecocokan wajah selfie dengan foto pada fisik KTP secara seksama.</p>
+            <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom text-start" style="border-color:#F2F4F7 !important; text-align:left !important;">
+              <div class="text-start" style="text-align:left !important;">
+                <h5 class="fw-bold text-dark mb-1 text-start" style="font-size:16px; text-align:left !important; margin:0;">Inspeksi Dokumen Identitas (Side-by-Side)</h5>
+                <p class="text-muted mb-0 text-start" style="font-size:12.5px; text-align:left !important; margin:0;">Bandingkan kecocokan wajah selfie dengan foto pada fisik KTP secara seksama.</p>
               </div>
               <span class="badge" style="background:#EFF8FF; color:#175CD3; border:1px solid #B2DDFF; font-size:11.5px; padding:5px 9px;">
                 <i class="fe fe-info me-1"></i> Klik foto untuk perbesar
@@ -350,9 +373,13 @@ if ($initial === '') $initial = 'U';
                     <?php endif; ?>
                   </div>
 
-                  <div class="kyc-doc-box" onclick="openLightbox('<?= htmlspecialchars($ktpUrl) ?>', 'Foto KTP Asli - <?= htmlspecialchars(addslashes($userData['nama_lengkap'])) ?>')">
+                  <div class="kyc-doc-box" onclick="openLightbox('<?= htmlspecialchars($ktpUrl) ?>', 'Foto KTP Asli - <?= htmlspecialchars(addslashes($userData['nama_lengkap'])) ?>', '<?= htmlspecialchars($ktpFallback) ?>')">
                     <?php if ($hasKtp): ?>
-                    <img src="<?= htmlspecialchars($ktpUrl) ?>" alt="Foto KTP" id="imgKtpPreview">
+                    <img src="<?= htmlspecialchars($ktpUrl) ?>" 
+                         data-fallback="<?= htmlspecialchars($ktpFallback) ?>" 
+                         alt="Foto KTP" 
+                         id="imgKtpPreview"
+                         onerror="if(this.dataset.fallback && this.src !== this.dataset.fallback){ this.src = this.dataset.fallback; }">
                     <?php else: ?>
                     <div class="text-center text-muted py-4">
                       <i class="fe fe-file-text mb-2" style="font-size:2.5rem; opacity:0.35;"></i>
@@ -365,7 +392,7 @@ if ($initial === '') $initial = 'U';
                   <div class="kyc-doc-toolbar">
                     <span class="text-muted" style="font-size:11px;">Fisik KTP Resmi</span>
                     <div class="d-flex align-items-center gap-1.5">
-                      <a href="<?= htmlspecialchars($ktpUrl) ?>" target="_blank" class="btn btn-xs btn-outline-secondary" style="font-size:11px; padding:3px 8px; border-radius:6px;">
+                      <a href="<?= htmlspecialchars($ktpUrl) ?>" target="_blank" class="btn btn-xs btn-outline-secondary" id="linkKtpTab" style="font-size:11px; padding:3px 8px; border-radius:6px;">
                         <i class="fe fe-external-link me-1"></i>Tab Baru
                       </a>
                     </div>
@@ -388,9 +415,13 @@ if ($initial === '') $initial = 'U';
                     <?php endif; ?>
                   </div>
 
-                  <div class="kyc-doc-box" onclick="openLightbox('<?= htmlspecialchars($selfieUrl) ?>', 'Foto Wajah Selfie - <?= htmlspecialchars(addslashes($userData['nama_lengkap'])) ?>')">
+                  <div class="kyc-doc-box" onclick="openLightbox('<?= htmlspecialchars($selfieUrl) ?>', 'Foto Wajah Selfie - <?= htmlspecialchars(addslashes($userData['nama_lengkap'])) ?>', '<?= htmlspecialchars($selfieFallback) ?>')">
                     <?php if ($hasSelfie): ?>
-                    <img src="<?= htmlspecialchars($selfieUrl) ?>" alt="Foto Selfie" id="imgSelfiePreview">
+                    <img src="<?= htmlspecialchars($selfieUrl) ?>" 
+                         data-fallback="<?= htmlspecialchars($selfieFallback) ?>" 
+                         alt="Foto Selfie" 
+                         id="imgSelfiePreview"
+                         onerror="if(this.dataset.fallback && this.src !== this.dataset.fallback){ this.src = this.dataset.fallback; }">
                     <?php else: ?>
                     <div class="text-center text-muted py-4">
                       <i class="fe fe-user-x mb-2" style="font-size:2.5rem; opacity:0.35;"></i>
@@ -403,7 +434,7 @@ if ($initial === '') $initial = 'U';
                   <div class="kyc-doc-toolbar">
                     <span class="text-muted" style="font-size:11px;">Swafoto Pengguna</span>
                     <div class="d-flex align-items-center gap-1.5">
-                      <a href="<?= htmlspecialchars($selfieUrl) ?>" target="_blank" class="btn btn-xs btn-outline-secondary" style="font-size:11px; padding:3px 8px; border-radius:6px;">
+                      <a href="<?= htmlspecialchars($selfieUrl) ?>" target="_blank" class="btn btn-xs btn-outline-secondary" id="linkSelfieTab" style="font-size:11px; padding:3px 8px; border-radius:6px;">
                         <i class="fe fe-external-link me-1"></i>Tab Baru
                       </a>
                     </div>
@@ -556,11 +587,18 @@ if ($initial === '') $initial = 'U';
   const btnOpenTabLightbox = document.getElementById('btnOpenTabLightbox');
   const btnRotateLightbox = document.getElementById('btnRotateLightbox');
 
-  window.openLightbox = function(url, title) {
+  window.openLightbox = function(url, title, fallbackUrl) {
     if (!url) return;
     currentRotation = 0;
     lightboxImg.style.transform = 'rotate(0deg)';
+    lightboxImg.dataset.fallback = fallbackUrl || '';
     lightboxImg.src = url;
+    lightboxImg.onerror = function() {
+      if (this.dataset.fallback && this.src !== this.dataset.fallback) {
+        this.src = this.dataset.fallback;
+        btnOpenTabLightbox.href = this.dataset.fallback;
+      }
+    };
     lightboxTitle.textContent = title || 'Lihat Berkas Identitas';
     btnOpenTabLightbox.href = url;
     lightboxModal.show();
