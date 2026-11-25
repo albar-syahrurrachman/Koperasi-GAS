@@ -80,9 +80,24 @@ function rp($n){ return 'Rp ' . number_format($n ?? 0,0,',','.'); }
 <div class="container-fluid">
   <div class="row">
     <?php include '../dashboard/menu.php'; ?>
-    <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
-      <div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-3 border-bottom">
-        <h5>Detail Pengajuan Pinjaman Biasa</h5>
+    <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4" style="background:#F8F9FA; min-height:100vh;">
+
+      <!-- TOP HEADER -->
+      <div class="mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+          <div class="d-flex align-items-center" style="gap:20px;">
+            <a href="index.php" class="btn btn-sm shadow-none d-inline-flex align-items-center flex-shrink-0"
+               style="gap:6px; background:#FFFFFF; border:1px solid #D0D5DD; color:#344054; border-radius:8px; font-weight:600; font-size:12.5px; padding:7px 14px; text-decoration:none; white-space:nowrap;">
+              <i class="fe fe-arrow-left"></i>
+              <span>Kembali</span>
+            </a>
+            <div style="border-left:2px solid #EAECF0; padding-left:20px;">
+              <h4 class="mb-0" style="font-weight:700; color:#101828; font-size:19px; letter-spacing:-0.3px;">
+                Detail Pengajuan Pinjaman Biasa
+              </h4>
+            </div>
+          </div>
+        </div>
       </div>
 <?php else: ?>
 <div class="px-3"><div class="pt-2"><h5>Detail Pengajuan Pinjaman Biasa</h5>
