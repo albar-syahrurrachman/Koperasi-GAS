@@ -331,15 +331,14 @@ $waUrl = "https://wa.me/{$waPhone}?text={$waMessage}";
       <div class="mb-4">
         <!-- Page Header & Action Buttons -->
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-          <div class="d-flex align-items-center gap-2">
-            <a href="approval_users.php" class="btn btn-sm d-inline-flex align-items-center shadow-none" 
-               style="gap:6px !important; border:1px solid #D0D5DD; background:#FFFFFF; color:#344054; font-weight:500; font-size:13px; border-radius:8px; padding:7px 14px; box-shadow:0 1px 2px rgba(16,24,40,0.05);"
-               title="Kembali ke Daftar Semua Pengguna">
-              <i class="fe fe-arrow-left" style="font-size:14px;"></i>
+          <div class="d-flex align-items-center" style="gap:20px;">
+            <a href="approval_users.php" class="btn btn-sm shadow-none d-inline-flex align-items-center flex-shrink-0"
+               style="gap:6px; background:#FFFFFF; border:1px solid #D0D5DD; color:#344054; border-radius:8px; font-weight:600; font-size:12.5px; padding:7px 14px; text-decoration:none; white-space:nowrap;">
+              <i class="fe fe-arrow-left"></i>
               <span>Kembali</span>
             </a>
-            <div>
-              <h4 class="mb-0" style="font-weight:700; color:#101828; letter-spacing:-0.4px; font-size:20px;">
+            <div style="border-left:2px solid #EAECF0; padding-left:20px;">
+              <h4 class="mb-0" style="font-weight:700; color:#101828; letter-spacing:-0.3px; font-size:19px;">
                 Detail Anggota
               </h4>
             </div>

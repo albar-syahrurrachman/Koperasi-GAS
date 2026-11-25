@@ -397,15 +397,14 @@
 
           <!-- TOP HEADER & ACTION BAR -->
           <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
-            <div class="d-flex align-items-center gap-2.5">
-              <a href="index.php" class="btn btn-sm d-inline-flex align-items-center shadow-none" 
-                 style="gap:6px !important; border:1px solid #D0D5DD; background:#FFFFFF; color:#344054; font-weight:500; font-size:13px; border-radius:8px; padding:7px 14px; box-shadow:0 1px 2px rgba(16,24,40,0.05);" 
-                 title="Kembali ke Daftar Setoran">
-                <i class="fas fa-arrow-left" style="font-size:12px;"></i>
+            <div class="d-flex align-items-center" style="gap:20px;">
+              <a href="index.php" class="btn btn-sm shadow-none d-inline-flex align-items-center flex-shrink-0"
+                 style="gap:6px; background:#FFFFFF; border:1px solid #D0D5DD; color:#344054; border-radius:8px; font-weight:600; font-size:12.5px; padding:7px 14px; text-decoration:none; white-space:nowrap;">
+                <i class="fe fe-arrow-left"></i>
                 <span>Kembali</span>
               </a>
-              <div>
-                <h4 style="font-size:20px; font-weight:700; color:#101828; margin:0; letter-spacing:-0.4px;">
+              <div style="border-left:2px solid #EAECF0; padding-left:20px;">
+                <h4 style="font-size:19px; font-weight:700; color:#101828; margin:0; letter-spacing:-0.3px;">
                   Edit Setoran Tabungan
                 </h4>
                 <p style="font-size:13px; color:#667085; margin:2px 0 0 0;">
