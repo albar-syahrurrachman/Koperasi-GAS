@@ -1,11 +1,18 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="auto">
+<html lang="id" data-bs-theme="auto">
 
-<?php include "../dashboard/head.php"; ?>
+<?php 
+// Matikan notice/warning display di HTML agar tidak membocorkan output error
+ini_set('display_errors', '0');
+error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED);
+
+include "../dashboard/head.php"; 
+?>
 
 <head>
   <link rel="stylesheet" href="../../../assets/css/action_buttons_modern.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../../../assets/plugins/notify/css/jquery.growl.css">
 </head>
 
 <body>
@@ -24,6 +31,27 @@
       session_start();
   }
 
+  // Load storage config for member avatars
+  $storageCandidates = [
+      realpath(__DIR__ . '/../../../flutter_api/storage_config.php'),
+      realpath(dirname(__DIR__, 2) . '/flutter_api/storage_config.php'),
+      realpath(dirname(__DIR__, 3) . '/flutter_api/storage_config.php')
+  ];
+  foreach ($storageCandidates as $s) {
+      if ($s && file_exists($s)) { require_once $s; break; }
+  }
+
+  if (!function_exists('getUserPhotoUrl')) {
+      function getUserPhotoUrl($userId, $filename) {
+          if (empty($filename) || empty($userId)) return null;
+          $secret = defined('PROFILE_IMAGE_SECRET') ? PROFILE_IMAGE_SECRET : 'dev-change-this-secret';
+          $exp = time() + 86400; // valid for 24 hours
+          $payload = $userId . ':' . $filename . ':' . $exp;
+          $sig = hash_hmac('sha256', $payload, $secret);
+          return '/gas_web/login/user/foto_profil_image.php?id=' . urlencode($userId) . '&exp=' . $exp . '&sig=' . $sig;
+      }
+  }
+
   // Format Tanggal Hari Ini Bahasa Indonesia
   $daftarHari = [
     'Sunday' => 'Minggu', 'Monday' => 'Senin', 'Tuesday' => 'Selasa',
@@ -37,6 +65,31 @@
   $hariIni = $daftarHari[date('l')] ?? date('l');
   $bulanIni = $daftarBulan[date('F')] ?? date('F');
   $tanggalIndonesia = $hariIni . ', ' . date('d') . ' ' . $bulanIni . ' ' . date('Y');
+
+  $bulanIndoShort = [
+      1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr', 5 => 'Mei', 6 => 'Jun',
+      7 => 'Jul', 8 => 'Agu', 9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des'
+  ];
+
+  function formatIndoDateSafe($datetimeStr, $withTime = true) {
+      global $bulanIndoShort;
+      if (empty($datetimeStr) || $datetimeStr === '0000-00-00' || $datetimeStr === '0000-00-00 00:00:00') {
+          return '-';
+      }
+      $ts = strtotime($datetimeStr);
+      if ($ts === false) return '-';
+      
+      $d = date('j', $ts);
+      $m = intval(date('n', $ts));
+      $y = date('Y', $ts);
+      $bulanName = $bulanIndoShort[$m] ?? date('M', $ts);
+      
+      if ($withTime) {
+          return $d . ' ' . $bulanName . ' ' . $y . ', ' . date('H:i', $ts) . ' WIB';
+      } else {
+          return $d . ' ' . $bulanName . ' ' . $y;
+      }
+  }
 
   // KPI STATS & TAB COUNTERS DARI DATABASE
   $statTotalDana = 0;
@@ -90,10 +143,101 @@
       }
     }
   }
+
+  // -------------------------------------------------------------
+  // SERVER-SIDE QUERY, FILTERING & PAGINATION (100% DETERMINISTIC)
+  // -------------------------------------------------------------
+  $statusFilter = isset($_GET['status']) && $_GET['status'] !== '' ? strtolower(trim($_GET['status'])) : 'all';
+  $allowedStatuses = ['pending', 'approved', 'rejected', 'completed', 'all'];
+  if (!in_array($statusFilter, $allowedStatuses, true)) $statusFilter = 'all';
+
+  $jenisFilter = isset($_GET['jenis_tabungan']) ? intval($_GET['jenis_tabungan']) : 0;
+  $searchVal = isset($_GET['search']) ? trim($_GET['search']) : '';
+  $page = isset($_GET['page']) ? max(1, intval($_GET['page'])) : 1;
+  $perPage = 10;
+
+  $whereClauses = ["tk.metode = 'tunai_kantor'"];
+
+  if ($statusFilter === 'pending') {
+      $whereClauses[] = "LOWER(tk.status) IN ('pending', 'menunggu')";
+  } elseif ($statusFilter === 'approved') {
+      $whereClauses[] = "LOWER(tk.status) IN ('approved', 'disetujui')";
+  } elseif ($statusFilter === 'completed') {
+      $whereClauses[] = "LOWER(tk.status) IN ('completed', 'selesai')";
+  } elseif ($statusFilter === 'rejected') {
+      $whereClauses[] = "LOWER(tk.status) IN ('rejected', 'ditolak')";
+  }
+
+  if ($jenisFilter > 0) {
+      $whereClauses[] = "tk.id_jenis_tabungan = " . intval($jenisFilter);
+  }
+
+  if ($searchVal !== '' && isset($con) && $con instanceof mysqli) {
+      $searchEsc = $con->real_escape_string($searchVal);
+      $searchId = ctype_digit($searchVal) ? intval($searchVal) : -1;
+      $whereClauses[] = "(p.nama_lengkap LIKE '%{$searchEsc}%' OR p.no_hp LIKE '%{$searchEsc}%' OR jt.nama_jenis LIKE '%{$searchEsc}%' OR tk.id = {$searchId})";
+  }
+
+  $whereSql = "WHERE " . implode(' AND ', $whereClauses);
+  $joinSql = "FROM tabungan_keluar tk
+              JOIN pengguna p ON p.id = tk.id_pengguna
+              JOIN jenis_tabungan jt ON jt.id = tk.id_jenis_tabungan";
+
+  // Hitung total data terfilter
+  $totalFiltered = 0;
+  if (isset($con) && $con instanceof mysqli) {
+      $countQ = $con->query("SELECT COUNT(*) AS total {$joinSql} {$whereSql}");
+      if ($countQ && $crow = $countQ->fetch_assoc()) {
+          $totalFiltered = intval($crow['total'] ?? 0);
+      }
+  }
+
+  $totalPages = max(1, (int)ceil($totalFiltered / $perPage));
+  if ($page > $totalPages && $totalFiltered > 0) {
+      $page = $totalPages;
+  }
+  $offset = ($page - 1) * $perPage;
+  $startDisplay = $totalFiltered > 0 ? ($offset + 1) : 0;
+  $endDisplay = min($offset + $perPage, $totalFiltered);
+
+  // Ambil baris data langsung via PHP server-side
+  $rowsData = [];
+  if (isset($con) && $con instanceof mysqli) {
+      $sqlData = "SELECT tk.id, tk.id_pengguna, p.nama_lengkap, p.no_hp, p.foto_profil, jt.nama_jenis, tk.id_jenis_tabungan,
+                         tk.jumlah, tk.keterangan, tk.status, tk.metode,
+                         tk.created_at, tk.updated_at, tk.schedule_date,
+                         tk.approved_at, tk.completed_at,
+                         tk.rejected_reason, tk.admin_notes
+                  {$joinSql} {$whereSql}
+                  ORDER BY tk.created_at DESC, tk.id DESC
+                  LIMIT {$perPage} OFFSET {$offset}";
+      $resData = $con->query($sqlData);
+      if ($resData) {
+          while ($r = $resData->fetch_assoc()) {
+              $rowsData[] = $r;
+          }
+      }
+  }
+
+  // URL Helper untuk Pagination & Filter
+  function buildKeluarUrl($targetPage, $status, $jenis, $search) {
+      $params = [];
+      if ($status !== 'all') $params['status'] = $status;
+      if ($jenis > 0) $params['jenis_tabungan'] = $jenis;
+      if ($search !== '') $params['search'] = $search;
+      if ($targetPage > 1) $params['page'] = $targetPage;
+      return 'index.php' . (!empty($params) ? '?' . http_build_query($params) : '');
+  }
+
+  $todayDateStr = date('Y-m-d');
   ?>
 
   <!-- MODERN STYLESHEET: HIGH QUALITY FINTECH STANDARD -->
   <style>
+    body, * {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
     /* Spin animation for refresh button */
     @keyframes spin-cw {
       0% { transform: rotate(0deg); }
@@ -104,16 +248,11 @@
       animation: spin-cw 0.6s linear infinite !important;
     }
 
-    /* Hide horizontal scrollbar and optimize responsive container */
+    /* Table responsive container */
     .table-responsive {
-      overflow-x: hidden !important;
+      overflow-x: auto;
       scrollbar-width: none !important;
       -ms-overflow-style: none !important;
-    }
-    @media (max-width: 991px) {
-      .table-responsive {
-        overflow-x: auto !important;
-      }
     }
     .table-responsive::-webkit-scrollbar {
       display: none !important;
@@ -153,19 +292,6 @@
       box-shadow: none !important;
       vertical-align: middle !important;
     }
-    #user_data thead th:before,
-    #user_data thead th:after,
-    table.dataTable thead > tr > th:before,
-    table.dataTable thead > tr > th:after,
-    table.dataTable thead > tr > th.sorting:before,
-    table.dataTable thead > tr > th.sorting:after,
-    table.dataTable thead > tr > th.sorting_asc:before,
-    table.dataTable thead > tr > th.sorting_asc:after,
-    table.dataTable thead > tr > th.sorting_desc:before,
-    table.dataTable thead > tr > th.sorting_desc:after {
-      display: none !important;
-      content: "" !important;
-    }
     #user_data td {
       padding: 12px 10px !important;
       vertical-align: middle !important;
@@ -175,7 +301,7 @@
       border-right: none !important;
       font-size: 13px !important;
     }
-    #user_data tbody tr:hover {
+    #user_data tbody tr:hover td {
       background-color: #FAFAFA !important;
     }
 
@@ -265,7 +391,7 @@
       line-height: 1.4;
       cursor: pointer;
     }
-    .btn-pagination-nav:hover {
+    .btn-pagination-nav:hover:not(.disabled) {
       background: #F9FAFB;
       color: #101828;
       border-color: #D0D5DD;
@@ -288,14 +414,14 @@
       font-size: 13px;
       font-weight: 500;
       color: #475467;
-      background: transparent;
-      border: 1px solid transparent;
+      background: #FFFFFF;
+      border: 1px solid #D0D5DD;
       border-radius: 8px;
       text-decoration: none !important;
       transition: all 0.15s ease;
       cursor: pointer;
     }
-    .btn-pagination-num:hover {
+    .btn-pagination-num:hover:not(.active) {
       background: #F2F4F7;
       color: #101828;
     }
@@ -305,9 +431,6 @@
       border-color: #FF5F0A !important;
       font-weight: 600;
       box-shadow: 0 1px 2px rgba(255, 95, 10, 0.2);
-    }
-    #user_data_paginate {
-      display: none !important;
     }
 
     /* Modal Modern Styles */
@@ -553,30 +676,42 @@
             
             <!-- Filter Status Tabs -->
             <div class="d-flex align-items-center gap-1 p-1 flex-wrap" style="background:#F2F4F7; border-radius:9px;">
-              <button type="button" class="status-tab-btn active-tab shadow-none" data-status="all">
+              <a href="<?= buildKeluarUrl(1, 'all', $jenisFilter, $searchVal) ?>" 
+                 class="status-tab-btn <?= $statusFilter === 'all' ? 'active-tab' : '' ?> shadow-none" 
+                 data-status="all">
                 Semua (<?= $tabTotalAll ?>)
-              </button>
-              <button type="button" class="status-tab-btn tab-pending shadow-none" data-status="pending">
+              </a>
+              <a href="<?= buildKeluarUrl(1, 'pending', $jenisFilter, $searchVal) ?>" 
+                 class="status-tab-btn tab-pending <?= $statusFilter === 'pending' ? 'active-tab' : '' ?> shadow-none" 
+                 data-status="pending">
                 Menunggu (<?= $statPending ?>)
-              </button>
-              <button type="button" class="status-tab-btn tab-approved shadow-none" data-status="approved">
+              </a>
+              <a href="<?= buildKeluarUrl(1, 'approved', $jenisFilter, $searchVal) ?>" 
+                 class="status-tab-btn tab-approved <?= $statusFilter === 'approved' ? 'active-tab' : '' ?> shadow-none" 
+                 data-status="approved">
                 Disetujui (<?= $statApproved ?>)
-              </button>
-              <button type="button" class="status-tab-btn tab-completed shadow-none" data-status="completed">
+              </a>
+              <a href="<?= buildKeluarUrl(1, 'completed', $jenisFilter, $searchVal) ?>" 
+                 class="status-tab-btn tab-completed <?= $statusFilter === 'completed' ? 'active-tab' : '' ?> shadow-none" 
+                 data-status="completed">
                 Selesai (<?= $statCompleted ?>)
-              </button>
-              <button type="button" class="status-tab-btn tab-rejected shadow-none" data-status="rejected">
+              </a>
+              <a href="<?= buildKeluarUrl(1, 'rejected', $jenisFilter, $searchVal) ?>" 
+                 class="status-tab-btn tab-rejected <?= $statusFilter === 'rejected' ? 'active-tab' : '' ?> shadow-none" 
+                 data-status="rejected">
                 Ditolak (<?= $statRejected ?>)
-              </button>
+              </a>
             </div>
 
             <!-- Right Tools: Dropdown Jenis Tabungan + Search Bar -->
             <div class="d-flex align-items-center gap-2 flex-wrap">
               <!-- Filter Jenis Tabungan -->
               <select id="filterJenisTabungan" class="custom-select-modern" style="min-width:170px;">
-                <option value="0">Semua Jenis Tabungan</option>
+                <option value="0" <?= $jenisFilter === 0 ? 'selected' : '' ?>>Semua Jenis Tabungan</option>
                 <?php foreach ($jenis_list as $jt): ?>
-                  <option value="<?php echo (int)$jt['id']; ?>"><?php echo htmlspecialchars($jt['nama_jenis']); ?></option>
+                  <option value="<?php echo (int)$jt['id']; ?>" <?= $jenisFilter === (int)$jt['id'] ? 'selected' : '' ?>>
+                    <?php echo htmlspecialchars($jt['nama_jenis']); ?>
+                  </option>
                 <?php endforeach; ?>
               </select>
 
@@ -586,14 +721,18 @@
                   <span class="input-group-text bg-white border-end-0" style="border-color:#D0D5DD; border-radius:8px 0 0 8px; padding-left:11px; padding-right:8px; height:36px;">
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="#667085" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                   </span>
-                  <input type="text" id="searchKeluar" class="form-control border-start-0" placeholder="Cari nama, no. HP, ID..." style="border-color:#D0D5DD; border-radius:0 8px 8px 0; font-size:12.5px; height:36px; box-shadow:none;" autocomplete="off">
+                  <input type="text" id="searchKeluar" class="form-control border-start-0" 
+                         placeholder="Cari nama, no. HP, ID..." 
+                         value="<?= htmlspecialchars($searchVal, ENT_QUOTES, 'UTF-8') ?>"
+                         style="border-color:#D0D5DD; border-radius:0 8px 8px 0; font-size:12.5px; height:36px; box-shadow:none;" 
+                         autocomplete="off">
                 </div>
               </div>
             </div>
 
           </div>
 
-          <!-- TABLE -->
+          <!-- TABLE: SERVER-SIDE DIRECT PHP RENDER (100% RELIABLE) -->
           <div class="table-responsive m-0">
             <table class="table align-middle mb-0 w-100" id="user_data" style="table-layout:fixed;">
               <thead style="background:#F9FAFB !important;">
@@ -607,16 +746,332 @@
                   <th class="text-center" style="background:#F9FAFB !important; border:none !important; border-bottom:1px solid #EAECF0 !important; width:22%; font-size:12px; font-weight:600; color:#475467; text-transform:uppercase; letter-spacing:0.5px; padding:12px 8px;">Aksi</th>
                 </tr>
               </thead>
-              <tbody></tbody>
+              <tbody>
+                <?php if (empty($rowsData)): ?>
+                  <tr>
+                    <td colspan="7" class="text-center py-5">
+                      <div style="width: 52px; height: 52px; border-radius: 50%; background: #F2F4F7; color: #98A2B3; font-size: 22px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;">
+                        <i class="fa-solid fa-inbox"></i>
+                      </div>
+                      <div class="fw-bold text-dark" style="font-size:14px;">Belum ada permohonan pencairan tabungan tunai kantor</div>
+                      <div class="text-muted small mt-1">Coba sesuaikan filter status atau kata kunci pencarian Anda.</div>
+                    </td>
+                  </tr>
+                <?php else: ?>
+                  <?php 
+                  $seq = $offset + 1;
+                  foreach ($rowsData as $r): 
+                    $rawCreatedAt = $r['created_at'] ?? null;
+                    $rawSchedule  = $r['schedule_date'] ?? null;
+                    $approvedRaw  = $r['approved_at'] ?? null;
+                    $completedRaw = $r['completed_at'] ?? null;
+
+                    $tanggalDisplay  = formatIndoDateSafe($rawCreatedAt, true);
+                    $scheduleDisplay = formatIndoDateSafe($rawSchedule, false);
+                    $approvedDisplay  = $approvedRaw ? formatIndoDateSafe($approvedRaw, true) : '-';
+                    $completedDisplay = $completedRaw ? formatIndoDateSafe($completedRaw, true) : '-';
+
+                    $isScheduleToday = false;
+                    if (!empty($rawSchedule)) {
+                        $schedDateOnly = date('Y-m-d', strtotime($rawSchedule));
+                        if ($schedDateOnly === $todayDateStr) {
+                            $isScheduleToday = true;
+                        }
+                    }
+
+                    $userId = intval($r['id_pengguna'] ?? 0);
+                    $name = trim($r['nama_lengkap'] ?? 'Anggota GAS');
+                    $initial = strtoupper(substr($name, 0, 1));
+                    if ($initial === '') $initial = 'A';
+
+                    $rawPhone = trim((string)($r['no_hp'] ?? ''));
+                    if (strncmp($rawPhone, '62', 2) === 0) $rawPhone = '0' . substr($rawPhone, 2);
+                    $phoneDisplay = $rawPhone !== '' ? $rawPhone : 'Tidak ada no. HP';
+
+                    $fotoUrl = getUserPhotoUrl($userId, $r['foto_profil'] ?? null);
+
+                    $jumlahRaw = $r['jumlah'] ?? 0;
+                    $formattedJumlah = 'Rp ' . number_format((float)$jumlahRaw, 0, ',', '.');
+                    $namaJenis = trim($r['nama_jenis'] ?? 'Tabungan');
+
+                    $statusVal = strtolower(trim($r['status'] ?? 'pending'));
+
+                    $noVal = null;
+                    if (isset($r['created_at']) && isset($r['id'])) {
+                        $ts = strtotime($r['created_at']);
+                        if ($ts === false) $ts = time();
+                        $noVal = 'WDR-' . date('Ymd', $ts) . '-' . str_pad($r['id'], 6, '0', STR_PAD_LEFT);
+                    }
+
+                    $actionPayload = json_encode([
+                        'id'               => (int)($r['id'] ?? 0),
+                        'no'               => $noVal,
+                        'status'           => $statusVal,
+                        'nama'             => $name,
+                        'no_hp'            => $rawPhone,
+                        'foto_url'         => $fotoUrl,
+                        'nominal'          => (float)$jumlahRaw,
+                        'nominal_fmt'      => $formattedJumlah,
+                        'metode'           => $r['metode'] ?? 'tunai_kantor',
+                        'jenis_tabungan'   => $namaJenis,
+                        'schedule_date'    => $scheduleDisplay,
+                        'is_today'         => $isScheduleToday,
+                        'created_at'       => $tanggalDisplay,
+                        'approved_at'      => $approvedDisplay,
+                        'completed_at'     => $completedDisplay,
+                        'rejected_reason'  => $r['rejected_reason'] ?? '',
+                        'admin_notes'      => str_replace('Tabungan Tabungan', 'Tabungan', $r['admin_notes'] ?? ''),
+                        'keterangan'       => str_replace('Tabungan Tabungan', 'Tabungan', $r['keterangan'] ?? '')
+                    ], JSON_UNESCAPED_UNICODE);
+
+                    $dj = htmlspecialchars($actionPayload, ENT_QUOTES, 'UTF-8');
+                    $idKeluar = intval($r['id'] ?? 0);
+
+                    // Format tanggal pengajuan tanggal & jam WIB
+                    $tsCreated = strtotime($rawCreatedAt ?? 'now');
+                    if ($tsCreated === false) $tsCreated = time();
+                    $dCreated = date('j', $tsCreated);
+                    $mCreated = intval(date('n', $tsCreated));
+                    $yCreated = date('Y', $tsCreated);
+                    $bulanCreated = $bulanIndoShort[$mCreated] ?? date('M', $tsCreated);
+                  ?>
+                  <tr>
+                    <!-- Col 0: No -->
+                    <td class="text-center" style="color:#667085; font-size:13px; font-weight:500;">
+                      <?= $seq++ ?>
+                    </td>
+
+                    <!-- Col 1: Pengajuan -->
+                    <td class="text-center">
+                      <div style="font-weight:600; color:#101828; font-size:12.5px; line-height:1.25;">
+                        <?= $dCreated . ' ' . $bulanCreated . ' ' . $yCreated ?>
+                      </div>
+                      <div style="font-size:11.5px; color:#667085; margin-top:2px;">
+                        <?= date('H:i', $tsCreated) ?> WIB
+                      </div>
+                    </td>
+
+                    <!-- Col 2: Nama Anggota (Orange Avatar / Real Photo) -->
+                    <td>
+                      <div class="d-flex align-items-center" style="gap:10px;">
+                        <?php if (!empty($fotoUrl)): ?>
+                          <div style="flex-shrink:0;">
+                            <img src="<?= htmlspecialchars($fotoUrl, ENT_QUOTES, 'UTF-8') ?>" 
+                                 alt="<?= htmlspecialchars($name, ENT_QUOTES, 'UTF-8') ?>" 
+                                 style="width:36px; height:36px; border-radius:50%; object-fit:cover; border:1.5px solid #EAECF0; display:block;" 
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div style="display:none; width:36px; height:36px; border-radius:50%; background:#FFF0E6; color:#FF5F0A; font-weight:700; font-size:13.5px; align-items:center; justify-content:center; border:1.5px solid #FFD6AE;">
+                              <?= htmlspecialchars($initial, ENT_QUOTES, 'UTF-8') ?>
+                            </div>
+                          </div>
+                        <?php else: ?>
+                          <div style="width:36px; height:36px; border-radius:50%; background:#FFF0E6; color:#FF5F0A; font-weight:700; font-size:13.5px; display:flex; align-items:center; justify-content:center; border:1.5px solid #FFD6AE; flex-shrink:0;">
+                            <?= htmlspecialchars($initial, ENT_QUOTES, 'UTF-8') ?>
+                          </div>
+                        <?php endif; ?>
+                        <div style="overflow:hidden; text-align:left;">
+                          <div style="font-weight:600; color:#101828; font-size:13px; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="<?= htmlspecialchars($name, ENT_QUOTES, 'UTF-8') ?>">
+                            <?= htmlspecialchars($name, ENT_QUOTES, 'UTF-8') ?>
+                          </div>
+                          <div style="font-size:11.5px; color:#667085; display:flex; align-items:center; gap:4px; margin-top:2px;">
+                            <i class="fe fe-phone" style="font-size:11px; color:#98A2B3;"></i>
+                            <span><?= htmlspecialchars($phoneDisplay, ENT_QUOTES, 'UTF-8') ?></span>
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+
+                    <!-- Col 3: Pencairan -->
+                    <td class="text-end">
+                      <div style="font-weight:700; color:#101828; font-size:13.5px;"><?= $formattedJumlah ?></div>
+                      <div style="margin-top:2px;">
+                        <span class="badge" style="background:#F2F4F7; color:#344054; font-size:11px; font-weight:500; padding:2.5px 8px; border-radius:6px; letter-spacing:0.1px;">
+                          <?= htmlspecialchars($namaJenis, ENT_QUOTES, 'UTF-8') ?>
+                        </span>
+                      </div>
+                    </td>
+
+                    <!-- Col 4: Jadwal Ambil -->
+                    <td class="text-center">
+                      <div class="d-flex align-items-center justify-content-center flex-wrap" style="gap:4px;">
+                        <span style="font-weight:600; color:#101828; font-size:12.5px;">
+                          <?= htmlspecialchars($scheduleDisplay, ENT_QUOTES, 'UTF-8') ?>
+                        </span>
+                        <?php if ($isScheduleToday): ?>
+                          <span class="badge" style="background:#FFF4ED; color:#FF5F0A; border:1px solid #FFE4D6; font-size:10.5px; font-weight:700; padding:2px 6px; border-radius:4px;">
+                            Hari Ini
+                          </span>
+                        <?php endif; ?>
+                      </div>
+                    </td>
+
+                    <!-- Col 5: Status -->
+                    <td class="text-center">
+                      <?php if ($statusVal === 'completed' || $statusVal === 'selesai'): ?>
+                        <span class="d-inline-flex align-items-center" style="background:#ECFDF3; color:#027A48; border:1px solid #A6F4C5; font-size:11.5px; font-weight:600; padding:4px 10px; border-radius:12px; gap:6px;">
+                          <span style="width:6px; height:6px; border-radius:50%; background:#12B76A; display:inline-block; flex-shrink:0;"></span>
+                          <span>Selesai</span>
+                        </span>
+                      <?php elseif ($statusVal === 'approved' || $statusVal === 'disetujui'): ?>
+                        <span class="d-inline-flex align-items-center" style="background:#EFF8FF; color:#175CD3; border:1px solid #B2DDFF; font-size:11.5px; font-weight:600; padding:4px 10px; border-radius:12px; gap:6px;">
+                          <span style="width:6px; height:6px; border-radius:50%; background:#2E90FA; display:inline-block; flex-shrink:0;"></span>
+                          <span>Disetujui</span>
+                        </span>
+                      <?php elseif ($statusVal === 'pending' || $statusVal === 'menunggu'): ?>
+                        <span class="d-inline-flex align-items-center" style="background:#FFFAEB; color:#B54708; border:1px solid #FEDF89; font-size:11.5px; font-weight:600; padding:4px 10px; border-radius:12px; gap:6px;">
+                          <span style="width:6px; height:6px; border-radius:50%; background:#F79009; display:inline-block; flex-shrink:0;"></span>
+                          <span>Menunggu</span>
+                        </span>
+                      <?php elseif ($statusVal === 'rejected' || $statusVal === 'ditolak'): ?>
+                        <span class="d-inline-flex align-items-center" style="background:#FEF3F2; color:#B42318; border:1px solid #FECDCA; font-size:11.5px; font-weight:600; padding:4px 10px; border-radius:12px; gap:6px;">
+                          <span style="width:6px; height:6px; border-radius:50%; background:#F04438; display:inline-block; flex-shrink:0;"></span>
+                          <span>Ditolak</span>
+                        </span>
+                      <?php else: ?>
+                        <span class="badge bg-secondary"><?= htmlspecialchars(ucfirst($statusVal), ENT_QUOTES, 'UTF-8') ?></span>
+                      <?php endif; ?>
+                    </td>
+
+                    <!-- Col 6: Aksi -->
+                    <td class="text-center">
+                      <div class="d-inline-flex align-items-center justify-content-center" style="gap:5px;">
+                        <?php if ($statusVal === 'pending' || $statusVal === 'menunggu'): ?>
+                          <button type="button" class="btn btn-sm shadow-none action-approve" 
+                                  data-no="<?= htmlspecialchars($noVal, ENT_QUOTES, 'UTF-8') ?>" 
+                                  data-detail="<?= $dj ?>" 
+                                  title="Setujui Pengajuan" 
+                                  style="height:30px; padding:0 10px; border-radius:7px; background:#ECFDF3; border:1px solid #A6F4C5; color:#027A48; display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:600;">
+                            <i class="fe fe-check"></i> <span>Setujui</span>
+                          </button>
+                          <button type="button" class="btn btn-sm shadow-none action-reject" 
+                                  data-no="<?= htmlspecialchars($noVal, ENT_QUOTES, 'UTF-8') ?>" 
+                                  data-detail="<?= $dj ?>" 
+                                  title="Tolak Pengajuan" 
+                                  style="height:30px; padding:0 10px; border-radius:7px; background:#FEF3F2; border:1px solid #FECDCA; color:#D92D20; display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:600;">
+                            <i class="fe fe-x"></i> <span>Tolak</span>
+                          </button>
+                        <?php elseif ($statusVal === 'approved' || $statusVal === 'disetujui'): ?>
+                          <button type="button" class="btn btn-sm shadow-none action-complete" 
+                                  data-no="<?= htmlspecialchars($noVal, ENT_QUOTES, 'UTF-8') ?>" 
+                                  data-detail="<?= $dj ?>" 
+                                  title="Serahkan Uang Tunai ke Anggota" 
+                                  style="height:30px; padding:0 12px; border-radius:7px; background:#FF5F0A; border:1px solid #FF5F0A; color:#FFFFFF; display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; box-shadow:0 1px 2px rgba(16,24,40,0.05);">
+                            <i class="fe fe-check-circle"></i> <span>Serahkan Kas</span>
+                          </button>
+                          <a href="detail.php?id=<?= $idKeluar ?>" 
+                             class="btn btn-sm shadow-none" 
+                             title="Lihat Rincian" 
+                             style="height:30px; padding:0 10px; border-radius:7px; background:#FFFFFF; border:1px solid #D0D5DD; color:#344054; display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:500; text-decoration:none;">
+                            <i class="fe fe-eye"></i> <span>Detail</span>
+                          </a>
+                        <?php else: ?>
+                          <a href="detail.php?id=<?= $idKeluar ?>" 
+                             class="btn btn-sm shadow-none" 
+                             title="Lihat Rincian" 
+                             style="height:30px; padding:0 12px; border-radius:7px; background:#FFFFFF; border:1px solid #D0D5DD; color:#344054; display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:500; text-decoration:none;">
+                            <i class="fe fe-eye"></i> <span>Detail</span>
+                          </a>
+                        <?php endif; ?>
+                      </div>
+                    </td>
+
+                  </tr>
+                  <?php endforeach; ?>
+                <?php endif; ?>
+              </tbody>
             </table>
           </div>
 
-          <!-- FOOTER: Info & Pagination Identik Modern Standard -->
+          <!-- FOOTER: INFO & MODERN ENTERPRISE PAGINATION -->
           <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 p-3 border-top" style="border-color:#EAECF0 !important; background:#FFFFFF;">
+            
             <div id="customTableInfo" style="font-size:13px; color:#475467; font-weight:500;">
-              Menampilkan data permohonan pencairan
+              <?php if ($totalFiltered > 0): ?>
+                Menampilkan <strong style="color:#101828; font-weight:600;"><?= $startDisplay ?></strong> &ndash; <strong style="color:#101828; font-weight:600;"><?= $endDisplay ?></strong> dari <strong style="color:#101828; font-weight:600;"><?= number_format($totalFiltered, 0, ',', '.') ?></strong> permohonan
+              <?php else: ?>
+                Tidak ada data permohonan
+              <?php endif; ?>
             </div>
-            <div id="customPaginationWrapper"></div>
+
+            <div id="customPaginationWrapper">
+              <?php if ($totalPages > 1): ?>
+                <nav aria-label="Navigasi Halaman">
+                  <ul class="pagination-modern m-0 p-0 d-flex align-items-center list-unstyled" style="gap:5px;">
+                    <!-- Tombol Sebelumnya -->
+                    <li>
+                      <?php if ($page > 1): ?>
+                        <a href="<?= buildKeluarUrl($page - 1, $statusFilter, $jenisFilter, $searchVal) ?>" class="btn-pagination-nav" aria-label="Halaman Sebelumnya">
+                          <i class="fe fe-chevron-left" style="font-size:13px;"></i>
+                          <span class="d-none d-sm-inline">Sebelumnya</span>
+                        </a>
+                      <?php else: ?>
+                        <span class="btn-pagination-nav disabled" aria-disabled="true">
+                          <i class="fe fe-chevron-left" style="font-size:13px;"></i>
+                          <span class="d-none d-sm-inline">Sebelumnya</span>
+                        </span>
+                      <?php endif; ?>
+                    </li>
+
+                    <!-- Nomor Halaman -->
+                    <?php 
+                    if ($totalPages <= 7):
+                        for ($p = 1; $p <= $totalPages; $p++):
+                            if ($p === $page):
+                    ?>
+                              <li><span class="btn-pagination-num active" aria-current="page"><?= $p ?></span></li>
+                            <?php else: ?>
+                              <li><a href="<?= buildKeluarUrl($p, $statusFilter, $jenisFilter, $searchVal) ?>" class="btn-pagination-num"><?= $p ?></a></li>
+                            <?php endif;
+                        endfor;
+                    else:
+                        // Smart pagination windowing with dots
+                        $range = [];
+                        $delta = 1;
+                        $range[] = 1;
+                        for ($i = $page - $delta; $i <= $page + $delta; $i++) {
+                            if ($i > 1 && $i < $totalPages) $range[] = $i;
+                        }
+                        $range[] = $totalPages;
+
+                        $l = null;
+                        foreach ($range as $itm):
+                            if ($l) {
+                                if ($itm - $l === 2) {
+                                    $mid = $l + 1;
+                                    echo '<li><a href="' . buildKeluarUrl($mid, $statusFilter, $jenisFilter, $searchVal) . '" class="btn-pagination-num">' . $mid . '</a></li>';
+                                } elseif ($itm - $l !== 1) {
+                                    echo '<li><span class="btn-pagination-num" style="cursor:default; color:#98A2B3; border:none; background:transparent;">&hellip;</span></li>';
+                                }
+                            }
+                            if ($itm === $page) {
+                                echo '<li><span class="btn-pagination-num active" aria-current="page">' . $itm . '</span></li>';
+                            } else {
+                                echo '<li><a href="' . buildKeluarUrl($itm, $statusFilter, $jenisFilter, $searchVal) . '" class="btn-pagination-num">' . $itm . '</a></li>';
+                            }
+                            $l = $itm;
+                        endforeach;
+                    endif;
+                    ?>
+
+                    <!-- Tombol Selanjutnya -->
+                    <li>
+                      <?php if ($page < $totalPages): ?>
+                        <a href="<?= buildKeluarUrl($page + 1, $statusFilter, $jenisFilter, $searchVal) ?>" class="btn-pagination-nav" aria-label="Halaman Selanjutnya">
+                          <span class="d-none d-sm-inline">Selanjutnya</span>
+                          <i class="fe fe-chevron-right" style="font-size:13px;"></i>
+                        </a>
+                      <?php else: ?>
+                        <span class="btn-pagination-nav disabled" aria-disabled="true">
+                          <span class="d-none d-sm-inline">Selanjutnya</span>
+                          <i class="fe fe-chevron-right" style="font-size:13px;"></i>
+                        </span>
+                      <?php endif; ?>
+                    </li>
+                  </ul>
+                </nav>
+              <?php endif; ?>
+            </div>
+
           </div>
 
         </div>
@@ -783,95 +1238,8 @@
           <button type="button" class="btn-modal-cancel" data-bs-dismiss="modal">Batal</button>
           <button type="button" class="btn shadow-none d-inline-flex align-items-center" id="btn_confirm_complete" 
                   style="gap:6px; background:#FF5F0A; border:1px solid #FF5F0A; color:#FFFFFF; border-radius:8px; font-size:13px; font-weight:600; padding:8px 18px;">
-            <i class="fe fe-check-circle"></i> Serahkan Kas &amp; Selesaikan
+            <i class="fe fe-check-circle"></i> Konfirmasi Penyerahan
           </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL DETAIL (ENTERPRISE FINTECH TIER) -->
-  <div class="modal fade modal-modern" id="modalDetail" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" style="max-width:540px;">
-      <div class="modal-content">
-        <div class="modal-header">
-          <div class="modal-title-wrapper">
-            <div id="detail_avatar_container"></div>
-            <div>
-              <h5 class="modal-title-text" id="detail_nama_header">Rincian Pencairan</h5>
-              <div class="d-flex align-items-center gap-2 mt-0.5">
-                <span id="detail_no_ref" style="font-size:11.5px; color:#667085; font-family:monospace;">-</span>
-                <span id="detail_status_badge"></span>
-              </div>
-            </div>
-          </div>
-          <button type="button" class="btn-close-modern" data-bs-dismiss="modal" aria-label="Close">
-            <i class="fe fe-x"></i>
-          </button>
-        </div>
-        <div class="modal-body p-4">
-
-          <!-- Highlight Nominal Card -->
-          <div class="p-3 mb-3 text-center" style="background:#F9FAFB; border:1px solid #EAECF0; border-radius:12px;">
-            <div style="font-size:11.5px; color:#667085; text-transform:uppercase; font-weight:600; letter-spacing:0.5px;">Jumlah Pencairan (Tunai Kantor)</div>
-            <div id="detail_nominal_text" style="font-size:24px; font-weight:800; color:#101828; margin-top:2px; letter-spacing:-0.5px;">-</div>
-            <div id="detail_jenis_badge" class="mt-1"></div>
-          </div>
-
-          <!-- Rincian Informasi -->
-          <div class="mb-3">
-            <table class="w-100" style="border-collapse:collapse;">
-              <tr class="border-bottom" style="border-color:#F2F4F7 !important;">
-                <td class="detail-label-col">Nama Anggota</td>
-                <td class="detail-val-col" id="detail_nama">-</td>
-              </tr>
-              <tr class="border-bottom" style="border-color:#F2F4F7 !important;">
-                <td class="detail-label-col">Nomor WhatsApp / HP</td>
-                <td class="detail-val-col" id="detail_hp_container">-</td>
-              </tr>
-              <tr class="border-bottom" style="border-color:#F2F4F7 !important;">
-                <td class="detail-label-col">Metode Penarikan</td>
-                <td class="detail-val-col">
-                  <span class="badge" style="background:#F2F4F7; color:#344054; font-size:11.5px; font-weight:500;">Tunai Kantor</span>
-                </td>
-              </tr>
-              <tr class="border-bottom" style="border-color:#F2F4F7 !important;">
-                <td class="detail-label-col">Jadwal Pengambilan</td>
-                <td class="detail-val-col" id="detail_jadwal_container">-</td>
-              </tr>
-              <tr class="border-bottom" style="border-color:#F2F4F7 !important;">
-                <td class="detail-label-col">Tanggal Pengajuan</td>
-                <td class="detail-val-col" id="detail_created_at">-</td>
-              </tr>
-              <tr class="border-bottom" style="border-color:#F2F4F7 !important;">
-                <td class="detail-label-col">Tanggal Disetujui</td>
-                <td class="detail-val-col" id="detail_approved_at">-</td>
-              </tr>
-              <tr class="border-bottom" style="border-color:#F2F4F7 !important;">
-                <td class="detail-label-col">Tanggal Selesai</td>
-                <td class="detail-val-col" id="detail_completed_at">-</td>
-              </tr>
-            </table>
-          </div>
-
-          <!-- Catatan Penolakan (Jika ada) -->
-          <div id="detail_reject_box" style="display:none; background:#FEF3F2; border:1px solid #FECDCA; border-radius:10px; padding:12px; margin-top:10px;">
-            <div style="font-size:11.5px; font-weight:700; color:#B42318; text-transform:uppercase; letter-spacing:0.5px; display:flex; align-items:center; gap:6px;">
-              <i class="fe fe-x-circle"></i> Alasan Penolakan
-            </div>
-            <div id="detail_reject_reason" style="font-size:12.5px; color:#B42318; margin-top:4px; line-height:1.4;"></div>
-          </div>
-
-          <!-- Keterangan Anggota (Jika ada) -->
-          <div id="detail_notes_box" style="display:none; background:#F9FAFB; border:1px solid #EAECF0; border-radius:10px; padding:12px; margin-top:10px;">
-            <div style="font-size:11.5px; font-weight:600; color:#667085; text-transform:uppercase; letter-spacing:0.5px;">Keterangan Anggota</div>
-            <div id="detail_notes_text" style="font-size:12.5px; color:#344054; margin-top:4px;"></div>
-          </div>
-
-        </div>
-        <div class="modal-footer d-flex justify-content-between align-items-center">
-          <div id="detail_wa_btn_container"></div>
-          <button type="button" class="btn-modal-cancel" data-bs-dismiss="modal">Tutup</button>
         </div>
       </div>
     </div>
@@ -879,177 +1247,53 @@
 
   <?php include "../dashboard/js.php"; ?>
 
-  <script src="../../../assets/plugins/datatable/js/jquery.dataTables.min.js"></script>
-  <script src="../../../assets/plugins/datatable/js/dataTables.bootstrap5.js"></script>
   <script src="../../../assets/plugins/notify/js/rainbow.js"></script>
   <script src="../../../assets/plugins/notify/js/jquery.growl.js"></script>
 
   <script type="text/javascript">
   (function(){
-    var FILTERS = {
-      status: 'all',
-      jenis_tabungan: 0,
-      search: ''
-    };
-
-    // Inisialisasi DataTable
-    var dataTable = $('#user_data').DataTable({
-      processing: false,
-      serverSide: true,
-      ordering: false,
-      order: [],
-      searching: false,
-      lengthChange: false,
-      pageLength: 10,
-      responsive: false,
-      autoWidth: false,
-      language: {
-        emptyTable: "Belum ada permohonan pencairan tabungan tunai kantor"
-      },
-      ajax: {
-        url: "../../function/fetch_keluar_admin.php",
-        type: "POST",
-        data: function(d) {
-          d.status = FILTERS.status;
-          d.jenis_tabungan = FILTERS.jenis_tabungan;
-          d.search = { value: FILTERS.search };
-        },
-        error: function(xhr, status, error) {
-          console.error('DataTables Ajax error:', status, error, xhr.responseText);
-        }
-      },
-      columnDefs: [
-        { targets: [0, 1, 4, 5, 6], className: "text-center", orderable: false },
-        { targets: 2, className: "text-start", orderable: false },
-        { targets: 3, className: "text-end", orderable: false }
-      ],
-      drawCallback: function(settings) {
-        var api = this.api();
-        var pageInfo = api.page.info();
-        api.column(0, { page: 'current' }).nodes().each(function(cell, i) {
-          cell.innerHTML = '<span style="color:#667085; font-size:13px; font-weight:500;">' + (pageInfo.start + i + 1) + '</span>';
-        });
-        renderCustomPagination(api);
-      },
-      dom: "rtp",
-      bPaginate: true,
-      bInfo: false
-    });
-
-    // Custom Pagination Handler Identik Modern Enterprise
-    function renderCustomPagination(api) {
-      var pageInfo = api.page.info();
-      var totalRecords = pageInfo.recordsDisplay;
-      var current = pageInfo.page + 1;
-      var totalPages = pageInfo.pages || 1;
-      var start = totalRecords > 0 ? (pageInfo.start + 1) : 0;
-      var end = pageInfo.end || 0;
-
-      // Sisi Kiri Footer
-      if (totalRecords > 0) {
-        $('#customTableInfo').html('Menampilkan <strong style="color:#101828; font-weight:600;">' + start + '</strong> &ndash; <strong style="color:#101828; font-weight:600;">' + end + '</strong> dari <strong style="color:#101828; font-weight:600;">' + totalRecords.toLocaleString('id-ID') + '</strong> permohonan');
-      } else {
-        $('#customTableInfo').html('Tidak ada data permohonan');
-      }
-
-      // Sisi Kanan Footer (Navigasi Nomor)
-      if (totalPages <= 1) {
-        $('#customPaginationWrapper').html('');
-        return;
-      }
-
-      var html = '<nav aria-label="Navigasi Halaman">';
-      html += '<ul class="pagination-modern m-0 p-0 d-flex align-items-center list-unstyled" style="gap:5px;">';
-
-      if (current > 1) {
-        html += '<li><button type="button" class="btn-pagination-nav" onclick="goToCustomPage(' + (current - 2) + ')" aria-label="Halaman Sebelumnya"><i class="fe fe-chevron-left" style="font-size:13px;"></i><span class="d-none d-sm-inline">Sebelumnya</span></button></li>';
-      } else {
-        html += '<li><span class="btn-pagination-nav disabled" aria-disabled="true"><i class="fe fe-chevron-left" style="font-size:13px;"></i><span class="d-none d-sm-inline">Sebelumnya</span></span></li>';
-      }
-
-      if (totalPages <= 7) {
-        for (var p = 1; p <= totalPages; p++) {
-          if (p === current) {
-            html += '<li><span class="btn-pagination-num active" aria-current="page">' + p + '</span></li>';
+    // Live Debounce Search Handler (Identik approval_users & rekap)
+    var searchInput = document.getElementById('searchKeluar');
+    if (searchInput) {
+      var searchTimer = null;
+      searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(function() {
+          var val = searchInput.value.trim();
+          var url = new URL(window.location.href);
+          url.searchParams.set('page', '1');
+          if (val !== '') {
+            url.searchParams.set('search', val);
           } else {
-            html += '<li><button type="button" class="btn-pagination-num" onclick="goToCustomPage(' + (p - 1) + ')">' + p + '</button></li>';
+            url.searchParams.delete('search');
           }
-        }
-      } else {
-        var delta = 1;
-        var range = [];
-        var rangeWithDots = [];
-        var l;
+          window.location.href = url.toString();
+        }, 400);
+      });
 
-        range.push(1);
-        for (var i = current - delta; i <= current + delta; i++) {
-          if (i > 1 && i < totalPages) range.push(i);
-        }
-        range.push(totalPages);
-
-        for (var k = 0; k < range.length; k++) {
-          var item = range[k];
-          if (l) {
-            if (item - l === 2) rangeWithDots.push(l + 1);
-            else if (item - l !== 1) rangeWithDots.push('...');
-          }
-          rangeWithDots.push(item);
-          l = item;
-        }
-
-        for (var j = 0; j < rangeWithDots.length; j++) {
-          var itm = rangeWithDots[j];
-          if (itm === '...') {
-            html += '<li><span class="btn-pagination-num" style="cursor:default; color:#98A2B3;">&hellip;</span></li>';
-          } else if (itm === current) {
-            html += '<li><span class="btn-pagination-num active" aria-current="page">' + itm + '</span></li>';
-          } else {
-            html += '<li><button type="button" class="btn-pagination-num" onclick="goToCustomPage(' + (itm - 1) + ')">' + itm + '</button></li>';
-          }
-        }
+      // Fokuskan kursor di ujung teks jika ada nilai pencarian aktif
+      if (searchInput.value !== '') {
+        var len = searchInput.value.length;
+        searchInput.focus();
+        searchInput.setSelectionRange(len, len);
       }
-
-      if (current < totalPages) {
-        html += '<li><button type="button" class="btn-pagination-nav" onclick="goToCustomPage(' + current + ')" aria-label="Halaman Selanjutnya"><span class="d-none d-sm-inline">Selanjutnya</span><i class="fe fe-chevron-right" style="font-size:13px;"></i></button></li>';
-      } else {
-        html += '<li><span class="btn-pagination-nav disabled" aria-disabled="true"><span class="d-none d-sm-inline">Selanjutnya</span><i class="fe fe-chevron-right" style="font-size:13px;"></i></span></li>';
-      }
-
-      html += '</ul></nav>';
-      $('#customPaginationWrapper').html(html);
     }
 
-    window.goToCustomPage = function(pageIndex) {
-      if (dataTable) {
-        dataTable.page(pageIndex).draw('page');
-      }
-    };
-
-    // Filter Status Tabs
-    $('.status-tab-btn').on('click', function(e) {
-      e.preventDefault();
-      $('.status-tab-btn').removeClass('active-tab');
-      $(this).addClass('active-tab');
-      FILTERS.status = $(this).data('status') || 'all';
-      dataTable.ajax.reload();
-    });
-
-    // Filter Jenis Tabungan
-    $('#filterJenisTabungan').on('change', function() {
-      FILTERS.jenis_tabungan = parseInt($(this).val()) || 0;
-      dataTable.ajax.reload();
-    });
-
-    // Search Box with Debounce (400ms)
-    var searchTimer = null;
-    $('#searchKeluar').on('input', function() {
-      clearTimeout(searchTimer);
-      var val = $(this).val().trim();
-      searchTimer = setTimeout(function() {
-        FILTERS.search = val;
-        dataTable.ajax.reload();
-      }, 400);
-    });
+    // Filter Jenis Tabungan Dropdown Change Handler
+    var selectJenis = document.getElementById('filterJenisTabungan');
+    if (selectJenis) {
+      selectJenis.addEventListener('change', function() {
+        var val = this.value;
+        var url = new URL(window.location.href);
+        url.searchParams.set('page', '1');
+        if (val && parseInt(val) > 0) {
+          url.searchParams.set('jenis_tabungan', val);
+        } else {
+          url.searchParams.delete('jenis_tabungan');
+        }
+        window.location.href = url.toString();
+      });
+    }
 
     // Refresh Button Handler
     $('#btnTopRefresh').on('click', function() {
@@ -1063,7 +1307,7 @@
     });
 
     // ===================================
-    // ACTION HANDLERS
+    // ACTION HANDLERS (MODALS & AJAX)
     // ===================================
 
     // Approve Action
@@ -1072,7 +1316,7 @@
       var no = $(this).data('no');
       var raw = $(this).attr('data-detail');
       var p = {};
-      try { p = JSON.parse(decodeURIComponent(raw)); } catch(err){}
+      try { p = JSON.parse(raw); } catch(err){}
 
       $('#approve_no_keluar').val(no);
       $('#approve_modal_nama').text(p.nama || '-');
@@ -1094,7 +1338,7 @@
       var no = $(this).data('no');
       var raw = $(this).attr('data-detail');
       var p = {};
-      try { p = JSON.parse(decodeURIComponent(raw)); } catch(err){}
+      try { p = JSON.parse(raw); } catch(err){}
 
       $('#reject_no_keluar').val(no);
       $('#reject_modal_nama').text(p.nama || '-');
@@ -1123,7 +1367,7 @@
       var no = $(this).data('no');
       var raw = $(this).attr('data-detail');
       var p = {};
-      try { p = JSON.parse(decodeURIComponent(raw)); } catch(err){}
+      try { p = JSON.parse(raw); } catch(err){}
 
       $('#complete_no_keluar').val(no);
       $('#complete_modal_nama').text(p.nama || '-');
@@ -1138,106 +1382,6 @@
       bootstrap.Modal.getInstance(document.getElementById('modalComplete')).hide();
       doAction(no, 'mark_completed', '', $btn);
     });
-
-    // Detail Action Handler: Redirect ke Halaman Penuh detail.php
-    $(document).on('click', '.action-detail', function(e) {
-      e.preventDefault();
-      var id = $(this).data('id');
-      if (id) {
-        window.location.href = 'detail.php?id=' + encodeURIComponent(id);
-        return;
-      }
-      var raw = $(this).attr('data-detail');
-      if (!raw) return;
-      try {
-        var p = JSON.parse(decodeURIComponent(raw));
-        if (p.id) {
-          window.location.href = 'detail.php?id=' + encodeURIComponent(p.id);
-        } else {
-          showDetailModal(p);
-        }
-      } catch(err) {
-        console.error('detail parse error', err);
-      }
-    });
-
-    function showDetailModal(p) {
-      var st = (p.status || '').toLowerCase();
-      var initial = (p.nama || 'A').charAt(0).toUpperCase();
-
-      // Avatar header
-      var avatarHtml = '';
-      if (p.foto_url) {
-        avatarHtml = '<img src="' + escapeHtml(p.foto_url) + '" alt="' + escapeHtml(p.nama || '') + '" style="width:40px; height:40px; border-radius:50%; object-fit:cover; border:1.5px solid #EAECF0;" onerror="this.outerHTML=\'<div style=\\\'width:40px; height:40px; border-radius:50%; background:#FFF0E6; color:#FF5F0A; font-weight:700; font-size:15px; display:flex; align-items:center; justify-content:center; border:1.5px solid #FFD6AE;\\\'>' + initial + '</div>\'">';
-      } else {
-        avatarHtml = '<div style="width:40px; height:40px; border-radius:50%; background:#FFF0E6; color:#FF5F0A; font-weight:700; font-size:15px; display:flex; align-items:center; justify-content:center; border:1.5px solid #FFD6AE;">' + initial + '</div>';
-      }
-      $('#detail_avatar_container').html(avatarHtml);
-
-      $('#detail_nama_header').text(p.nama || '-');
-      $('#detail_no_ref').text(p.no || '-');
-
-      // Status Badge
-      var statusBadgeMap = {
-        'pending': '<span class="badge" style="background:#FFFAEB; color:#B54708; border:1px solid #FEDF89; font-size:11px; font-weight:600; padding:3px 8px; border-radius:12px;">Menunggu</span>',
-        'approved': '<span class="badge" style="background:#EFF8FF; color:#175CD3; border:1px solid #B2DDFF; font-size:11px; font-weight:600; padding:3px 8px; border-radius:12px;">Disetujui</span>',
-        'completed': '<span class="badge" style="background:#ECFDF3; color:#027A48; border:1px solid #A6F4C5; font-size:11px; font-weight:600; padding:3px 8px; border-radius:12px;">✓ Selesai</span>',
-        'rejected': '<span class="badge" style="background:#FEF3F2; color:#B42318; border:1px solid #FECDCA; font-size:11px; font-weight:600; padding:3px 8px; border-radius:12px;">✗ Ditolak</span>'
-      };
-      $('#detail_status_badge').html(statusBadgeMap[st] || '<span class="badge bg-secondary">' + escapeHtml(p.status || '-') + '</span>');
-
-      // Highlight Box
-      $('#detail_nominal_text').text(p.nominal_fmt || '-');
-      $('#detail_jenis_badge').html('<span class="badge" style="background:#FFF0E6; color:#FF5F0A; border:1px solid #FFD6BA; font-size:12px; font-weight:600; padding:4px 10px; border-radius:6px;">' + escapeHtml(p.jenis_tabungan || '-') + '</span>');
-
-      // Details Table
-      $('#detail_nama').text(p.nama || '-');
-
-      // Phone + WhatsApp direct link
-      var rawPhone = (p.no_hp || '').replace(/[^0-9]/g, '');
-      if (rawPhone.startsWith('0')) rawPhone = '62' + rawPhone.slice(1);
-      
-      var phoneHtml = p.no_hp ? '<span style="font-weight:600;">' + escapeHtml(p.no_hp) + '</span>' : '<span style="color:#98A2B3; font-weight:400;">Tidak ada nomor</span>';
-      $('#detail_hp_container').html(phoneHtml);
-
-      // WhatsApp Button
-      if (rawPhone) {
-        var waMessage = encodeURIComponent('Halo ' + (p.nama || 'Anggota') + ', kami dari Koperasi GAS menginfokan terkait pengajuan pencairan tabungan Anda (' + (p.nominal_fmt || '') + ').');
-        var waUrl = 'https://wa.me/' + rawPhone + '?text=' + waMessage;
-        $('#detail_wa_btn_container').html('<a href="' + waUrl + '" target="_blank" rel="noopener noreferrer" class="btn btn-sm d-inline-flex align-items-center shadow-none" style="gap:6px; background:#25D366; border:1px solid #25D366; color:#FFFFFF; border-radius:8px; font-size:12.5px; font-weight:600; padding:7px 14px; text-decoration:none;"><i class="fa-brands fa-whatsapp" style="font-size:14px;"></i> Chat WhatsApp</a>');
-      } else {
-        $('#detail_wa_btn_container').html('');
-      }
-
-      // Jadwal
-      var jadwalHtml = escapeHtml(p.schedule_date || '-');
-      if (p.is_today) {
-        jadwalHtml += ' <span class="badge" style="background:#FFF4ED; color:#FF5F0A; border:1px solid #FFE4D6; font-size:10px; font-weight:700; padding:2px 6px; border-radius:4px; margin-left:4px;">Hari Ini</span>';
-      }
-      $('#detail_jadwal_container').html(jadwalHtml);
-
-      $('#detail_created_at').text(p.created_at || '-');
-      $('#detail_approved_at').text(p.approved_at || '-');
-      $('#detail_completed_at').text(p.completed_at || '-');
-
-      // Rejection box
-      if (st === 'rejected' && p.rejected_reason) {
-        $('#detail_reject_reason').text(p.rejected_reason);
-        $('#detail_reject_box').show();
-      } else {
-        $('#detail_reject_box').hide();
-      }
-
-      // Member Notes
-      if (p.keterangan && p.keterangan.trim() !== '') {
-        $('#detail_notes_text').text(p.keterangan);
-        $('#detail_notes_box').show();
-      } else {
-        $('#detail_notes_box').hide();
-      }
-
-      new bootstrap.Modal(document.getElementById('modalDetail')).show();
-    }
 
     // Ajax Action function
     function doAction(no_keluar, action, catatan, btnElement) {
@@ -1262,28 +1406,24 @@
             } else {
               $.growl.notice({ title: 'Pencairan Disetujui', message: response.message || 'Pencairan disetujui. Anggota dapat mengambil uang tunai di kantor.' });
             }
-            dataTable.ajax.reload(null, false);
+            setTimeout(function() {
+              window.location.reload();
+            }, 500);
           } else {
             $.growl.error({ title: 'Gagal', message: (response && response.message) || 'Gagal memproses pencairan. Silakan coba lagi.' });
+            if (btnElement && btnElement.length) {
+              btnElement.prop('disabled', false);
+            }
           }
         },
         error: function(xhr) {
           console.error('Action error:', xhr.status, xhr.responseText);
           $.growl.error({ title: 'Error Server', message: 'Terjadi gangguan koneksi atau server error (' + xhr.status + ').' });
-        },
-        complete: function() {
           if (btnElement && btnElement.length) {
             btnElement.prop('disabled', false);
           }
         }
       });
-    }
-
-    function escapeHtml(str) {
-      if (!str) return '';
-      var div = document.createElement('div');
-      div.appendChild(document.createTextNode(str));
-      return div.innerHTML;
     }
 
   })();
