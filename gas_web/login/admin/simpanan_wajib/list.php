@@ -61,11 +61,13 @@ if (!in_array($status, $allowed, true)) $status = 'all';
 $keyword = trim((string)($_GET['q']      ?? ''));
 $bulan   = intval($_GET['bulan']  ?? date('n'));
 $tahun   = intval($_GET['tahun']  ?? date('Y'));
-$limit   = intval($_GET['limit']  ?? 300);
+$page    = max(1, intval($_GET['page'] ?? 1));
+$perPage = intval($_GET['limit'] ?? 10);
+if ($perPage <= 0) $perPage = 10;
+$userFetchCap = 5000;
 
 if ($bulan < 1 || $bulan > 12)       $bulan = intval(date('n'));
 if ($tahun < 2020 || $tahun > 2100)  $tahun = intval(date('Y'));
-if ($limit <= 0  || $limit > 2000)   $limit = 300;
 
 /* -----------------------------------------------------------------------
    Pastikan tabel ada
@@ -124,7 +126,7 @@ if ($hasKeyword) {
     $likeKeyword = $keyword . '%';
     $stmtUser->bind_param('ss', $likeKeyword, $likeKeyword);
 } else {
-    $stmtUser->bind_param('i', $limit);
+    $stmtUser->bind_param('i', $userFetchCap);
 }
 $stmtUser->execute();
 $resUser = $stmtUser->get_result();
@@ -161,7 +163,7 @@ if (empty($users) && sw_column_exists($db, 'pengguna', 'status_akun')) {
             $likeKeyword = $keyword . '%';
             $stmtUserFallback->bind_param('ss', $likeKeyword, $likeKeyword);
         } else {
-            $stmtUserFallback->bind_param('i', $limit);
+            $stmtUserFallback->bind_param('i', $userFetchCap);
         }
         $stmtUserFallback->execute();
         $resUserFallback = $stmtUserFallback->get_result();

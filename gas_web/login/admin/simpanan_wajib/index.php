@@ -510,24 +510,24 @@ $tanggalIndonesia = $hariIni . ', ' . date('d') . ' ' . $bulanIni . ' ' . date('
               </button>
             </div>
 
-            <!-- Right: Search Bar (Identik Simpanan Pokok) -->
-            <div class="d-flex align-items-center gap-2 flex-wrap">
-              <!-- Bulan & Tahun Filter -->
-              <div class="d-flex align-items-center gap-1.5">
-                <select id="filterBulan" class="form-select form-select-sm" style="height:36px; border-color:#D0D5DD; border-radius:8px; font-size:12.5px; min-width:115px;"></select>
-                <input id="filterTahun" type="number" min="2020" max="2100" class="form-control form-control-sm" style="height:36px; width:78px; border-color:#D0D5DD; border-radius:8px; font-size:12.5px;" placeholder="Tahun">
-                <button type="button" id="btnLoad" class="btn btn-sm btn-brand shadow-none" style="height:36px; padding:0 12px;">
-                  <i class="fe fe-filter" style="font-size:12px;"></i>
-                </button>
-              </div>
+            <!-- Right: Filters & Search Bar (Spacious & Professional) -->
+            <div class="d-flex align-items-center flex-wrap" style="gap: 12px;">
+              <!-- Bulan Select (Modern Custom Select) -->
+              <select id="filterBulan" class="form-select form-select-sm shadow-none" 
+                      style="height:38px; border:1px solid #D0D5DD; border-radius:8px; font-size:13px; font-weight:500; color:#344054; background-color:#FFFFFF; padding:7px 32px 7px 12px; min-width:130px; box-shadow:0 1px 2px rgba(16,24,40,0.05); cursor:pointer;">
+              </select>
+
+              <!-- Tahun Input (Modern Custom Input) -->
+              <input id="filterTahun" type="number" min="2020" max="2100" class="form-control form-control-sm shadow-none" 
+                     style="height:38px; width:85px; border:1px solid #D0D5DD; border-radius:8px; font-size:13px; font-weight:500; color:#344054; background-color:#FFFFFF; padding:7px 10px; text-align:center; box-shadow:0 1px 2px rgba(16,24,40,0.05);" placeholder="Tahun">
 
               <!-- Search Bar -->
-              <div class="search-wrapper" style="width:230px;">
-                <div class="input-group" style="height:36px;">
-                  <span class="input-group-text bg-white border-end-0" style="border-color:#D0D5DD; border-radius:8px 0 0 8px; padding-left:11px; padding-right:8px; height:36px;">
+              <div class="search-wrapper" style="width:240px;">
+                <div class="input-group" style="height:38px;">
+                  <span class="input-group-text bg-white border-end-0" style="border-color:#D0D5DD; border-radius:8px 0 0 8px; padding-left:11px; padding-right:8px; height:38px;">
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="#667085" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                   </span>
-                  <input type="text" id="filterKeyword" class="form-control border-start-0" placeholder="Cari nama, no. HP..." style="border-color:#D0D5DD; border-radius:0 8px 8px 0; font-size:12.5px; height:36px; box-shadow:none;" autocomplete="off">
+                  <input type="text" id="filterKeyword" class="form-control border-start-0 shadow-none" placeholder="Cari nama, no. HP..." style="border-color:#D0D5DD; border-radius:0 8px 8px 0; font-size:12.5px; height:38px;" autocomplete="off">
                 </div>
               </div>
             </div>
@@ -652,28 +652,37 @@ $tanggalIndonesia = $hariIni . ', ' . date('d') . ' ' . $bulanIni . ' ' . date('
         <!-- MAIN REMINDER CARD -->
         <div class="sw-table-card">
           
-          <!-- TOOLBAR: Reminder Search & Filters -->
+          <!-- TOOLBAR: Reminder Search & Filters (Spacious & Professional) -->
           <div class="d-flex justify-content-between align-items-center p-3 border-bottom flex-wrap gap-3" style="border-color:#EAECF0 !important; background:#FFFFFF;">
             
             <!-- Left: Tipe & Tanggal Filter -->
-            <div class="d-flex align-items-center gap-2 flex-wrap">
-              <select id="rmFilterTipe" class="form-select form-select-sm" style="height:36px; border-color:#D0D5DD; border-radius:8px; font-size:12.5px; width:140px;">
-                <option value="all">Semua Tipe</option>
+            <div class="d-flex align-items-center flex-wrap" style="gap: 12px;">
+              <!-- Tipe Select (Comfortable Width - No Text Cutoff) -->
+              <select id="rmFilterTipe" class="form-select form-select-sm shadow-none" 
+                      style="height:38px; border:1px solid #D0D5DD; border-radius:8px; font-size:13px; font-weight:500; color:#344054; background-color:#FFFFFF; padding:7px 32px 7px 12px; min-width:170px; box-shadow:0 1px 2px rgba(16,24,40,0.05); cursor:pointer;">
+                <option value="all">Semua Tipe Pengingat</option>
                 <option value="h3_reminder">Pengingat H-3</option>
                 <option value="h1_reminder">Pengingat H-1</option>
               </select>
-              <input type="date" id="rmFilterTanggal" class="form-control form-control-sm" style="height:36px; border-color:#D0D5DD; border-radius:8px; font-size:12.5px; width:140px;">
-              <button id="rmBtnToday" class="btn btn-white btn-sm shadow-none" style="height:36px; padding:0 12px;">Hari Ini</button>
-              <button id="rmBtnReset" class="btn btn-white btn-sm shadow-none" style="height:36px; padding:0 12px;">Reset</button>
+
+              <!-- Tanggal Picker -->
+              <input type="date" id="rmFilterTanggal" class="form-control form-control-sm shadow-none" 
+                     style="height:38px; border:1px solid #D0D5DD; border-radius:8px; font-size:13px; font-weight:500; color:#344054; background-color:#FFFFFF; padding:7px 12px; width:155px; box-shadow:0 1px 2px rgba(16,24,40,0.05);">
+
+              <!-- Quick Buttons -->
+              <div class="d-flex align-items-center gap-1.5">
+                <button id="rmBtnToday" type="button" class="btn btn-white btn-sm shadow-none" style="height:38px; padding:0 14px; font-size:13px; font-weight:600;">Hari Ini</button>
+                <button id="rmBtnReset" type="button" class="btn btn-white btn-sm shadow-none" style="height:38px; padding:0 14px; font-size:13px; font-weight:600;">Reset</button>
+              </div>
             </div>
 
             <!-- Right: Search Bar -->
-            <div class="search-wrapper" style="width:260px;">
-              <div class="input-group" style="height:36px;">
-                <span class="input-group-text bg-white border-end-0" style="border-color:#D0D5DD; border-radius:8px 0 0 8px; padding-left:11px; padding-right:8px; height:36px;">
+            <div class="search-wrapper" style="width:250px;">
+              <div class="input-group" style="height:38px;">
+                <span class="input-group-text bg-white border-end-0" style="border-color:#D0D5DD; border-radius:8px 0 0 8px; padding-left:11px; padding-right:8px; height:38px;">
                   <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="#667085" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 </span>
-                <input type="text" id="rmFilterKeyword" class="form-control border-start-0" placeholder="Cari nama, no. HP..." style="border-color:#D0D5DD; border-radius:0 8px 8px 0; font-size:12.5px; height:36px; box-shadow:none;" autocomplete="off">
+                <input type="text" id="rmFilterKeyword" class="form-control border-start-0 shadow-none" placeholder="Cari nama, no. HP..." style="border-color:#D0D5DD; border-radius:0 8px 8px 0; font-size:12.5px; height:38px;" autocomplete="off">
               </div>
             </div>
 
@@ -1069,15 +1078,21 @@ $tanggalIndonesia = $hariIni . ', ' . date('d') . ' ' . $bulanIni . ' ' . date('
     } 
   });
 
-  document.getElementById('btnLoad').addEventListener('click', () => {
-    currentPage = 1;
-    loadPembayaran();
-  });
   filterBulan.addEventListener('change', () => {
     currentPage = 1;
     loadPembayaran();
   });
+
+  let tahunTimer;
+  filterTahun.addEventListener('input', () => {
+    clearTimeout(tahunTimer);
+    tahunTimer = setTimeout(() => {
+      currentPage = 1;
+      loadPembayaran();
+    }, 400);
+  });
   filterTahun.addEventListener('change', () => {
+    clearTimeout(tahunTimer);
     currentPage = 1;
     loadPembayaran();
   });
