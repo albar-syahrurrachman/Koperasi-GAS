@@ -488,50 +488,70 @@ $tanggalIndonesia = $hariIni . ', ' . date('d') . ' ' . $bulanIni . ' ' . date('
           </div>
         </div>
 
+        <!-- 3 FILTER CARDS IN 1 ROW (BERBEDA CARD, SEJAJAR 1 BARIS) -->
+        <div class="row g-3 mb-4 align-items-stretch">
+          
+          <!-- Card 1: Status Pembayaran Tabs -->
+          <div class="col-12 col-xl-5">
+            <div class="card h-100 p-2 d-flex justify-content-center" style="background:#FFFFFF; border:1px solid #EAECF0; border-radius:12px; box-shadow:0 1px 3px rgba(16,24,40,0.04);">
+              <div class="d-flex align-items-center gap-1 p-1 w-100" style="background:#F2F4F7; border-radius:9px;">
+                <button type="button" class="status-tab-btn active-tab shadow-none flex-grow-1 justify-content-center" data-status="all">
+                  Semua (<span id="tabCountAll">0</span>)
+                </button>
+                <button type="button" class="status-tab-btn tab-approved shadow-none flex-grow-1 justify-content-center" data-status="sudah_bayar">
+                  Sudah Bayar (<span id="tabCountPaid">0</span>)
+                </button>
+                <button type="button" class="status-tab-btn tab-pending shadow-none flex-grow-1 justify-content-center" data-status="menunggu_persetujuan">
+                  Menunggu (<span id="tabCountPending">0</span>)
+                </button>
+                <button type="button" class="status-tab-btn tab-rejected shadow-none flex-grow-1 justify-content-center" data-status="belum_bayar">
+                  Belum Bayar (<span id="tabCountUnpaid">0</span>)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Periode Bulan & Tahun -->
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card h-100 p-2 d-flex justify-content-center" style="background:#FFFFFF; border:1px solid #EAECF0; border-radius:12px; box-shadow:0 1px 3px rgba(16,24,40,0.04);">
+              <div class="d-flex align-items-center gap-2">
+                <select id="filterBulan" class="form-select form-select-sm shadow-none" 
+                        style="height:38px; border:1px solid #D0D5DD; border-radius:8px; font-size:13px; font-weight:500; color:#344054; background-color:#FFFFFF; padding:7px 32px 7px 12px; flex:1; cursor:pointer;">
+                </select>
+                <input id="filterTahun" type="number" min="2020" max="2100" class="form-control form-control-sm shadow-none" 
+                       style="height:38px; width:80px; border:1px solid #D0D5DD; border-radius:8px; font-size:13px; font-weight:500; color:#344054; background-color:#FFFFFF; padding:7px 10px; text-align:center;" placeholder="Tahun">
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Pencarian Anggota -->
+          <div class="col-12 col-sm-6 col-xl-4">
+            <div class="card h-100 p-2 d-flex justify-content-center" style="background:#FFFFFF; border:1px solid #EAECF0; border-radius:12px; box-shadow:0 1px 3px rgba(16,24,40,0.04);">
+              <div class="input-group" style="height:38px;">
+                <span class="input-group-text bg-white border-end-0" style="border-color:#D0D5DD; border-radius:8px 0 0 8px; padding-left:11px; padding-right:8px; height:38px;">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="#667085" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </span>
+                <input type="text" id="filterKeyword" class="form-control border-start-0 shadow-none" placeholder="Cari nama, no. HP..." style="border-color:#D0D5DD; border-radius:0 8px 8px 0; font-size:12.5px; height:38px;" autocomplete="off">
+              </div>
+            </div>
+          </div>
+
+        </div>
+
         <!-- MAIN TABLE CARD -->
         <div class="sw-table-card">
           
-          <!-- TOOLBAR: Status Tabs di Kiri + Search Bar di Kanan (Identik Simpanan Pokok) -->
-          <div class="d-flex justify-content-between align-items-center p-3 border-bottom flex-wrap gap-3" style="border-color:#EAECF0 !important; background:#FFFFFF;">
-            
-            <!-- Left: Status Filter Tabs (Identik Simpanan Pokok) -->
-            <div class="d-flex align-items-center gap-1 p-1 flex-wrap" style="background:#F2F4F7; border-radius:9px;">
-              <button type="button" class="status-tab-btn active-tab shadow-none" data-status="all">
-                Semua (<span id="tabCountAll">0</span>)
-              </button>
-              <button type="button" class="status-tab-btn tab-approved shadow-none" data-status="sudah_bayar">
-                Sudah Bayar (<span id="tabCountPaid">0</span>)
-              </button>
-              <button type="button" class="status-tab-btn tab-pending shadow-none" data-status="menunggu_persetujuan">
-                Menunggu (<span id="tabCountPending">0</span>)
-              </button>
-              <button type="button" class="status-tab-btn tab-rejected shadow-none" data-status="belum_bayar">
-                Belum Bayar (<span id="tabCountUnpaid">0</span>)
-              </button>
+          <!-- TABLE HEADER INFO BAR -->
+          <div class="d-flex justify-content-between align-items-center p-3 border-bottom flex-wrap gap-2" style="border-color:#EAECF0 !important; background:#FFFFFF;">
+            <div class="d-flex align-items-center gap-2">
+              <span style="font-weight:700; font-size:14.5px; color:#101828;">Daftar Anggota Simpanan Wajib</span>
+              <span class="badge" id="badgePeriodeWajib" style="background:#FFF0E6; color:#EA580C; border:1px solid #FFD6BA; font-size:11.5px; font-weight:600; border-radius:6px; padding:3px 8px;">
+                Periode Aktif
+              </span>
             </div>
-
-            <!-- Right: Filters & Search Bar (Spacious & Professional) -->
-            <div class="d-flex align-items-center flex-wrap" style="gap: 12px;">
-              <!-- Bulan Select (Modern Custom Select) -->
-              <select id="filterBulan" class="form-select form-select-sm shadow-none" 
-                      style="height:38px; border:1px solid #D0D5DD; border-radius:8px; font-size:13px; font-weight:500; color:#344054; background-color:#FFFFFF; padding:7px 32px 7px 12px; min-width:130px; box-shadow:0 1px 2px rgba(16,24,40,0.05); cursor:pointer;">
-              </select>
-
-              <!-- Tahun Input (Modern Custom Input) -->
-              <input id="filterTahun" type="number" min="2020" max="2100" class="form-control form-control-sm shadow-none" 
-                     style="height:38px; width:85px; border:1px solid #D0D5DD; border-radius:8px; font-size:13px; font-weight:500; color:#344054; background-color:#FFFFFF; padding:7px 10px; text-align:center; box-shadow:0 1px 2px rgba(16,24,40,0.05);" placeholder="Tahun">
-
-              <!-- Search Bar -->
-              <div class="search-wrapper" style="width:240px;">
-                <div class="input-group" style="height:38px;">
-                  <span class="input-group-text bg-white border-end-0" style="border-color:#D0D5DD; border-radius:8px 0 0 8px; padding-left:11px; padding-right:8px; height:38px;">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="#667085" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                  </span>
-                  <input type="text" id="filterKeyword" class="form-control border-start-0 shadow-none" placeholder="Cari nama, no. HP..." style="border-color:#D0D5DD; border-radius:0 8px 8px 0; font-size:12.5px; height:38px;" autocomplete="off">
-                </div>
-              </div>
+            <div class="text-muted" style="font-size:12.5px;">
+              Besaran Iuran: <strong style="color:#101828;">Rp 15.000 / bulan</strong>
             </div>
-
           </div>
 
           <!-- TABLE -->
@@ -649,35 +669,36 @@ $tanggalIndonesia = $hariIni . ', ' . date('d') . ' ' . $bulanIni . ' ' . date('
           </div>
         </div>
 
-        <!-- MAIN REMINDER CARD -->
-        <div class="sw-table-card">
+        <!-- 3 FILTER CARDS IN 1 ROW FOR REMINDER (BERBEDA CARD, SEJAJAR 1 BARIS) -->
+        <div class="row g-3 mb-4 align-items-stretch">
           
-          <!-- TOOLBAR: Reminder Search & Filters (Spacious & Professional) -->
-          <div class="d-flex justify-content-between align-items-center p-3 border-bottom flex-wrap gap-3" style="border-color:#EAECF0 !important; background:#FFFFFF;">
-            
-            <!-- Left: Tipe & Tanggal Filter -->
-            <div class="d-flex align-items-center flex-wrap" style="gap: 12px;">
-              <!-- Tipe Select (Comfortable Width - No Text Cutoff) -->
+          <!-- Card 1: Tipe Reminder -->
+          <div class="col-12 col-md-4">
+            <div class="card h-100 p-2 d-flex justify-content-center" style="background:#FFFFFF; border:1px solid #EAECF0; border-radius:12px; box-shadow:0 1px 3px rgba(16,24,40,0.04);">
               <select id="rmFilterTipe" class="form-select form-select-sm shadow-none" 
-                      style="height:38px; border:1px solid #D0D5DD; border-radius:8px; font-size:13px; font-weight:500; color:#344054; background-color:#FFFFFF; padding:7px 32px 7px 12px; min-width:170px; box-shadow:0 1px 2px rgba(16,24,40,0.05); cursor:pointer;">
+                      style="height:38px; border:1px solid #D0D5DD; border-radius:8px; font-size:13px; font-weight:500; color:#344054; background-color:#FFFFFF; padding:7px 32px 7px 12px; width:100%; cursor:pointer;">
                 <option value="all">Semua Tipe Pengingat</option>
                 <option value="h3_reminder">Pengingat H-3</option>
                 <option value="h1_reminder">Pengingat H-1</option>
               </select>
+            </div>
+          </div>
 
-              <!-- Tanggal Picker -->
-              <input type="date" id="rmFilterTanggal" class="form-control form-control-sm shadow-none" 
-                     style="height:38px; border:1px solid #D0D5DD; border-radius:8px; font-size:13px; font-weight:500; color:#344054; background-color:#FFFFFF; padding:7px 12px; width:155px; box-shadow:0 1px 2px rgba(16,24,40,0.05);">
-
-              <!-- Quick Buttons -->
-              <div class="d-flex align-items-center gap-1.5">
-                <button id="rmBtnToday" type="button" class="btn btn-white btn-sm shadow-none" style="height:38px; padding:0 14px; font-size:13px; font-weight:600;">Hari Ini</button>
-                <button id="rmBtnReset" type="button" class="btn btn-white btn-sm shadow-none" style="height:38px; padding:0 14px; font-size:13px; font-weight:600;">Reset</button>
+          <!-- Card 2: Tanggal & Quick Buttons -->
+          <div class="col-12 col-md-4">
+            <div class="card h-100 p-2 d-flex justify-content-center" style="background:#FFFFFF; border:1px solid #EAECF0; border-radius:12px; box-shadow:0 1px 3px rgba(16,24,40,0.04);">
+              <div class="d-flex align-items-center gap-2">
+                <input type="date" id="rmFilterTanggal" class="form-control form-control-sm shadow-none" 
+                       style="height:38px; border:1px solid #D0D5DD; border-radius:8px; font-size:13px; font-weight:500; color:#344054; background-color:#FFFFFF; padding:7px 12px; flex:1;">
+                <button id="rmBtnToday" type="button" class="btn btn-white btn-sm shadow-none" style="height:38px; padding:0 12px; font-size:12.5px; font-weight:600;">Hari Ini</button>
+                <button id="rmBtnReset" type="button" class="btn btn-white btn-sm shadow-none" style="height:38px; padding:0 12px; font-size:12.5px; font-weight:600;">Reset</button>
               </div>
             </div>
+          </div>
 
-            <!-- Right: Search Bar -->
-            <div class="search-wrapper" style="width:250px;">
+          <!-- Card 3: Pencarian Log Reminder -->
+          <div class="col-12 col-md-4">
+            <div class="card h-100 p-2 d-flex justify-content-center" style="background:#FFFFFF; border:1px solid #EAECF0; border-radius:12px; box-shadow:0 1px 3px rgba(16,24,40,0.04);">
               <div class="input-group" style="height:38px;">
                 <span class="input-group-text bg-white border-end-0" style="border-color:#D0D5DD; border-radius:8px 0 0 8px; padding-left:11px; padding-right:8px; height:38px;">
                   <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="#667085" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -685,7 +706,21 @@ $tanggalIndonesia = $hariIni . ', ' . date('d') . ' ' . $bulanIni . ' ' . date('
                 <input type="text" id="rmFilterKeyword" class="form-control border-start-0 shadow-none" placeholder="Cari nama, no. HP..." style="border-color:#D0D5DD; border-radius:0 8px 8px 0; font-size:12.5px; height:38px;" autocomplete="off">
               </div>
             </div>
+          </div>
 
+        </div>
+
+        <!-- MAIN REMINDER CARD -->
+        <div class="sw-table-card">
+          
+          <!-- TABLE HEADER INFO BAR -->
+          <div class="d-flex justify-content-between align-items-center p-3 border-bottom flex-wrap gap-2" style="border-color:#EAECF0 !important; background:#FFFFFF;">
+            <div class="d-flex align-items-center gap-2">
+              <span style="font-weight:700; font-size:14.5px; color:#101828;">Riwayat Notifikasi Pengingat FCM</span>
+              <span class="badge" style="background:#EFF8FF; color:#175CD3; border:1px solid #B2DDFF; font-size:11.5px; font-weight:600; border-radius:6px; padding:3px 8px;">
+                Automated Push Logs
+              </span>
+            </div>
           </div>
 
           <!-- TABLE -->
@@ -940,6 +975,12 @@ $tanggalIndonesia = $hariIni . ', ' . date('d') . ' ' . $bulanIni . ' ' . date('
       document.getElementById('tabCountPaid').textContent    = Number(totalPaid).toLocaleString('id-ID');
       document.getElementById('tabCountPending').textContent = Number(totalPending).toLocaleString('id-ID');
       document.getElementById('tabCountUnpaid').textContent  = Number(totalUnpaid).toLocaleString('id-ID');
+
+      const meta = json.meta || {};
+      const badgePeriode = document.getElementById('badgePeriodeWajib');
+      if (badgePeriode && meta.periode) {
+        badgePeriode.textContent = 'Periode: ' + meta.periode;
+      }
 
       const rows = json.data || [];
       const pg = json.pagination || { page: 1, limit: pageLimit, total_records: rows.length, total_pages: 1 };
