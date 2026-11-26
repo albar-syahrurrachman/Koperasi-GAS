@@ -10,6 +10,22 @@ if (!Auth::isAdmin() && !Auth::isPetugas()) {
 
 require_once __DIR__ . '/../../koneksi/config.php';
 
+$storageConfig = __DIR__ . '/../../../flutter_api/storage_config.php';
+if (file_exists($storageConfig)) {
+    require_once $storageConfig;
+}
+
+if (!function_exists('getUserPhotoUrl')) {
+    function getUserPhotoUrl($userId, $filename) {
+        if (empty($filename) || empty($userId)) return null;
+        $secret = defined('PROFILE_IMAGE_SECRET') ? PROFILE_IMAGE_SECRET : 'dev-change-this-secret';
+        $exp = time() + 86400; // valid for 24 hours
+        $payload = $userId . ':' . $filename . ':' . $exp;
+        $sig = hash_hmac('sha256', $payload, $secret);
+        return '/gas_web/login/user/foto_profil_image.php?id=' . urlencode($userId) . '&exp=' . $exp . '&sig=' . $sig;
+    }
+}
+
 $db = (isset($con) && $con instanceof mysqli)
     ? $con
     : ((isset($koneksi) && $koneksi instanceof mysqli) ? $koneksi : null);
@@ -86,6 +102,8 @@ $swHasStatus = sw_column_exists($db, 'simpanan_wajib', 'status');
 /* -----------------------------------------------------------------------
    Ambil daftar pengguna aktif
    ----------------------------------------------------------------------- */
+$hasFotoCol = sw_column_exists($db, 'pengguna', 'foto_profil');
+$fotoSelect = $hasFotoCol ? ", p.foto_profil" : ", NULL AS foto_profil";
 $dateSelect = $penggunaDateCol ? "p.`{$penggunaDateCol}` AS join_date" : "NULL AS join_date";
 $hasKeyword = $keyword !== '';
 $whereClause = $penggunaStatusFilter;
@@ -93,7 +111,7 @@ if ($hasKeyword) {
     $whereClause .= ($whereClause === '' ? ' WHERE ' : ' AND ')
         . "(p.nama_lengkap LIKE ? OR p.no_hp LIKE ?)";
 }
-$sqlUser = "SELECT p.id, p.nama_lengkap, p.no_hp, {$dateSelect}
+$sqlUser = "SELECT p.id, p.nama_lengkap, p.no_hp, {$dateSelect} {$fotoSelect}
             FROM pengguna p{$whereClause}
             ORDER BY p.nama_lengkap ASC"
             . ($hasKeyword ? '' : ' LIMIT ?');
@@ -112,10 +130,13 @@ $stmtUser->execute();
 $resUser = $stmtUser->get_result();
 $users   = [];
 while ($row = $resUser->fetch_assoc()) {
+    $fotoUrl = !empty($row['foto_profil']) ? getUserPhotoUrl((int)$row['id'], $row['foto_profil']) : null;
     $users[(int)$row['id']] = [
         'id_pengguna'  => (int)$row['id'],
         'nama_lengkap' => (string)($row['nama_lengkap'] ?? '-'),
         'no_hp'        => (string)($row['no_hp']        ?? '-'),
+        'foto_profil'  => (string)($row['foto_profil']  ?? ''),
+        'foto_url'     => $fotoUrl,
         'join_date'    => (string)($row['join_date']    ?? ''),
     ];
 }
@@ -129,7 +150,7 @@ if (empty($users) && sw_column_exists($db, 'pengguna', 'status_akun')) {
     if ($hasKeyword) {
         $fallbackWhere .= " AND (p.nama_lengkap LIKE ? OR p.no_hp LIKE ?)";
     }
-    $sqlUserFallback = "SELECT p.id, p.nama_lengkap, p.no_hp, {$dateSelect}
+    $sqlUserFallback = "SELECT p.id, p.nama_lengkap, p.no_hp, {$dateSelect} {$fotoSelect}
                         FROM pengguna p
                         {$fallbackWhere}
                         ORDER BY p.nama_lengkap ASC"
@@ -145,10 +166,13 @@ if (empty($users) && sw_column_exists($db, 'pengguna', 'status_akun')) {
         $stmtUserFallback->execute();
         $resUserFallback = $stmtUserFallback->get_result();
         while ($row = $resUserFallback->fetch_assoc()) {
+            $fotoUrl = !empty($row['foto_profil']) ? getUserPhotoUrl((int)$row['id'], $row['foto_profil']) : null;
             $users[(int)$row['id']] = [
                 'id_pengguna'  => (int)$row['id'],
                 'nama_lengkap' => (string)($row['nama_lengkap'] ?? '-'),
                 'no_hp'        => (string)($row['no_hp'] ?? '-'),
+                'foto_profil'  => (string)($row['foto_profil'] ?? ''),
+                'foto_url'     => $fotoUrl,
                 'join_date'    => (string)($row['join_date'] ?? ''),
             ];
         }
@@ -359,6 +383,7 @@ foreach ($users as $uid => $user) {
         'id_pengguna'    => $uid,
         'nama_lengkap'   => $user['nama_lengkap'],
         'no_hp'          => $user['no_hp'],
+        'foto_url'       => $user['foto_url'] ?? null,
         'nominal'        => 15000,
         'due_date'       => $dueDate->format('Y-m-d H:i:s'),
         'paid_at'        => $paidAt ? $paidAt->format('Y-m-d H:i:s') : null,
@@ -378,6 +403,20 @@ usort($rows, function ($a, $b) {
     return $oa !== $ob ? $oa <=> $ob : strcmp((string)$a['nama_lengkap'], (string)$b['nama_lengkap']);
 });
 
+/* -----------------------------------------------------------------------
+   Pagination Slicing (Identik Simpanan Pokok & Pencairan Tabungan)
+   ----------------------------------------------------------------------- */
+$page = max(1, intval($_GET['page'] ?? 1));
+$perPage = intval($_GET['limit'] ?? 10);
+if ($perPage <= 0) $perPage = 10;
+
+$totalRecords = count($rows);
+$totalPages = max(1, (int)ceil($totalRecords / $perPage));
+if ($page > $totalPages && $totalRecords > 0) $page = $totalPages;
+
+$offset = ($page - 1) * $perPage;
+$pagedRows = array_slice($rows, $offset, $perPage);
+
 echo json_encode([
     'success' => true,
     'summary' => $summary,
@@ -387,5 +426,13 @@ echo json_encode([
         'periode'    => $periodeLabel,
         'due_policy' => 'Jatuh tempo dihitung +1 bulan dari tanggal daftar, menyesuaikan kalender',
     ],
-    'data' => $rows,
+    'data' => $pagedRows,
+    'pagination' => [
+        'page'          => $page,
+        'limit'         => $perPage,
+        'total_records' => $totalRecords,
+        'total_pages'   => $totalPages,
+        'has_next'      => $page < $totalPages,
+        'has_prev'      => $page > 1,
+    ]
 ]);

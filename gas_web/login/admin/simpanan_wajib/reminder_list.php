@@ -10,6 +10,22 @@ if (!Auth::isAdmin() && !Auth::isPetugas()) {
 
 require_once __DIR__ . '/../../koneksi/config.php';
 
+$storageConfig = __DIR__ . '/../../../flutter_api/storage_config.php';
+if (file_exists($storageConfig)) {
+    require_once $storageConfig;
+}
+
+if (!function_exists('getUserPhotoUrl')) {
+    function getUserPhotoUrl($userId, $filename) {
+        if (empty($filename) || empty($userId)) return null;
+        $secret = defined('PROFILE_IMAGE_SECRET') ? PROFILE_IMAGE_SECRET : 'dev-change-this-secret';
+        $exp = time() + 86400; // valid for 24 hours
+        $payload = $userId . ':' . $filename . ':' . $exp;
+        $sig = hash_hmac('sha256', $payload, $secret);
+        return '/gas_web/login/user/foto_profil_image.php?id=' . urlencode($userId) . '&exp=' . $exp . '&sig=' . $sig;
+    }
+}
+
 $db = (isset($con) && $con instanceof mysqli)
     ? $con
     : ((isset($koneksi) && $koneksi instanceof mysqli) ? $koneksi : null);
@@ -60,7 +76,8 @@ $sql = "SELECT
             rl.message,
             rl.created_at,
             p.nama_lengkap,
-            p.no_hp
+            p.no_hp,
+            p.foto_profil
         FROM reminder_logs rl
         LEFT JOIN pengguna p ON p.id = rl.user_id
         {$whereSQL}
@@ -87,6 +104,7 @@ while ($row = $result->fetch_assoc()) {
         'user_id'      => (int)$row['user_id'],
         'nama_lengkap' => (string)($row['nama_lengkap'] ?? '-'),
         'no_hp'        => (string)($row['no_hp']        ?? '-'),
+        'foto_url'     => !empty($row['foto_profil']) ? getUserPhotoUrl((int)$row['user_id'], $row['foto_profil']) : null,
         'type'         => (string)$row['type'],
         'message'      => (string)$row['message'],
         'created_at'   => (string)$row['created_at'],
