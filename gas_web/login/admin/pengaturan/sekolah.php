@@ -228,9 +228,9 @@ $tanggalIndonesia = $hariIni . ', ' . date('d') . ' ' . $bulanIni . ' ' . date('
         }
     }
 
-    $row = ['id'=>0,'nama'=>'','logo'=>'','alamat'=>'','email'=>'','telepon'=>'','penanggung'=>''];
+    $kopRow = ['id'=>0,'nama'=>'','logo'=>'','alamat'=>'','email'=>'','telepon'=>'','penanggung'=>''];
     $q = $con->query("SELECT * FROM pengaturan_koperasi LIMIT 1");
-    if ($q && $q->num_rows > 0) $row = $q->fetch_assoc();
+    if ($q && $q->num_rows > 0) $kopRow = $q->fetch_assoc();
 
     // Kunci ID akun langsung dari session login saat ini (tidak pernah percaya POST admin_id)
     $sessionAdminId = isset($_SESSION['id_user']) ? intval($_SESSION['id_user']) : 0;
@@ -437,8 +437,8 @@ $tanggalIndonesia = $hariIni . ', ' . date('d') . ' ' . $bulanIni . ' ' . date('
               <!-- LEFT FORM -->
               <div class="col-lg-8">
                 <form method="post" action="sekolah?tab=koperasi" enctype="multipart/form-data" class="pg-card">
-                  <input type="hidden" name="id_pengaturan_koperasi" value="<?php echo intval($row['id']); ?>">
-                  <input type="hidden" name="existing_logo" value="<?php echo htmlspecialchars($row['logo'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                  <input type="hidden" name="id_pengaturan_koperasi" value="<?php echo intval($kopRow['id'] ?? 0); ?>">
+                  <input type="hidden" name="existing_logo" value="<?php echo htmlspecialchars($kopRow['logo'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
 
                   <div class="px-4 py-3 border-bottom" style="border-color:#EAECF0 !important;">
                     <div style="font-size:14.5px; font-weight:700; color:#101828;">Identitas Resmi Koperasi</div>
@@ -473,30 +473,30 @@ $tanggalIndonesia = $hariIni . ', ' . date('d') . ' ' . $bulanIni . ' ' . date('
                       <div class="col-md-7">
                         <label for="nama" class="pg-label d-block">Nama Koperasi <span class="text-danger">*</span></label>
                         <input type="text" id="nama" name="nama" class="form-control pg-input shadow-none"
-                               value="<?php echo htmlspecialchars($row['nama'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" required maxlength="255">
+                               value="<?php echo htmlspecialchars($kopRow['nama'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" required maxlength="255">
                       </div>
                       <div class="col-md-5">
                         <label for="penanggung" class="pg-label d-block">Penanggung Jawab</label>
                         <input type="text" id="penanggung" name="penanggung" class="form-control pg-input shadow-none"
-                               value="<?php echo htmlspecialchars($row['penanggung'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" maxlength="255">
+                               value="<?php echo htmlspecialchars($kopRow['penanggung'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" maxlength="255">
                       </div>
                     </div>
 
                     <div class="mb-3">
                       <label for="alamat" class="pg-label d-block">Alamat Kantor Koperasi</label>
-                      <textarea id="alamat" name="alamat" class="form-control pg-textarea shadow-none" rows="3"><?php echo htmlspecialchars($row['alamat'] ?? '', ENT_QUOTES, 'UTF-8'); ?></textarea>
+                      <textarea id="alamat" name="alamat" class="form-control pg-textarea shadow-none" rows="3"><?php echo htmlspecialchars($kopRow['alamat'] ?? '', ENT_QUOTES, 'UTF-8'); ?></textarea>
                     </div>
 
                     <div class="row g-3">
                       <div class="col-md-6">
                         <label for="email" class="pg-label d-block">Email Kontak</label>
                         <input type="email" id="email" name="email" class="form-control pg-input shadow-none"
-                               value="<?php echo htmlspecialchars($row['email'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                               value="<?php echo htmlspecialchars($kopRow['email'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                       </div>
                       <div class="col-md-6">
                         <label for="telepon" class="pg-label d-block">Nomor Telepon</label>
                         <input type="text" id="telepon" name="telepon" class="form-control pg-input shadow-none"
-                               value="<?php echo htmlspecialchars($row['telepon'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                               value="<?php echo htmlspecialchars($kopRow['telepon'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                       </div>
                     </div>
                   </div>
@@ -518,32 +518,32 @@ $tanggalIndonesia = $hariIni . ', ' . date('d') . ' ' . $bulanIni . ' ' . date('
                   </div>
                   <div class="p-4 text-center">
                     <div class="p-3 rounded-3 mb-3 d-inline-flex align-items-center justify-content-center" style="background:#F9FAFB; border:1px solid #EAECF0; min-width:140px; min-height:110px;">
-                      <?php if (!empty($row['logo'])): ?>
-                        <img id="logoPreviewImg" src="../../../assets/images/<?php echo htmlspecialchars($row['logo'], ENT_QUOTES, 'UTF-8'); ?>"
+                      <?php if (!empty($kopRow['logo'])): ?>
+                        <img id="logoPreviewImg" src="../../../assets/images/<?php echo htmlspecialchars($kopRow['logo'], ENT_QUOTES, 'UTF-8'); ?>"
                              alt="Logo Koperasi" style="max-height:84px; max-width:180px; object-fit:contain;">
                       <?php else: ?>
                         <img id="logoPreviewImg" src="" alt="Logo Koperasi" style="max-height:84px; max-width:180px; object-fit:contain; display:none;">
                       <?php endif; ?>
                     </div>
                     <div id="previewKopNama" style="font-size:16px; font-weight:700; color:#101828;">
-                      <?php echo htmlspecialchars($row['nama'] ?: 'Koperasi GAS', ENT_QUOTES, 'UTF-8'); ?>
+                      <?php echo htmlspecialchars(!empty($kopRow['nama']) ? $kopRow['nama'] : 'Koperasi GAS', ENT_QUOTES, 'UTF-8'); ?>
                     </div>
                     <div id="previewKopPj" style="font-size:12px; color:#667085; margin-top:2px;">
-                      <?php echo htmlspecialchars($row['penanggung'] ?: '-', ENT_QUOTES, 'UTF-8'); ?>
+                      <?php echo htmlspecialchars(!empty($kopRow['penanggung']) ? $kopRow['penanggung'] : '-', ENT_QUOTES, 'UTF-8'); ?>
                     </div>
                     <hr style="border-color:#F2F4F7; margin:14px 0;">
                     <div class="text-start" style="font-size:12px; color:#475467; line-height:1.55;">
                       <div class="mb-2 d-flex gap-2">
                         <i class="fe fe-mail" style="color:#FF5F0A; margin-top:2px;"></i>
-                        <span id="previewKopEmail"><?php echo htmlspecialchars($row['email'] ?: '-', ENT_QUOTES, 'UTF-8'); ?></span>
+                        <span id="previewKopEmail"><?php echo htmlspecialchars(!empty($kopRow['email']) ? $kopRow['email'] : '-', ENT_QUOTES, 'UTF-8'); ?></span>
                       </div>
                       <div class="mb-2 d-flex gap-2">
                         <i class="fe fe-phone" style="color:#FF5F0A; margin-top:2px;"></i>
-                        <span id="previewKopTelp"><?php echo htmlspecialchars($row['telepon'] ?: '-', ENT_QUOTES, 'UTF-8'); ?></span>
+                        <span id="previewKopTelp"><?php echo htmlspecialchars(!empty($kopRow['telepon']) ? $kopRow['telepon'] : '-', ENT_QUOTES, 'UTF-8'); ?></span>
                       </div>
                       <div class="d-flex gap-2">
                         <i class="fe fe-map-pin" style="color:#FF5F0A; margin-top:2px; flex-shrink:0;"></i>
-                        <span id="previewKopAlamat"><?php echo htmlspecialchars($row['alamat'] ?: '-', ENT_QUOTES, 'UTF-8'); ?></span>
+                        <span id="previewKopAlamat"><?php echo htmlspecialchars(!empty($kopRow['alamat']) ? $kopRow['alamat'] : '-', ENT_QUOTES, 'UTF-8'); ?></span>
                       </div>
                     </div>
                   </div>
@@ -566,8 +566,8 @@ $tanggalIndonesia = $hariIni . ', ' . date('d') . ' ' . $bulanIni . ' ' . date('
 
                   <div class="p-4">
                     <!-- ISOLATION INFO BANNER -->
-                    <div class="p-3 rounded-3 mb-4 d-flex align-items-center justify-content-between flex-wrap gap-3" style="background:#FFF9F5; border:1px solid #FFD6BA;">
-                      <div class="d-flex align-items-center gap-3">
+                    <div class="p-3 rounded-3 mb-4 d-flex align-items-center justify-content-between flex-wrap flex-md-nowrap gap-3" style="background:#FFF9F5; border:1px solid #FFD6BA;">
+                      <div class="d-flex align-items-center gap-3" style="min-width:0;">
                         <div style="width:42px; height:42px; border-radius:50%; background:#FFF0E6; color:#EA580C; font-weight:800; font-size:15px; display:flex; align-items:center; justify-content:center; border:1.5px solid #FFD6BA; flex-shrink:0;">
                           <?php echo strtoupper(substr(trim($adminRow['nama'] ?? 'A'), 0, 1)); ?>
                         </div>
@@ -577,11 +577,11 @@ $tanggalIndonesia = $hariIni . ', ' . date('d') . ' ' . $bulanIni . ' ' . date('
                             <span style="font-weight:500; color:#667085;">(@<?php echo htmlspecialchars($adminRow['username'] ?? '-', ENT_QUOTES, 'UTF-8'); ?>)</span>
                           </div>
                           <div style="font-size:12px; color:#B54708; margin-top:2px;">
-                            <i class="fe fe-lock me-1"></i> Perubahan di halaman ini <strong>hanya memengaruhi akun Anda sendiri</strong>, tidak mengubah akun admin/HRD lain.
+                            <i class="fe fe-lock me-1"></i> Perubahan di sini <strong>hanya memengaruhi akun Anda sendiri</strong>, tidak mengubah akun admin/HRD lain.
                           </div>
                         </div>
                       </div>
-                      <span style="padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:600; background:#ECFDF3; color:#027A48; border:1px solid #A6F4C5;">
+                      <span class="flex-shrink-0" style="padding:4px 11px; border-radius:999px; font-size:11.5px; font-weight:600; background:#ECFDF3; color:#027A48; border:1px solid #A6F4C5; white-space:nowrap;">
                         <?php echo htmlspecialchars(ucfirst($adminRow['hak_akses'] ?? 'Admin'), ENT_QUOTES, 'UTF-8'); ?> Aktif
                       </span>
                     </div>
