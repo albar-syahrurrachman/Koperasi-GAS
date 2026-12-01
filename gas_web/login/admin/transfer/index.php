@@ -820,7 +820,7 @@ if (!function_exists('getUserPhotoUrl')) {
                       <!-- Aksi -->
                       <td class="text-center" style="white-space:nowrap;">
                         <button type="button" class="btn-act btn-act-detail btn-tr-detail" data-id="<?php echo $idTrans; ?>" title="Lihat Detail Transfer">
-                          <i class="fa-regular fa-file-lines"></i> Detail
+                          <i class="fe fe-eye"></i> Detail
                         </button>
                       </td>
                     </tr>
