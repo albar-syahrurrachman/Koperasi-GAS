@@ -1116,8 +1116,10 @@ if (!function_exists('getUserPhotoUrl')) {
                   <?php if (empty($rowsData)): ?>
                     <tr>
                       <td colspan="8" class="text-center py-5 text-muted">
-                        <div style="font-size:32px; margin-bottom:8px;">📂</div>
-                        <div style="font-weight:600; color:#344054;">
+                        <div class="d-inline-flex align-items-center justify-content-center mb-3" style="width:52px; height:52px; border-radius:14px; background:#F9FAFB; border:1px solid #EAECF0; color:#98A2B3;">
+                          <i class="fe <?php echo $isPayment ? 'fe-credit-card' : 'fe-inbox'; ?>" style="font-size:22px;"></i>
+                        </div>
+                        <div style="font-weight:600; color:#344054; font-size:13.5px;">
                           <?php echo $isPayment ? 'Tidak ada data pembayaran pinjaman' : 'Tidak ada data pengajuan pinjaman'; ?>
                         </div>
                         <div style="font-size:12px; color:#667085; margin-top:2px;">
