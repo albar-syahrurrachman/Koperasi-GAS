@@ -1,25 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://anggota.koperasi.coglinetech.com/</loc>
+    <loc>https://koperasi.coglinetech.com/anggota/</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://anggota.koperasi.coglinetech.com/panduan.html</loc>
+    <loc>https://koperasi.coglinetech.com/anggota/panduan.html</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://anggota.koperasi.coglinetech.com/tentang.html</loc>
+    <loc>https://koperasi.coglinetech.com/anggota/tentang.html</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://anggota.koperasi.coglinetech.com/syarat.html</loc>
+    <loc>https://koperasi.coglinetech.com/anggota/syarat.html</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
