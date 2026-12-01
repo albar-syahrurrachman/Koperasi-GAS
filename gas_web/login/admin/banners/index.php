@@ -187,26 +187,27 @@ $tanggalIndonesia = $hariIni . ', ' . date('d') . ' ' . $bulanIni . ' ' . date('
       box-shadow: 0 0 0 3px rgba(18, 183, 106, 0.15);
     }
 
-    /* Badges */
-    .badge-status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 600;
-      white-space: nowrap;
+    /* Badges (spesifik agar tidak tertimpa CSS global) */
+    .bn-status-pill {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      padding: 4px 11px !important;
+      border-radius: 999px !important;
+      font-size: 11.5px !important;
+      font-weight: 600 !important;
+      white-space: nowrap !important;
+      line-height: 1.3 !important;
     }
-    .badge-status-pill.status-active {
-      background-color: #ECFDF3;
-      color: #027A48;
-      border: 1px solid #A6F4C5;
+    .bn-status-pill.bn-pill-active {
+      background-color: #ECFDF3 !important;
+      color: #027A48 !important;
+      border: 1px solid #A6F4C5 !important;
     }
-    .badge-status-pill.status-inactive {
-      background-color: #F2F4F7;
-      color: #475467;
-      border: 1px solid #D0D5DD;
+    .bn-status-pill.bn-pill-inactive {
+      background-color: #F2F4F7 !important;
+      color: #475467 !important;
+      border: 1px solid #D0D5DD !important;
     }
 
     .badge-order {
@@ -408,7 +409,7 @@ $tanggalIndonesia = $hariIni . ', ' . date('d') . ' ' . $bulanIni . ' ' . date('
                 </div>
               </div>
               <div class="mt-2">
-                <h3 style="font-size:1.75rem; font-weight:700; color:#101828; margin:0;"><?php echo $kpiTotal; ?></h3>
+                <h3 style="font-size:1.75rem; font-weight:700; color:#101828; margin:0;" id="kpiTotalCount"><?php echo $kpiTotal; ?></h3>
                 <span style="font-size:11.5px; color:#667085;">Seluruh banner terdaftar</span>
               </div>
             </div>
@@ -456,15 +457,15 @@ $tanggalIndonesia = $hariIni . ', ' . date('d') . ' ' . $bulanIni . ' ' . date('
 
           <!-- UNIFIED TOOLBAR -->
           <div class="d-flex justify-content-between align-items-center p-3 border-bottom flex-wrap gap-3" style="border-color:#EAECF0 !important; background:#FFFFFF;">
-            <div class="d-flex align-items-center gap-1 p-1 rounded-3" style="background:#F2F4F7;">
+            <div id="bnStatusTabs" class="d-flex align-items-center gap-1 p-1 rounded-3" style="background:#F2F4F7;">
               <a href="?status=all" class="status-tab-btn <?php echo ($statusFilter === 'all') ? 'active' : ''; ?>">
-                Semua ( <?php echo $kpiTotal; ?> )
+                Semua ( <span id="tabCountAll"><?php echo $kpiTotal; ?></span> )
               </a>
               <a href="?status=active" class="status-tab-btn <?php echo ($statusFilter === 'active') ? 'active' : ''; ?>">
-                Aktif ( <?php echo $kpiActive; ?> )
+                Aktif ( <span id="tabCountActive"><?php echo $kpiActive; ?></span> )
               </a>
               <a href="?status=inactive" class="status-tab-btn <?php echo ($statusFilter === 'inactive') ? 'active' : ''; ?>">
-                Nonaktif ( <?php echo $kpiInactive; ?> )
+                Nonaktif ( <span id="tabCountInactive"><?php echo $kpiInactive; ?></span> )
               </a>
             </div>
 
@@ -485,7 +486,7 @@ $tanggalIndonesia = $hariIni . ', ' . date('d') . ' ' . $bulanIni . ' ' . date('
                   <th style="width:180px;" class="text-center">Aksi</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody id="bnTableBody">
                 <?php if (empty($banners)): ?>
                   <tr>
                     <td colspan="6" class="text-center py-5 text-muted">
@@ -522,8 +523,8 @@ $tanggalIndonesia = $hariIni . ', ' . date('d') . ' ' . $bulanIni . ' ' . date('
                     </td>
                     <td class="text-center">
                       <?php if ($imgSrc): ?>
-                        <div class="banner-thumb-wrap" onclick="previewBanner('<?php echo $imgSrc; ?>', 'Slider #<?php echo intval($banner['id']); ?> (Urutan <?php echo intval($banner['sort_order']); ?>)')">
-                          <img src="<?php echo $imgSrc; ?>" alt="Banner #<?php echo intval($banner['id']); ?>" class="banner-thumb">
+                        <div class="banner-thumb-wrap" onclick="previewBanner('<?php echo $imgSrc; ?>', 'Pratinjau Slider (Urutan <?php echo intval($banner['sort_order']); ?>)')">
+                          <img src="<?php echo $imgSrc; ?>" alt="Banner Slider" class="banner-thumb">
                           <div class="banner-thumb-overlay">
                             <i class="fe fe-zoom-in"></i>
                           </div>
@@ -540,7 +541,7 @@ $tanggalIndonesia = $hariIni . ', ' . date('d') . ' ' . $bulanIni . ' ' . date('
                                type="checkbox"
                                data-id="<?php echo intval($banner['id']); ?>"
                                <?php echo $isActive ? 'checked' : ''; ?>>
-                        <span class="badge-status-pill <?php echo $isActive ? 'status-active' : 'status-inactive'; ?>">
+                        <span class="bn-status-pill <?php echo $isActive ? 'bn-pill-active' : 'bn-pill-inactive'; ?>">
                           <span style="width:6px; height:6px; border-radius:50%; background:currentColor; display:inline-block;"></span>
                           <span class="status-label-text"><?php echo $isActive ? 'Aktif' : 'Nonaktif'; ?></span>
                         </span>
@@ -558,7 +559,7 @@ $tanggalIndonesia = $hariIni . ', ' . date('d') . ' ' . $bulanIni . ' ' . date('
                           <i class="fe fe-edit"></i> Edit
                         </a>
                         <button type="button" class="btn-act btn-act-delete"
-                                onclick="confirmDelete(<?php echo intval($banner['id']); ?>, 'Slider #<?php echo intval($banner['id']); ?> (Urutan <?php echo intval($banner['sort_order']); ?>)')"
+                                onclick="confirmDelete(<?php echo intval($banner['id']); ?>, 'Slider (Urutan <?php echo intval($banner['sort_order']); ?>)')"
                                 title="Hapus Slider">
                           <i class="fe fe-trash-2"></i> Hapus
                         </button>
@@ -635,57 +636,122 @@ $tanggalIndonesia = $hariIni . ', ' . date('d') . ' ' . $bulanIni . ' ' . date('
   <?php include "../dashboard/js.php"; ?>
 
   <script>
+  let isTogglingStatus = false;
+
   function previewBanner(src, title) {
     document.getElementById('previewImage').src = src;
-    document.getElementById('previewModalTitle').textContent = title || 'Preview Gambar Banner';
+    document.getElementById('previewModalTitle').textContent = title || 'Pratinjau Gambar Banner';
     new bootstrap.Modal(document.getElementById('imagePreviewModal')).show();
   }
 
-  document.querySelectorAll('.status-toggle').forEach(function(toggle) {
-    toggle.addEventListener('change', function() {
-      const id = this.getAttribute('data-id');
-      const newStatus = this.checked ? 1 : 0;
-      const self = this;
+  // Silent Refresh: sinkronkan KPI cards, tab counter, & tabel di background tanpa flash/gangguan
+  function silentRefreshBanners(targetUrl) {
+    if (isTogglingStatus) return;
+    // Jangan ganggu jika ada modal terbuka
+    if (document.querySelector('.modal.show')) return;
 
-      fetch('', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: 'toggle_status=1&id=' + encodeURIComponent(id) + '&new_status=' + encodeURIComponent(newStatus)
-      })
-      .then(function(response) { return response.json(); })
-      .then(function(data) {
-        if (data.success) {
-          const pill = self.parentElement.querySelector('.badge-status-pill');
-          const txt = pill ? pill.querySelector('.status-label-text') : null;
-          if (pill && txt) {
-            if (data.new_status == 1) {
-              pill.className = 'badge-status-pill status-active';
-              txt.textContent = 'Aktif';
-            } else {
-              pill.className = 'badge-status-pill status-inactive';
-              txt.textContent = 'Nonaktif';
-            }
-          }
-        } else {
-          if (typeof showAdminInfoDialog === 'function') {
-            showAdminInfoDialog({ title: 'Gagal Mengubah Status', message: data.error || 'Terjadi kesalahan.' });
-          }
-          self.checked = !self.checked;
+    var url = targetUrl || window.location.href;
+    fetch(url, {
+      method: 'GET',
+      credentials: 'same-origin',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(function(resp) {
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      return resp.text();
+    })
+    .then(function(html) {
+      if (isTogglingStatus || document.querySelector('.modal.show')) return;
+      var parser = new DOMParser();
+      var doc = parser.parseFromString(html, 'text/html');
+
+      ['kpiTotalCount', 'kpiActiveCount', 'kpiInactiveCount', 'bnStatusTabs', 'bnTableBody'].forEach(function(id) {
+        var nextEl = doc.getElementById(id);
+        var curEl = document.getElementById(id);
+        if (nextEl && curEl) {
+          curEl.innerHTML = nextEl.innerHTML;
         }
-      })
-      .catch(function() {
-        if (typeof showAdminInfoDialog === 'function') {
-          showAdminInfoDialog({ title: 'Gangguan Layanan', message: 'Gagal menghubungi server.' });
-        }
-        self.checked = !self.checked;
       });
+
+      if (targetUrl && window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', targetUrl);
+      }
+    })
+    .catch(function() {
+      // Silent fail — tidak mengganggu user saat background sync
+    });
+  }
+
+  // Event delegation untuk status-toggle (aman setelah silent refresh)
+  document.addEventListener('change', function(e) {
+    var toggle = e.target;
+    if (!toggle || !toggle.classList || !toggle.classList.contains('status-toggle')) return;
+
+    const id = toggle.getAttribute('data-id');
+    const newStatus = toggle.checked ? 1 : 0;
+    isTogglingStatus = true;
+    toggle.disabled = true;
+
+    fetch('', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'toggle_status=1&id=' + encodeURIComponent(id) + '&new_status=' + encodeURIComponent(newStatus)
+    })
+    .then(function(response) { return response.json(); })
+    .then(function(data) {
+      isTogglingStatus = false;
+      toggle.disabled = false;
+      if (data.success) {
+        const pill = toggle.parentElement.querySelector('.bn-status-pill');
+        const txt = pill ? pill.querySelector('.status-label-text') : null;
+        if (pill && txt) {
+          if (data.new_status == 1) {
+            pill.className = 'bn-status-pill bn-pill-active';
+            txt.textContent = 'Aktif';
+          } else {
+            pill.className = 'bn-status-pill bn-pill-inactive';
+            txt.textContent = 'Nonaktif';
+          }
+        }
+        // Langsung sinkronkan KPI cards & tab counters lewat silent refresh
+        silentRefreshBanners();
+      } else {
+        if (typeof showAdminInfoDialog === 'function') {
+          showAdminInfoDialog({ title: 'Gagal Mengubah Status', message: data.error || 'Terjadi kesalahan.' });
+        }
+        toggle.checked = !toggle.checked;
+      }
+    })
+    .catch(function() {
+      isTogglingStatus = false;
+      toggle.disabled = false;
+      if (typeof showAdminInfoDialog === 'function') {
+        showAdminInfoDialog({ title: 'Gangguan Layanan', message: 'Gagal menghubungi server.' });
+      }
+      toggle.checked = !toggle.checked;
     });
   });
+
+  // Smooth AJAX filter tab
+  $(document).on('click', '#bnStatusTabs a.status-tab-btn', function(e) {
+    var href = $(this).attr('href');
+    if (!href) return;
+    e.preventDefault();
+    var url = new URL(href, window.location.href);
+    silentRefreshBanners(url.toString());
+  });
+
+  // Auto Silent Refresh tiap 15 detik (berhenti otomatis jika tab tidak aktif / modal terbuka)
+  setInterval(function() {
+    if (!document.hidden && !isTogglingStatus && !document.querySelector('.modal.show')) {
+      silentRefreshBanners();
+    }
+  }, 15000);
 
   let deleteId = null;
   function confirmDelete(id, title) {
     deleteId = id;
-    document.getElementById('delete-title').textContent = title || ('Slider #' + id);
+    document.getElementById('delete-title').textContent = title || 'slider ini';
     new bootstrap.Modal(document.getElementById('deleteModal')).show();
   }
   document.getElementById('confirm-delete-btn').addEventListener('click', function() {
@@ -697,7 +763,11 @@ $tanggalIndonesia = $hariIni . ', ' . date('d') . ' ' . $bulanIni . ' ' . date('
     var $icon = $('#topRefreshIcon');
     $btn.prop('disabled', true);
     $icon.addClass('spin-animation');
-    setTimeout(function() { window.location.reload(); }, 250);
+    silentRefreshBanners();
+    setTimeout(function() {
+      $btn.prop('disabled', false);
+      $icon.removeClass('spin-animation');
+    }, 450);
   });
   </script>
 

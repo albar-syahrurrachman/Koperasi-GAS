@@ -224,7 +224,7 @@ $tanggalIndonesia = $hariIni . ', ' . date('d') . ' ' . $bulanIni . ' ' . date('
         <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-3 mb-4 border-bottom" style="border-color:#EAECF0 !important;">
           <div>
             <h3 class="mb-1" style="font-weight:700; color:#101828; font-size:22px; letter-spacing:-0.4px;">
-              Edit Slider #<?php echo intval($banner['id']); ?>
+              Edit Slider
             </h3>
             <div class="d-flex align-items-center gap-2 flex-wrap" style="font-size:13px; color:#475467;">
               <span style="font-weight:600; color:#344054;"><?php echo $tanggalIndonesia; ?></span>
@@ -327,8 +327,8 @@ $tanggalIndonesia = $hariIni . ', ' . date('d') . ' ' . $bulanIni . ' ' . date('
               </div>
               <div class="px-4 py-3">
                 <div class="info-row">
-                  <span style="color:#667085;">ID Slider</span>
-                  <strong style="color:#101828;">#<?php echo intval($banner['id']); ?></strong>
+                  <span style="color:#667085;">Urutan Tampil</span>
+                  <strong style="color:#EA580C;">Urutan <?php echo intval($banner['sort_order'] ?? 0); ?></strong>
                 </div>
                 <div class="info-row">
                   <span style="color:#667085;">Dibuat</span>
