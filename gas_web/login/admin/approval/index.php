@@ -1071,22 +1071,19 @@ if (!function_exists('getUserPhotoUrl')) {
                 <?php endif; ?>
               </div>
 
-              <!-- Right Tools: Live Search Input -->
+              <!-- Right Tools: Live Search Input (100% Konsisten dengan Simpanan Wajib) -->
               <div class="d-flex align-items-center gap-2">
-                <div class="input-group" style="width:270px; height:36px;">
-                  <span class="input-group-text bg-white border-end-0" style="border-color:#D0D5DD; border-radius:8px 0 0 8px; padding-left:11px; padding-right:8px; height:36px;">
-                    <svg id="loanSearchIcon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="#667085" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                    <span id="loanSearchSpinner" class="spinner-border spinner-border-sm d-none" role="status" style="width:14px; height:14px; color:#FF5F0A; border-width:2px;"></span>
-                  </span>
-                  <input type="text" id="loanSearchInput" class="form-control border-start-0 <?php echo $searchVal !== '' ? 'border-end-0' : ''; ?> shadow-none"
-                         value="<?php echo htmlspecialchars($searchVal, ENT_QUOTES, 'UTF-8'); ?>"
-                         placeholder="Cari nama, no. HP, ID..."
-                         style="border-color:#D0D5DD; border-radius:<?php echo $searchVal !== '' ? '0' : '0 8px 8px 0'; ?>; font-size:12.5px; height:36px;" autocomplete="off">
-                  <button type="button" id="loanSearchClear" class="btn bg-white border-start-0 shadow-none <?php echo $searchVal !== '' ? '' : 'd-none'; ?>"
-                          title="Hapus pencarian"
-                          style="border-color:#D0D5DD; border-radius:0 8px 8px 0; color:#98A2B3; padding:0 10px; height:36px;">
-                    <i class="fe fe-x" style="font-size:13px;"></i>
-                  </button>
+                <div class="search-wrapper" style="width:240px;">
+                  <div class="input-group" style="height:36px;">
+                    <span class="input-group-text bg-white border-end-0" style="border-color:#D0D5DD; border-radius:8px 0 0 8px; padding-left:11px; padding-right:8px; height:36px;">
+                      <svg id="loanSearchIcon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="#667085" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                      <span id="loanSearchSpinner" class="spinner-border spinner-border-sm d-none" role="status" style="width:14px; height:14px; color:#FF5F0A; border-width:2px;"></span>
+                    </span>
+                    <input type="text" id="loanSearchInput" class="form-control border-start-0 shadow-none"
+                           value="<?php echo htmlspecialchars($searchVal, ENT_QUOTES, 'UTF-8'); ?>"
+                           placeholder="Cari nama, no. HP..."
+                           style="border-color:#D0D5DD; border-radius:0 8px 8px 0; font-size:12.5px; height:36px;" autocomplete="off">
+                  </div>
                 </div>
               </div>
 
@@ -1672,25 +1669,10 @@ if (!function_exists('getUserPhotoUrl')) {
 
       // Live Smooth AJAX Search, Status Tabs & Pagination (tanpa reload halaman / patah-patah)
       var searchInput = document.getElementById('loanSearchInput');
-      var searchClear = document.getElementById('loanSearchClear');
       var searchIcon = document.getElementById('loanSearchIcon');
       var searchSpinner = document.getElementById('loanSearchSpinner');
       var activeFetchCtrl = null;
       var searchTimer = null;
-
-      function syncClearButton() {
-        if (!searchInput || !searchClear) return;
-        var hasVal = searchInput.value.trim() !== '';
-        if (hasVal) {
-          searchClear.classList.remove('d-none');
-          searchInput.classList.add('border-end-0');
-          searchInput.style.borderRadius = '0';
-        } else {
-          searchClear.classList.add('d-none');
-          searchInput.classList.remove('border-end-0');
-          searchInput.style.borderRadius = '0 8px 8px 0';
-        }
-      }
 
       function setSearchingState(isLoading) {
         var tbody = document.getElementById('approvalTableBody');
@@ -1752,9 +1734,7 @@ if (!function_exists('getUserPhotoUrl')) {
       }
 
       if (searchInput) {
-        syncClearButton();
         searchInput.addEventListener('input', function() {
-          syncClearButton();
           clearTimeout(searchTimer);
           searchTimer = setTimeout(function() {
             var val = searchInput.value.trim();
@@ -1783,20 +1763,6 @@ if (!function_exists('getUserPhotoUrl')) {
             }
             fetchAndSwapTable(url.toString(), true);
           }
-        });
-      }
-
-      if (searchClear) {
-        searchClear.addEventListener('click', function() {
-          if (!searchInput) return;
-          clearTimeout(searchTimer);
-          searchInput.value = '';
-          syncClearButton();
-          searchInput.focus();
-          var url = new URL(window.location.href);
-          url.searchParams.set('page', '1');
-          url.searchParams.delete('search');
-          fetchAndSwapTable(url.toString(), true);
         });
       }
 
