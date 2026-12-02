@@ -1,0 +1,3 @@
+RewriteEngine On
+RewriteCond %{HTTP_HOST} ^koperasi\.coglinetech\.com$ [NC]
+RewriteRule ^(.*)$ https://anggota.koperasi.coglinetech.com/$1 [L,R=301]

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://koperasi.coglinetech.com/anggota/sitemap.xml
+Sitemap: https://anggota.koperasi.coglinetech.com/sitemap.xml
