@@ -126,7 +126,7 @@ function sendOTPViaFonnte($no_hp, $kode_otp, $token) {
         'preview' => 'false'
     ));
 
-    // Inisialisasi cURL (Fonnte API: url-encoded + Authorization header)
+    // Inisialisasi cURL (Fonnte API atau Cogline WA Gateway jika dikonfigurasi)
     // Validasi OTP numeric
     if (!ctype_digit((string)$kode_otp)) {
         return array(
@@ -134,6 +134,10 @@ function sendOTPViaFonnte($no_hp, $kode_otp, $token) {
             'message' => 'OTP harus berupa angka',
             'response' => null
         );
+    }
+
+    if (defined('COGLINE_WA_GATEWAY_URL') && trim((string)COGLINE_WA_GATEWAY_URL) !== '') {
+        return sendViaCoglineWaGateway($no_hp, $message);
     }
 
     $curl = curl_init();
@@ -261,6 +265,10 @@ function sendWhatsAppMessage($no_hp, $message, $token) {
         return ['success' => false, 'message' => 'Nomor setelah normalisasi tidak memenuhi format 62...', 'response' => null];
     }
 
+    if (defined('COGLINE_WA_GATEWAY_URL') && trim((string)COGLINE_WA_GATEWAY_URL) !== '') {
+        return sendViaCoglineWaGateway($no_hp, $message);
+    }
+
     $postFields = http_build_query(array('target' => $no_hp, 'message' => $message, 'countryCode' => '62', 'delay' => '0', 'typing' => 'false', 'connectOnly' => 'true', 'preview' => 'false'));
 
     $curl = curl_init();
@@ -312,6 +320,59 @@ function sendWhatsAppMessage($no_hp, $message, $token) {
     $reason = isset($parsed['reason']) ? $parsed['reason'] : 'Unknown error';
     @file_put_contents(__DIR__ . '/api_debug.log', date('c') . " Fonnte API returned failed for {$no_hp}: {$reason}\n", FILE_APPEND);
     return ['success' => false, 'message' => 'Fonnte API Error: ' . $reason, 'response' => $response, 'http_code' => 200];
+}
+
+/**
+ * Kirim pesan/OTP melalui Cogline WA Gateway (Self-Hosted)
+ * @param string $no_hp nomor tujuan format internasional (62...)
+ * @param string $message isi pesan
+ * @return array
+ */
+function sendViaCoglineWaGateway($no_hp, $message) {
+    $baseUrl = rtrim((string)COGLINE_WA_GATEWAY_URL, '/');
+    $apiKey = defined('COGLINE_WA_GATEWAY_KEY') ? (string)COGLINE_WA_GATEWAY_KEY : '';
+    $session = defined('COGLINE_WA_GATEWAY_SESSION') ? (string)COGLINE_WA_GATEWAY_SESSION : 'main';
+
+    $payload = json_encode([
+        'target' => $no_hp,
+        'message' => $message,
+        'session' => $session,
+        'project' => 'Koperasi GAS',
+    ]);
+
+    $curl = curl_init();
+    curl_setopt_array($curl, [
+        CURLOPT_URL => $baseUrl . '/api/send',
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => $payload,
+        CURLOPT_HTTPHEADER => [
+            'Content-Type: application/json',
+            'X-API-Key: ' . $apiKey,
+        ],
+        CURLOPT_TIMEOUT => 20,
+        CURLOPT_CONNECTTIMEOUT => 10,
+    ]);
+
+    $response = curl_exec($curl);
+    $curl_error = curl_error($curl);
+    $curl_info = curl_getinfo($curl);
+    curl_close($curl);
+
+    $http_code = $curl_info['http_code'] ?? 0;
+    @file_put_contents(__DIR__ . '/log_otp_fonte.txt', date('c') . " | sendViaCoglineWaGateway target={$no_hp} http_code={$http_code}\n", FILE_APPEND);
+
+    if ($curl_error) {
+        return ['success' => false, 'message' => 'cURL Error: ' . $curl_error, 'response' => $response, 'http_code' => $http_code];
+    }
+
+    $parsed = json_decode((string)$response, true);
+    if ($http_code >= 200 && $http_code < 300 && is_array($parsed) && (!empty($parsed['success']) || !empty($parsed['status']))) {
+        return ['success' => true, 'message' => 'Pesan berhasil dikirim via Cogline WA Gateway', 'response' => $response, 'http_code' => $http_code];
+    }
+
+    $reason = is_array($parsed) ? ($parsed['message'] ?? $parsed['reason'] ?? 'Unknown error') : 'Invalid response';
+    return ['success' => false, 'message' => 'WA Gateway Error: ' . $reason, 'response' => $response, 'http_code' => $http_code];
 }
 
 // ============================================================================
