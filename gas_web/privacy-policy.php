@@ -14,9 +14,142 @@ $currentYear = date('Y');
     <title>Privacy Policy - <?php echo $appName; ?></title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="https://koperasi.coglinetech.com/assets/logo.png">
+    <link rel="stylesheet" href="https://anggota.koperasi.coglinetech.com/assets/public-polish.css">
     <style>
         * { scroll-behavior: smooth; }
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        nav.public-navbar {
+            height: 72px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid #E2E8F0;
+        }
+        .public-nav-inner {
+            max-width: 1200px;
+            height: 72px;
+            margin: 0 auto;
+            padding: 0 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+        .public-nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #0F172A;
+            text-decoration: none;
+        }
+        .public-nav-logo-icon {
+            width: 40px;
+            height: 40px;
+            border: 1px solid #FFD6BA;
+            border-radius: 10px;
+            background: #FFF9F5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+        }
+        .public-nav-logo-icon img { width: 100%; height: 100%; object-fit: contain; }
+        .public-nav-brand {
+            font-family: 'Sora', sans-serif;
+            font-size: .95rem;
+            font-weight: 700;
+            line-height: 1.25;
+        }
+        .public-nav-brand span {
+            display: block;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #EA580C;
+            font-size: .72rem;
+            font-weight: 600;
+        }
+        .public-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .public-nav-link {
+            padding: 8px 14px;
+            border-radius: 8px;
+            color: #475569;
+            font-size: .875rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .public-nav-link:hover { background: #F1F5F9; color: #0F172A; }
+        .public-nav-download {
+            margin-left: 8px;
+            padding: 9px 18px;
+            border-radius: 8px;
+            background: #FF5F0A;
+            color: #FFFFFF;
+            font-size: .85rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .public-footer {
+            background: #0F172A;
+            color: #94A3B8;
+            padding: 48px 5% 20px;
+        }
+        .public-footer-inner { max-width: 1200px; margin: 0 auto; }
+        .public-footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 48px;
+            padding-bottom: 36px;
+        }
+        .public-footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            color: #FFFFFF;
+            font-family: 'Sora', sans-serif;
+            font-size: .95rem;
+            font-weight: 700;
+        }
+        .public-footer-logo-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: #FFFFFF;
+            padding: 5px;
+        }
+        .public-footer-logo-icon img { width: 100%; height: 100%; object-fit: contain; }
+        .public-footer-logo span span { color: #FF5F0A; }
+        .public-footer-brand p,
+        .public-footer-col a { color: #94A3B8; font-size: .85rem; }
+        .public-footer-col h4 {
+            color: #FFFFFF;
+            font-size: .78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            margin-bottom: 16px;
+        }
+        .public-footer-col ul { list-style: none; margin: 0; padding: 0; }
+        .public-footer-col li { margin: 8px 0; }
+        .public-footer-col a { text-decoration: none; }
+        .public-footer-col a:hover { color: #FF5F0A; }
+        .public-footer-bottom {
+            border-top: 1px solid #1E293B;
+            padding-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            font-size: .75rem;
+        }
         .fade-in { animation: fadeIn 0.5s ease-in; }
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(10px); }
@@ -30,11 +163,23 @@ $currentYear = date('Y');
             -webkit-text-fill-color: transparent;
             background-clip: text;
         }
-        .language-toggle { transition: all 0.3s ease; }
-        .language-toggle.active {
-            background: linear-gradient(135deg, #1a6b3c 0%, #27ae60 100%);
-            color: white;
-            box-shadow: 0 4px 15px rgba(26, 107, 60, 0.3);
+        .language-toggle { display: flex; gap: 4px; transition: all 0.3s ease; }
+        .language-btn {
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 1px solid #E2E8F0;
+            background: #FFFFFF;
+            color: #64748B;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .language-btn:hover { background: #F1F5F9; color: #0F172A; }
+        .language-btn.active {
+            background: #FF5F0A;
+            color: #FFFFFF;
+            border-color: #FF5F0A;
         }
         .toc-link {
             transition: all 0.2s ease;
@@ -49,6 +194,67 @@ $currentYear = date('Y');
         .accent-bg { background-color: #1a6b3c; }
         .accent-light { background-color: #e8f5e9; }
         .accent-border { border-color: #1a6b3c; }
+        @media (max-width: 768px) {
+            .public-nav-links { display: none; }
+            .public-nav-inner { height: 64px; padding: 0 16px; }
+            nav.public-navbar { height: 64px; }
+            .public-footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
+        }
+        @media (max-width: 600px) {
+            .public-footer-grid { grid-template-columns: 1fr; }
+            .public-footer-bottom { flex-direction: column; }
+        }
+
+    /* ========================================================================
+       PAGE HEADER - SESUAI DENGAN syarat.html / panduan.html / tentang.html
+       ======================================================================== */
+    .page-header {
+        background: #FFFFFF;
+        border-bottom: 1px solid #E2E8F0;
+        padding: 48px 5%;
+    }
+    .page-header-inner {
+        max-width: 1120px;
+        margin: 0 auto;
+    }
+    .page-breadcrumb {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #64748B;
+        margin-bottom: 14px;
+    }
+    .page-breadcrumb a {
+        color: #64748B;
+        text-decoration: none;
+        transition: color 0.15s;
+    }
+    .page-breadcrumb a:hover {
+        color: #EA580C;
+    }
+    .page-breadcrumb .current {
+        color: #EA580C;
+    }
+    .page-header h1 {
+        font-family: 'Sora', sans-serif;
+        font-size: clamp(1.75rem, 3.2vw, 2.4rem);
+        font-weight: 800;
+        color: #0F172A;
+        letter-spacing: -0.025em;
+        line-height: 1.2;
+        margin-bottom: 12px;
+    }
+    .page-header h1 span {
+        color: #FF5F0A;
+    }
+    .page-header p {
+        color: #475569;
+        font-size: 1rem;
+        max-width: 640px;
+        line-height: 1.7;
+    }
     </style>
 </head>
 
@@ -56,30 +262,44 @@ $currentYear = date('Y');
 <div class="min-h-screen flex flex-col">
 
     <!-- Header -->
-    <header class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-200/50 shadow-sm">
-        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-green-600 to-green-800 flex items-center justify-center shadow-lg">
-                    <i class="fas fa-shield-alt text-white text-lg"></i>
+    <nav class="public-navbar">
+        <div class="public-nav-inner">
+            <a href="https://anggota.koperasi.coglinetech.com/" class="public-nav-logo">
+                <div class="public-nav-logo-icon">
+                    <img src="https://koperasi.coglinetech.com/assets/logo.png" alt="Logo Koperasi GAS">
                 </div>
-                <div>
-                    <h1 class="text-xl font-bold text-gray-900"><?php echo $appName; ?></h1>
-                    <p class="text-xs text-gray-500">Sistem Informasi Koperasi</p>
+                <div class="public-nav-brand">
+                    Koperasi GAS
+                    <span>Gusti Artha Sejahtera</span>
                 </div>
+            </a>
+            <div class="public-nav-links">
+                <a href="https://anggota.koperasi.coglinetech.com/#fitur" class="public-nav-link">Fitur</a>
+                <a href="https://anggota.koperasi.coglinetech.com/panduan.html" class="public-nav-link">Panduan</a>
+                <a href="#privacy-footer" class="public-nav-link">Dukungan</a>
+                <a href="https://app.coglinetech.com/apps/koperasi-gusti-artha-sejahtera" target="_blank" rel="noopener" class="public-nav-download">
+                    <i class="fas fa-mobile-screen-button mr-1"></i> Mobile Anggota
+                </a>
             </div>
-            <!-- Language Toggle -->
-            <div class="flex items-center gap-2 bg-gray-100 p-1 rounded-lg">
-                <button onclick="setLanguage('en')" id="btn-en"
-                    class="language-toggle active px-4 py-2 rounded-md font-medium text-sm">
-                    <i class="fas fa-globe mr-1"></i> EN
-                </button>
-                <button onclick="setLanguage('id')" id="btn-id"
-                    class="language-toggle px-4 py-2 rounded-md font-medium text-sm text-gray-600">
-                    <i class="fas fa-globe mr-1"></i> ID
-                </button>
+            <div class="language-toggle">
+                <button id="btn-en" class="language-btn" onclick="setLanguage('en')">EN</button>
+                <button id="btn-id" class="language-btn active" onclick="setLanguage('id')">ID</button>
             </div>
         </div>
-    </header>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="page-header-inner">
+            <div class="page-breadcrumb">
+                <a href="https://anggota.koperasi.coglinetech.com/">Beranda</a>
+                <span>/</span>
+                <span class="current">Kebijakan Privasi</span>
+            </div>
+            <h1>Kebijakan <span>Privasi</span></h1>
+            <p>Kami berkomitmen untuk melindungi privasi Anda dan memastikan transparansi dalam cara kami menangani data pribadi Anda.</p>
+        </div>
+    </div>
 
     <!-- Main Content -->
     <main class="flex-1 max-w-7xl mx-auto w-full px-6 py-12">
@@ -579,15 +799,56 @@ $currentYear = date('Y');
                     </p>
                 </section>
 
-                <!-- Footer -->
-                <div class="mt-12 pt-8 border-t border-gray-200 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-gray-600">
-                    <p>© <?php echo $currentYear; ?> <?php echo $appName; ?>. All rights reserved.</p>
-                </div>
-
             </article>
         </div>
     </main>
 </div>
+
+<footer class="public-footer" id="privacy-footer">
+    <div class="public-footer-inner">
+        <div class="public-footer-grid">
+            <div class="public-footer-brand">
+                <div class="public-footer-logo">
+                    <div class="public-footer-logo-icon">
+                        <img src="https://koperasi.coglinetech.com/assets/logo.png" alt="Logo Koperasi GAS">
+                    </div>
+                    <span>Koperasi <span>Gusti Artha Sejahtera</span></span>
+                </div>
+                <p>Aplikasi mobile resmi untuk anggota Koperasi Gusti Artha Sejahtera. Kelola simpanan, cek tagihan, dan pantau transaksi dengan aman dan transparan.</p>
+            </div>
+            <div class="public-footer-col">
+                <h4>Informasi</h4>
+                <ul>
+                    <li><a href="https://koperasi.coglinetech.com/privacy-policy.php">Privasi &amp; Keamanan</a></li>
+                    <li><a href="https://anggota.koperasi.coglinetech.com/panduan.html">Panduan Penggunaan</a></li>
+                    <li><a href="https://anggota.koperasi.coglinetech.com/syarat.html">Syarat &amp; Ketentuan</a></li>
+                    <li><a href="https://anggota.koperasi.coglinetech.com/tentang.html">Tentang Koperasi</a></li>
+                </ul>
+            </div>
+            <div class="public-footer-col">
+                <h4>Fitur Aplikasi</h4>
+                <ul>
+                    <li><a href="https://anggota.koperasi.coglinetech.com/#fitur">Informasi Anggota</a></li>
+                    <li><a href="https://anggota.koperasi.coglinetech.com/#fitur">Cek Tagihan &amp; Simpanan</a></li>
+                    <li><a href="https://anggota.koperasi.coglinetech.com/#fitur">Riwayat Transaksi</a></li>
+                    <li><a href="https://anggota.koperasi.coglinetech.com/#fitur">Ajukan Pengaduan</a></li>
+                </ul>
+            </div>
+            <div class="public-footer-col">
+                <h4>Dukungan</h4>
+                <ul>
+                    <li><a href="https://wa.me/<?php echo $whatsappNumber; ?>" target="_blank" rel="noopener">Hubungi Kami</a></li>
+                    <li><a href="https://anggota.koperasi.coglinetech.com/panduan.html">Pusat Bantuan</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="public-footer-bottom">
+            <p>&copy; <?php echo $currentYear; ?> Koperasi Gusti Artha Sejahtera. Hak cipta dilindungi.</p>
+            <p>Portal Anggota Resmi &bull; Koperasi GAS</p>
+        </div>
+    </div>
+</footer>
+<script src="https://anggota.koperasi.coglinetech.com/assets/public-polish.js"></script>
 
 <script>
 const translations = {
@@ -645,8 +906,10 @@ const translations = {
 
 function setLanguage(lang) {
     document.documentElement.lang = lang;
-    document.getElementById('btn-en').classList.toggle('active', lang === 'en');
-    document.getElementById('btn-id').classList.toggle('active', lang === 'id');
+    const btnEn = document.getElementById('btn-en');
+    const btnId = document.getElementById('btn-id');
+    if (btnEn) btnEn.classList.toggle('active', lang === 'en');
+    if (btnId) btnId.classList.toggle('active', lang === 'id');
     Object.keys(translations[lang]).forEach(key => {
         document.querySelectorAll('.lang-' + key).forEach(el => {
             el.textContent = translations[lang][key];
@@ -655,7 +918,7 @@ function setLanguage(lang) {
     localStorage.setItem('preferredLanguage', lang);
 }
 
-const saved = localStorage.getItem('preferredLanguage') || 'en';
+const saved = localStorage.getItem('preferredLanguage') || 'id';
 setLanguage(saved);
 
 window.addEventListener('scroll', () => {

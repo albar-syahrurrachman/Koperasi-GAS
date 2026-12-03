@@ -1,0 +1,222 @@
+/* Shared professional polish for the public GAS member website. */
+:root {
+  --public-menu-ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 2000;
+  transform: translateY(-80px);
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #0F172A;
+  color: #FFFFFF;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform .18s ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+  outline: 3px solid #FFD6BA;
+  outline-offset: 2px;
+}
+
+.public-menu-toggle {
+  width: 42px;
+  height: 42px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: #0F172A;
+  cursor: pointer;
+}
+
+.public-menu-toggle span {
+  width: 18px;
+  height: 2px;
+  border-radius: 99px;
+  background: currentColor;
+  transition: transform .22s var(--public-menu-ease), opacity .18s ease;
+}
+
+.public-menu-toggle[aria-expanded="true"] span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.public-menu-toggle[aria-expanded="true"] span:nth-child(2) {
+  opacity: 0;
+}
+
+.public-menu-toggle[aria-expanded="true"] span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+.public-mobile-menu {
+  display: none;
+  position: fixed;
+  top: 72px;
+  left: 0;
+  right: 0;
+  z-index: 150;
+  padding: 10px 5% 16px;
+  background: rgba(255, 255, 255, .98);
+  border-bottom: 1px solid #E2E8F0;
+  box-shadow: 0 16px 32px rgba(15, 23, 42, .12);
+  transform: translateY(-12px);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform .22s var(--public-menu-ease), opacity .18s ease;
+}
+
+.public-mobile-menu.open {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.public-mobile-menu a {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #475569;
+  font-size: .92rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.public-mobile-menu a:hover,
+.public-mobile-menu a.active {
+  color: #EA580C;
+  background: #FFF4ED;
+}
+
+.public-mobile-menu .public-mobile-download {
+  margin-top: 8px;
+  justify-content: center;
+  background: #FF5F0A;
+  color: #FFFFFF;
+}
+
+.popup-overlay[aria-modal="true"] {
+  animation: public-fade-in .16s ease-out;
+}
+
+.popup-overlay.active .popup-box {
+  animation: public-dialog-in .22s var(--public-menu-ease);
+}
+
+.faq-q {
+  cursor: pointer;
+  outline: none;
+}
+
+.faq-q:focus-visible {
+  border-radius: 8px;
+  box-shadow: 0 0 0 3px #FFD6BA;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid #FFD6BA;
+  outline-offset: 3px;
+}
+
+@keyframes public-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes public-dialog-in {
+  from { transform: translateY(12px) scale(.98); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@media (max-width: 768px) {
+  nav {
+    height: 64px;
+  }
+
+  .nav-inner {
+    gap: 12px;
+  }
+
+  .nav-logo {
+    min-width: 0;
+  }
+
+  .nav-logo-text {
+    max-width: 190px;
+  }
+
+  .nav-links {
+    display: none;
+  }
+
+  .public-menu-toggle {
+    display: flex;
+  }
+
+  .public-mobile-menu {
+    display: block;
+    top: 64px;
+  }
+
+  .hero-wrap,
+  .features,
+  .how,
+  .cta,
+  footer,
+  .page-header,
+  .about-hero,
+  .stats-bar,
+  .content-wrap,
+  .tnc-wrap {
+    scroll-margin-top: 76px;
+  }
+}
+
+@media (max-width: 420px) {
+  nav {
+    padding-inline: 16px;
+  }
+
+  .nav-logo-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .nav-logo-text {
+    max-width: 168px;
+    font-size: .82rem;
+  }
+
+  .nav-logo-sub {
+    font-size: .65rem;
+  }
+
+  .public-mobile-menu {
+    padding-inline: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

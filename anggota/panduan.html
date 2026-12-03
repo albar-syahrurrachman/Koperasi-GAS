@@ -559,6 +559,7 @@
       .info-box { padding: 24px; }
     }
   </style>
+  <link rel="stylesheet" href="assets/public-polish.css">
 </head>
 <body>
 
@@ -793,7 +794,7 @@
       </h2>
       <div class="faq-list">
         <div class="faq-item">
-          <div class="faq-q" onclick="toggleFaq(this)">
+          <div class="faq-q">
             <span>Saya lupa kata sandi, bagaimana cara meresetnya?</span>
             <span class="icon">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
@@ -802,7 +803,7 @@
           <div class="faq-a">Di halaman login, ketuk tautan <strong>"Lupa Kata Sandi"</strong>. Masukkan nomor HP yang terdaftar, lalu ikuti instruksi pengiriman kode OTP untuk membuat kata sandi baru.</div>
         </div>
         <div class="faq-item">
-          <div class="faq-q" onclick="toggleFaq(this)">
+          <div class="faq-q">
             <span>Apakah aplikasi bisa digunakan di lebih dari satu perangkat?</span>
             <span class="icon">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
@@ -811,7 +812,7 @@
           <div class="faq-a">Bisa soalnya setiap pengguna keluar dari Aplikasi Koperasi GAS nanti pengguna harus login ulang dengan akun yang sudah aktif untuk keamanan akun pengguna.</div>
         </div>
         <div class="faq-item">
-          <div class="faq-q" onclick="toggleFaq(this)">
+          <div class="faq-q">
             <span>Data saldo saya tidak terupdate, apa yang harus dilakukan?</span>
             <span class="icon">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
@@ -820,7 +821,7 @@
           <div class="faq-a">Coba lakukan refresh halaman dengan menarik layar ke bawah (pull-to-refresh). Jika masalah berlanjut, pastikan koneksi internet Anda stabil atau coba logout dan login kembali.</div>
         </div>
         <div class="faq-item">
-          <div class="faq-q" onclick="toggleFaq(this)">
+          <div class="faq-q">
             <span>Bagaimana cara mengganti nomor HP yang terdaftar?</span>
             <span class="icon">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
@@ -829,7 +830,7 @@
           <div class="faq-a">Perubahan nomor HP harus dilakukan melalui pengurus koperasi secara langsung atau dengan menghubungi tim dukungan kami, karena menyangkut keamanan akun Anda.</div>
         </div>
         <div class="faq-item">
-          <div class="faq-q" onclick="toggleFaq(this)">
+          <div class="faq-q">
             <span>Apakah aplikasi tersedia untuk iOS (iPhone)?</span>
             <span class="icon">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
@@ -874,7 +875,7 @@
         <div class="footer-col">
           <h4>Informasi</h4>
           <ul>
-            <li><a href="https://koperasi.coglinetech.com/privacy-policy.php" target="_blank">Privasi &amp; Keamanan</a></li>
+            <li><a href="https://koperasi.coglinetech.com/privacy-policy.php">Privasi &amp; Keamanan</a></li>
             <li><a href="panduan.html">Panduan Penggunaan</a></li>
             <li><a href="syarat.html">Syarat &amp; Ketentuan</a></li>
             <li><a href="tentang.html">Tentang Koperasi</a></li>
@@ -919,10 +920,7 @@
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') tutupPopup();
     });
-    function toggleFaq(el) {
-      const item = el.parentElement;
-      item.classList.toggle('open');
-    }
   </script>
+  <script src="assets/public-polish.js"></script>
 </body>
 </html>
