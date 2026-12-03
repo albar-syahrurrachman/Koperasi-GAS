@@ -8,6 +8,10 @@ php_value date.timezone "Asia/Jakarta"
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME}.php -f
     RewriteRule ^(.*)$ $1.php [L]
+
+    # Redirect privacy-policy.php to anggota subdomain (file pindah ke folder anggota)
+    RewriteCond %{REQUEST_URI} ^/privacy-policy\.php [NC]
+    RewriteRule ^ https://anggota.koperasi.coglinetech.com/privacy-policy.php [L,R=301]
 </IfModule>
 
 # Prevent directory listing

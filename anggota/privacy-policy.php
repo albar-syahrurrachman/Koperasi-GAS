@@ -804,47 +804,47 @@ $currentYear = date('Y');
     </main>
 </div>
 
-<footer class="public-footer" id="privacy-footer">
-    <div class="public-footer-inner">
-        <div class="public-footer-grid">
-            <div class="public-footer-brand">
-                <div class="public-footer-logo">
-                    <div class="public-footer-logo-icon">
-                        <img src="https://koperasi.coglinetech.com/assets/logo.png" alt="Logo Koperasi GAS">
+<footer class="public-footer" id="privacy-footer" style="background:var(--gas-dark); color:#FFFFFF; border-top:1px solid rgba(255,255,255,0.08);">
+    <div class="public-footer-inner" style="max-width:1200px; margin:0 auto;">
+        <div class="public-footer-grid" style="display:grid; grid-template-columns:1.6fr repeat(3,1fr); gap:40px; margin-bottom:44px;">
+            <div class="public-footer-brand" style="max-width:320px;">
+                <div class="public-footer-logo" style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+                    <div class="public-footer-logo-icon" style="width:36px; height:36px; border-radius:8px; background:rgba(255,255,255,0.08); padding:4px; display:flex; align-items:center; justify-content:center;">
+                        <img src="https://koperasi.coglinetech.com/assets/logo.png" alt="Logo Koperasi GAS" style="width:100%; height:100%; object-fit:contain;">
                     </div>
-                    <span>Koperasi <span>Gusti Artha Sejahtera</span></span>
+                    <span style="font-family:var(--gas-font-display); font-weight:700; font-size:0.95rem; color:#FFFFFF;">Koperasi <span style="color:var(--gas-primary);">Gusti Artha Sejahtera</span></span>
                 </div>
-                <p>Aplikasi mobile resmi untuk anggota Koperasi Gusti Artha Sejahtera. Kelola simpanan, cek tagihan, dan pantau transaksi dengan aman dan transparan.</p>
+                <p style="font-size:0.85rem; color:#94A3B8; line-height:1.7; margin:0;">Aplikasi mobile resmi untuk anggota Koperasi Gusti Artha Sejahtera. Kelola simpanan, cek tagihan, dan pantau transaksi dengan aman dan transparan.</p>
             </div>
             <div class="public-footer-col">
-                <h4>Informasi</h4>
-                <ul>
-                    <li><a href="https://koperasi.coglinetech.com/privacy-policy.php">Privasi &amp; Keamanan</a></li>
-                    <li><a href="https://anggota.koperasi.coglinetech.com/panduan.html">Panduan Penggunaan</a></li>
-                    <li><a href="https://anggota.koperasi.coglinetech.com/syarat.html">Syarat &amp; Ketentuan</a></li>
-                    <li><a href="https://anggota.koperasi.coglinetech.com/tentang.html">Tentang Koperasi</a></li>
+                <h4 style="font-size:0.78rem; font-weight:700; margin-bottom:16px; letter-spacing:0.06em; color:#E2E8F0; text-transform:uppercase;">Informasi</h4>
+                <ul style="list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px;">
+                    <li><a href="https://anggota.koperasi.coglinetech.com/privacy-policy.php" style="font-size:0.86rem; color:#94A3B8; text-decoration:none; transition:color 0.15s;">Privasi &amp; Keamanan</a></li>
+                    <li><a href="https://anggota.koperasi.coglinetech.com/panduan.html" style="font-size:0.86rem; color:#94A3B8; text-decoration:none; transition:color 0.15s;">Panduan Penggunaan</a></li>
+                    <li><a href="https://anggota.koperasi.coglinetech.com/syarat.html" style="font-size:0.86rem; color:#94A3B8; text-decoration:none; transition:color 0.15s;">Syarat &amp; Ketentuan</a></li>
+                    <li><a href="https://anggota.koperasi.coglinetech.com/tentang.html" style="font-size:0.86rem; color:#94A3B8; text-decoration:none; transition:color 0.15s;">Tentang Koperasi</a></li>
                 </ul>
             </div>
             <div class="public-footer-col">
-                <h4>Fitur Aplikasi</h4>
-                <ul>
-                    <li><a href="https://anggota.koperasi.coglinetech.com/#fitur">Informasi Anggota</a></li>
-                    <li><a href="https://anggota.koperasi.coglinetech.com/#fitur">Cek Tagihan &amp; Simpanan</a></li>
-                    <li><a href="https://anggota.koperasi.coglinetech.com/#fitur">Riwayat Transaksi</a></li>
-                    <li><a href="https://anggota.koperasi.coglinetech.com/#fitur">Ajukan Pengaduan</a></li>
+                <h4 style="font-size:0.78rem; font-weight:700; margin-bottom:16px; letter-spacing:0.06em; color:#E2E8F0; text-transform:uppercase;">Fitur Aplikasi</h4>
+                <ul style="list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px;">
+                    <li><a href="https://anggota.koperasi.coglinetech.com/#fitur" style="font-size:0.86rem; color:#94A3B8; text-decoration:none; transition:color 0.15s;">Informasi Anggota</a></li>
+                    <li><a href="https://anggota.koperasi.coglinetech.com/#fitur" style="font-size:0.86rem; color:#94A3B8; text-decoration:none; transition:color 0.15s;">Cek Tagihan &amp; Simpanan</a></li>
+                    <li><a href="https://anggota.koperasi.coglinetech.com/#fitur" style="font-size:0.86rem; color:#94A3B8; text-decoration:none; transition:color 0.15s;">Riwayat Transaksi</a></li>
+                    <li><a href="https://anggota.koperasi.coglinetech.com/#fitur" style="font-size:0.86rem; color:#94A3B8; text-decoration:none; transition:color 0.15s;">Ajukan Pengaduan</a></li>
                 </ul>
             </div>
             <div class="public-footer-col">
-                <h4>Dukungan</h4>
-                <ul>
-                    <li><a href="https://wa.me/<?php echo $whatsappNumber; ?>" target="_blank" rel="noopener">Hubungi Kami</a></li>
-                    <li><a href="https://anggota.koperasi.coglinetech.com/panduan.html">Pusat Bantuan</a></li>
+                <h4 style="font-size:0.78rem; font-weight:700; margin-bottom:16px; letter-spacing:0.06em; color:#E2E8F0; text-transform:uppercase;">Dukungan</h4>
+                <ul style="list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px;">
+                    <li><a href="https://wa.me/<?php echo $whatsappNumber; ?>" target="_blank" rel="noopener" style="font-size:0.86rem; color:#94A3B8; text-decoration:none; transition:color 0.15s;">Hubungi Kami</a></li>
+                    <li><a href="https://anggota.koperasi.coglinetech.com/panduan.html" style="font-size:0.86rem; color:#94A3B8; text-decoration:none; transition:color 0.15s;">Pusat Bantuan</a></li>
                 </ul>
             </div>
         </div>
-        <div class="public-footer-bottom">
-            <p>&copy; <?php echo $currentYear; ?> Koperasi Gusti Artha Sejahtera. Hak cipta dilindungi.</p>
-            <p>Portal Anggota Resmi &bull; Koperasi GAS</p>
+        <div class="public-footer-bottom" style="border-top:1px solid rgba(255,255,255,0.08); padding-top:22px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; font-size:0.82rem; color:#64748B; margin-top:44px;">
+            <p style="margin:0;">&copy; <?php echo $currentYear; ?> Koperasi Gusti Artha Sejahtera. Hak cipta dilindungi.</p>
+            <p style="margin:0;">Portal Anggota Resmi &bull; Koperasi GAS</p>
         </div>
     </div>
 </footer>
