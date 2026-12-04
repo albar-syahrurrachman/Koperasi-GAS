@@ -838,7 +838,7 @@ $lastUpdated = date('F j, Y');
                     </li>
                     <li class="footer-contact-item">
                         <span class="footer-contact-icon footer-contact-phone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.2-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.8 2.1Z"/></svg></span>
-                        <a href="https://wa.me/<?php echo $whatsappNumber; ?>?text=Halo%20CS%20Koperasi%20GAS%2C%20saya%20membutuhkan%20bantuan." target="_blank" rel="noopener noreferrer">+62 811-1056-9900</a>
+                        <a href="https://wa.me/<?php echo $whatsappNumber; ?>?text=Halo%20CS%20Koperasi%20GAS%2C%20saya%20membutuhkan%20bantuan%20terkait%20layanan%20anggota.%20Mohon%20bantuannya.%20Terima%20kasih." target="_blank" rel="noopener noreferrer">+62 811-1056-9900</a>
                     </li>
                     <li class="footer-contact-item">
                         <span class="footer-contact-icon footer-contact-email" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>

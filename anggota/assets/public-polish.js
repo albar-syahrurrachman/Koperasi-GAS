@@ -182,7 +182,7 @@
 
       var whatsapp = document.createElement('a');
       whatsapp.className = 'footer-social-link footer-social-whatsapp';
-      whatsapp.href = 'https://wa.me/6281110569900?text=Halo%20CS%20Koperasi%20GAS%2C%20saya%20membutuhkan%20bantuan.';
+      whatsapp.href = 'https://wa.me/6281110569900?text=Halo%20CS%20Koperasi%20GAS%2C%20saya%20membutuhkan%20bantuan%20terkait%20layanan%20anggota.%20Mohon%20bantuannya.%20Terima%20kasih.';
       whatsapp.target = '_blank';
       whatsapp.rel = 'noopener noreferrer';
       whatsapp.setAttribute('aria-label', 'WhatsApp CS Koperasi GAS (pesan bantuan sudah disiapkan)');
@@ -195,7 +195,7 @@
   if (!document.querySelector('.gas-whatsapp-float')) {
     var whatsappLink = document.createElement('a');
     whatsappLink.className = 'gas-whatsapp-float';
-    whatsappLink.href = 'https://wa.me/6281110569900?text=Halo%20CS%20Koperasi%20GAS%2C%20saya%20membutuhkan%20bantuan.';
+    whatsappLink.href = 'https://wa.me/6281110569900?text=Halo%20CS%20Koperasi%20GAS%2C%20saya%20membutuhkan%20bantuan%20terkait%20layanan%20anggota.%20Mohon%20bantuannya.%20Terima%20kasih.';
     whatsappLink.target = '_blank';
     whatsappLink.rel = 'noopener noreferrer';
     whatsappLink.setAttribute('aria-label', 'Hubungi Bantuan CS Koperasi GAS melalui WhatsApp');

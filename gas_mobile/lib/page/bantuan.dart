@@ -102,7 +102,7 @@ class BantuanPage extends StatelessWidget {
               title: const Text('Hubungi Admin'),
               onTap: () => bukaWhatsApp(
                 '6281110569900',
-                'Halo Admin, saya ingin konsultasi mengenai tabungan.',
+                'Halo CS Koperasi GAS, saya ingin berkonsultasi mengenai layanan tabungan. Mohon bantuannya. Terima kasih.',
               ),
             ),
             SizedBox(height: ResponsiveHelper.hp(context, 2.0)),

@@ -352,7 +352,8 @@ class _LoginPageState extends State<LoginPage>
 
   void _openWhatsAppAdmin() async {
     final adminPhoneNumber = '6281110569900';
-    final message = 'Halo, saya ingin menghubungi admin untuk bantuan.';
+    final message =
+        'Halo Admin Koperasi GAS, saya memerlukan bantuan terkait akun atau penggunaan aplikasi. Mohon bantuannya. Terima kasih.';
     final schemeUrl =
         'whatsapp://send?phone=$adminPhoneNumber&text=${Uri.encodeComponent(message)}';
     final webUrl =
