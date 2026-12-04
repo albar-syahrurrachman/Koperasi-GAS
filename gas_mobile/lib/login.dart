@@ -889,7 +889,7 @@ class _LoginPageState extends State<LoginPage>
                         horizontal: ResponsiveHelper.wp(context, 4.0),
                       ),
                       child: Text(
-                        '© 2026 Koperasi Gusti Artha Sejahtera.',
+                        '© 2026 Koperasi Gusti Artha Sejahtera. All Rights Reserved.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontFamily: 'Roboto',

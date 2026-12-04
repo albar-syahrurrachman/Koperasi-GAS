@@ -3,7 +3,6 @@ $appName = "Koperasi Gusti Artha Sejahtera";
 $contactEmail = "gustiarthasejahtera@gmail.com"; // ganti dengan email kamu
 $whatsappNumber = "6281110569900"; // ganti dengan nomor WA kamu
 $lastUpdated = date('F j, Y');
-$currentYear = date('Y');
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -18,7 +17,7 @@ $currentYear = date('Y');
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="icon" type="image/png" href="https://koperasi.coglinetech.com/assets/logo.png">
-    <link rel="stylesheet" href="https://anggota.koperasi.coglinetech.com/assets/public-polish.css">
+    <link rel="stylesheet" href="assets/public-polish.css">
     <style>
         * { scroll-behavior: smooth; }
         body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
@@ -277,13 +276,13 @@ $currentYear = date('Y');
                 <a href="https://anggota.koperasi.coglinetech.com/#fitur" class="public-nav-link">Fitur</a>
                 <a href="https://anggota.koperasi.coglinetech.com/panduan.html" class="public-nav-link">Panduan</a>
                 <a href="#privacy-footer" class="public-nav-link">Dukungan</a>
-                <a href="https://app.coglinetech.com/apps/koperasi-gusti-artha-sejahtera" target="_blank" rel="noopener" class="public-nav-download">
-                    <i class="fas fa-mobile-screen-button mr-1"></i> Mobile Anggota
+                <a href="downloads/Koperasi%20GAS.apk" download="Koperasi GAS.apk" class="public-nav-download">
+                    <i class="fas fa-mobile-screen-button mr-1"></i> Unduh Aplikasi
                 </a>
             </div>
             <div class="language-toggle">
-                <button id="btn-en" class="language-btn" onclick="setLanguage('en')">EN</button>
-                <button id="btn-id" class="language-btn active" onclick="setLanguage('id')">ID</button>
+                <button class="language-btn" data-language="en" type="button" aria-label="Switch to English">EN</button>
+                <button class="language-btn active" data-language="id" type="button" aria-label="Ganti ke Bahasa Indonesia">ID</button>
             </div>
         </div>
     </nav>
@@ -815,112 +814,59 @@ $currentYear = date('Y');
                     <span style="font-family:var(--gas-font-display); font-weight:700; font-size:0.95rem; color:#FFFFFF;">Koperasi <span style="color:var(--gas-primary);">Gusti Artha Sejahtera</span></span>
                 </div>
                 <p style="font-size:0.85rem; color:#94A3B8; line-height:1.7; margin:0;">Aplikasi mobile resmi untuk anggota Koperasi Gusti Artha Sejahtera. Kelola simpanan, cek tagihan, dan pantau transaksi dengan aman dan transparan.</p>
+                <div class="footer-trust-badges"></div>
+                <div class="footer-social-links"></div>
             </div>
             <div class="public-footer-col">
-                <h4 style="font-size:0.78rem; font-weight:700; margin-bottom:16px; letter-spacing:0.06em; color:#E2E8F0; text-transform:uppercase;">Informasi</h4>
+                <h4>Navigasi</h4>
                 <ul style="list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px;">
-                    <li><a href="https://anggota.koperasi.coglinetech.com/privacy-policy.php" style="font-size:0.86rem; color:#94A3B8; text-decoration:none; transition:color 0.15s;">Privasi &amp; Keamanan</a></li>
-                    <li><a href="https://anggota.koperasi.coglinetech.com/panduan.html" style="font-size:0.86rem; color:#94A3B8; text-decoration:none; transition:color 0.15s;">Panduan Penggunaan</a></li>
-                    <li><a href="https://anggota.koperasi.coglinetech.com/syarat.html" style="font-size:0.86rem; color:#94A3B8; text-decoration:none; transition:color 0.15s;">Syarat &amp; Ketentuan</a></li>
-                    <li><a href="https://anggota.koperasi.coglinetech.com/tentang.html" style="font-size:0.86rem; color:#94A3B8; text-decoration:none; transition:color 0.15s;">Tentang Koperasi</a></li>
+                    <li><a href="https://anggota.koperasi.coglinetech.com/">Beranda</a></li>
+                    <li><a href="https://anggota.koperasi.coglinetech.com/#fitur">Jelajahi Fitur</a></li>
+                    <li><a href="https://anggota.koperasi.coglinetech.com/tentang.html">Tentang Koperasi</a></li>
+                    <li><a href="https://anggota.koperasi.coglinetech.com/panduan.html">Panduan Penggunaan</a></li>
+                    <li><a href="https://anggota.koperasi.coglinetech.com/syarat.html">Syarat &amp; Ketentuan</a></li>
+                    <li><a href="https://anggota.koperasi.coglinetech.com/privacy-policy.php">Privasi &amp; Keamanan</a></li>
+                    <li><a href="https://anggota.koperasi.coglinetech.com/panduan.html">Pusat Bantuan</a></li>
                 </ul>
             </div>
             <div class="public-footer-col">
-                <h4 style="font-size:0.78rem; font-weight:700; margin-bottom:16px; letter-spacing:0.06em; color:#E2E8F0; text-transform:uppercase;">Fitur Aplikasi</h4>
-                <ul style="list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px;">
-                    <li><a href="https://anggota.koperasi.coglinetech.com/#fitur" style="font-size:0.86rem; color:#94A3B8; text-decoration:none; transition:color 0.15s;">Informasi Anggota</a></li>
-                    <li><a href="https://anggota.koperasi.coglinetech.com/#fitur" style="font-size:0.86rem; color:#94A3B8; text-decoration:none; transition:color 0.15s;">Cek Tagihan &amp; Simpanan</a></li>
-                    <li><a href="https://anggota.koperasi.coglinetech.com/#fitur" style="font-size:0.86rem; color:#94A3B8; text-decoration:none; transition:color 0.15s;">Riwayat Transaksi</a></li>
-                    <li><a href="https://anggota.koperasi.coglinetech.com/#fitur" style="font-size:0.86rem; color:#94A3B8; text-decoration:none; transition:color 0.15s;">Ajukan Pengaduan</a></li>
+                <h4>Kontak &amp; Operasional</h4>
+                <ul class="footer-contact-list">
+                    <li class="footer-contact-item">
+                        <span class="footer-contact-icon footer-contact-location" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+                        <address>DUSUN SIMPAR, RT.064/RW.028, Panjalu, Kec. Panjalu, Kabupaten Ciamis, Jawa Barat 46264</address>
+                    </li>
+                    <li class="footer-contact-item">
+                        <span class="footer-contact-icon footer-contact-phone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.2-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.8 2.1Z"/></svg></span>
+                        <a href="https://wa.me/<?php echo $whatsappNumber; ?>?text=Halo%20CS%20Koperasi%20GAS%2C%20saya%20membutuhkan%20bantuan." target="_blank" rel="noopener noreferrer">+62 811-1056-9900</a>
+                    </li>
+                    <li class="footer-contact-item">
+                        <span class="footer-contact-icon footer-contact-email" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+                        <a href="mailto:<?php echo $contactEmail; ?>"><?php echo $contactEmail; ?></a>
+                    </li>
+                    <li class="footer-contact-item footer-hours">
+                        <span class="footer-contact-icon footer-contact-hours" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+                        <span>Hari kerja<br><strong>08.00 - 16.00 WIB</strong></span>
+                    </li>
                 </ul>
             </div>
             <div class="public-footer-col">
-                <h4 style="font-size:0.78rem; font-weight:700; margin-bottom:16px; letter-spacing:0.06em; color:#E2E8F0; text-transform:uppercase;">Dukungan</h4>
-                <ul style="list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px;">
-                    <li><a href="https://wa.me/<?php echo $whatsappNumber; ?>" target="_blank" rel="noopener" style="font-size:0.86rem; color:#94A3B8; text-decoration:none; transition:color 0.15s;">Hubungi Kami</a></li>
-                    <li><a href="https://anggota.koperasi.coglinetech.com/panduan.html" style="font-size:0.86rem; color:#94A3B8; text-decoration:none; transition:color 0.15s;">Pusat Bantuan</a></li>
-                </ul>
+                <h4>Didukung Oleh</h4>
+                <div class="footer-partner">
+                    <img src="/assets/images/logo-cogline.png?v=20261204" alt="Cogline - Line of Future" loading="lazy">
+                </div>
             </div>
         </div>
         <div class="public-footer-bottom" style="border-top:1px solid rgba(255,255,255,0.08); padding-top:22px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; font-size:0.82rem; color:#64748B; margin-top:44px;">
-            <p style="margin:0;">&copy; <?php echo $currentYear; ?> Koperasi Gusti Artha Sejahtera. Hak cipta dilindungi.</p>
+            <p style="margin:0;">&copy; 2026 Koperasi Gusti Artha Sejahtera. All Rights Reserved.</p>
             <p style="margin:0;">Portal Anggota Resmi &bull; Koperasi GAS</p>
         </div>
     </div>
 </footer>
-<script src="https://anggota.koperasi.coglinetech.com/assets/public-polish.js"></script>
+<script src="assets/public-polish.js"></script>
+<script src="assets/language-switcher.js"></script>
 
 <script>
-const translations = {
-    en: {
-        'toc': 'On this page', 'overview': 'Overview', 'data': 'Data Collection',
-        'camera': 'Camera Access', 'notifications': 'User Notifications',
-        'usage': 'How We Use Your Data', 'legal': 'Legal Basis for Processing',
-        'retention': 'Data Retention', 'security': 'Security Measures',
-        'third': 'Third-Party Data Sharing', 'rights': 'Your Data Rights',
-        'cookies': 'Cookies & Tracking Technologies', 'account-deletion': 'Account Deletion & Data Removal',
-        'contact': 'Contact & Support', 'privacy': 'Privacy & Security',
-        'title': 'Privacy Policy',
-        'subtitle': 'We are committed to protecting your privacy and ensuring transparency in how we handle your personal data.',
-        'updated': 'Last updated:', 'response': 'We aim to respond to all requests within 30 days.',
-        'account-deletion-desc': 'If you wish to delete your account and all associated personal data, you have the right to request this at any time.',
-        'deletion-process': 'Deletion Process', 'deletion-timeline': 'Timeline',
-        'legal-exceptions': 'Legal Exceptions', 'contact-admin': 'Contact Administrator for Deletion Request',
-        'request-deletion-btn': 'Request Deletion via WhatsApp', 'deletion-warning': 'Important Notice',
-        'deletion-warning-irreversible': 'Account deletion is irreversible. Once deleted, you will not be able to access your account or recover your data.',
-        'deletion-warning-legal': 'Financial records required by law may be retained separately from your account.',
-        'deletion-warning-verify': 'We may require additional verification before processing your deletion request.',
-        'contact-admin-desc': 'Please click the button below to send a deletion request via WhatsApp:',
-        'deletion-process-desc': 'To request account and data deletion, please contact our administrator through WhatsApp.',
-        'deletion-timeline-desc': 'Your deletion request will typically be processed within 30 days.',
-        'legal-exceptions-desc': 'Some data may be retained longer if required by law or financial regulations.',
-        'whatsapp-info': 'WhatsApp: +<?php echo $whatsappNumber; ?>',
-        'contact-desc': 'For any questions about this Privacy Policy or to exercise your data rights, please contact us:',
-    },
-    id: {
-        'toc': 'Halaman ini', 'overview': 'Ikhtisar', 'data': 'Pengumpulan Data',
-        'camera': 'Akses Kamera', 'notifications': 'Notifikasi Pengguna',
-        'usage': 'Cara Kami Menggunakan Data', 'legal': 'Dasar Hukum Pemrosesan',
-        'retention': 'Penyimpanan Data', 'security': 'Langkah Keamanan',
-        'third': 'Berbagi Data Pihak Ketiga', 'rights': 'Hak Data Anda',
-        'cookies': 'Cookie & Pelacakan', 'account-deletion': 'Penghapusan Akun & Data',
-        'contact': 'Kontak & Dukungan', 'privacy': 'Privasi & Keamanan',
-        'title': 'Kebijakan Privasi',
-        'subtitle': 'Kami berkomitmen untuk melindungi privasi Anda dan memastikan transparansi dalam cara kami menangani data pribadi Anda.',
-        'updated': 'Terakhir diperbarui:', 'response': 'Kami bertujuan merespons semua permintaan dalam 30 hari.',
-        'account-deletion-desc': 'Jika Anda ingin menghapus akun dan semua data pribadi terkait, Anda berhak meminta ini kapan saja.',
-        'deletion-process': 'Proses Penghapusan', 'deletion-timeline': 'Jadwal Waktu',
-        'legal-exceptions': 'Pengecualian Hukum', 'contact-admin': 'Hubungi Administrator untuk Penghapusan',
-        'request-deletion-btn': 'Minta Penghapusan via WhatsApp', 'deletion-warning': 'Pemberitahuan Penting',
-        'deletion-warning-irreversible': 'Penghapusan akun tidak dapat dibalikkan. Setelah dihapus, Anda tidak dapat mengakses akun atau memulihkan data Anda.',
-        'deletion-warning-legal': 'Catatan keuangan yang diperlukan hukum dapat disimpan secara terpisah.',
-        'deletion-warning-verify': 'Kami dapat memerlukan verifikasi tambahan sebelum memproses permintaan penghapusan Anda.',
-        'contact-admin-desc': 'Silakan klik tombol di bawah untuk mengirim permintaan penghapusan melalui WhatsApp:',
-        'deletion-process-desc': 'Untuk meminta penghapusan akun dan data, silakan hubungi administrator kami melalui WhatsApp.',
-        'deletion-timeline-desc': 'Permintaan penghapusan Anda biasanya akan diproses dalam 30 hari.',
-        'legal-exceptions-desc': 'Beberapa data dapat disimpan lebih lama jika diperlukan hukum atau peraturan keuangan.',
-        'whatsapp-info': 'WhatsApp: +<?php echo $whatsappNumber; ?>',
-        'contact-desc': 'Untuk pertanyaan tentang Kebijakan Privasi ini, silakan hubungi kami:',
-    }
-};
-
-function setLanguage(lang) {
-    document.documentElement.lang = lang;
-    const btnEn = document.getElementById('btn-en');
-    const btnId = document.getElementById('btn-id');
-    if (btnEn) btnEn.classList.toggle('active', lang === 'en');
-    if (btnId) btnId.classList.toggle('active', lang === 'id');
-    Object.keys(translations[lang]).forEach(key => {
-        document.querySelectorAll('.lang-' + key).forEach(el => {
-            el.textContent = translations[lang][key];
-        });
-    });
-    localStorage.setItem('preferredLanguage', lang);
-}
-
-const saved = localStorage.getItem('preferredLanguage') || 'id';
-setLanguage(saved);
-
 window.addEventListener('scroll', () => {
     const sections = ['overview','data-collection','camera-access','notifications','data-usage','legal-basis','data-retention','security','third-parties','your-rights','cookies','account-deletion','contact'];
     sections.forEach(id => {

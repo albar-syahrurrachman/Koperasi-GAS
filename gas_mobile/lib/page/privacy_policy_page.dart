@@ -100,7 +100,7 @@ class PrivacyPolicyPage extends StatelessWidget {
             SizedBox(height: ResponsiveHelper.hp(context, 4.0)),
             Center(
               child: Text(
-                '© 2026 Koperasi Gusti Artha Sejahtera.',
+                '© 2026 Koperasi Gusti Artha Sejahtera. All Rights Reserved.',
                 style: GoogleFonts.poppins(
                   fontSize: ResponsiveHelper.sp(context, 12),
                   color: Colors.grey[600],

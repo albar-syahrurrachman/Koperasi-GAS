@@ -158,7 +158,7 @@ class SkGaspinjamPage extends StatelessWidget {
             SizedBox(height: ResponsiveHelper.hp(context, 3.0)),
             Center(
               child: Text(
-                '© 2026 Koperasi Gusti Artha Sejahtera. Seluruh hak dilindungi.',
+                '© 2026 Koperasi Gusti Artha Sejahtera. All Rights Reserved.',
                 style: GoogleFonts.roboto(
                   fontSize: ResponsiveHelper.sp(context, 12),
                   color: Colors.grey,

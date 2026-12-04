@@ -788,7 +788,7 @@ class _DashboardState extends State<Dashboard> {
                   style: GoogleFonts.inter(fontSize: ResponsiveHelper.sp(context, 11), fontWeight: FontWeight.bold, color: const Color(0xFF333333), height: 1.7, fontStyle: FontStyle.italic),
                 ),
                 SizedBox(height: ResponsiveHelper.hp(context, 16 / 800 * 100)),
-                Text('© 2026 PT. Gusti Global Group', style: GoogleFonts.roboto(fontSize: ResponsiveHelper.sp(context, 11), fontWeight: FontWeight.w600, color: const Color(0xFF999999))),
+                Text('© 2026 Koperasi Gusti Artha Sejahtera. All Rights Reserved.', style: GoogleFonts.roboto(fontSize: ResponsiveHelper.sp(context, 11), fontWeight: FontWeight.w600, color: const Color(0xFF999999))),
               ],
             ),
           ),

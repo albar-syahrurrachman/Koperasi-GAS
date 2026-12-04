@@ -118,7 +118,7 @@ class TentangKoperasiPage extends StatelessWidget {
 
               // ── Footer ───────────────────────────────────────────
               Text(
-                '© 2026 Koperasi Gusti Artha Sejahtera.',
+                '© 2026 Koperasi Gusti Artha Sejahtera. All Rights Reserved.',
                 style: GoogleFonts.inter(
                   fontSize: ResponsiveHelper.sp(context, 12),
                   color: greyText,
