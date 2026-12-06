@@ -7,7 +7,7 @@ Digital cooperative savings and loan management system featuring a PHP web backe
   <img src="https://img.shields.io/badge/PHP-8.x-777BB4?style=flat-square&logo=php&logoColor=white" alt="PHP" />
   <img src="https://img.shields.io/badge/MySQL-Database-4479A1?style=flat-square&logo=mysql&logoColor=white" alt="MySQL" />
   <img src="https://img.shields.io/badge/Firebase-FCM-FFCA28?style=flat-square&logo=firebase&logoColor=black" alt="Firebase" />
-  <img src="https://img.shields.io/badge/License-TODO-lightgrey?style=flat-square" alt="License" />
+  <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="License" />
 </p>
 
 ## Key Features
@@ -67,4 +67,4 @@ gas/
 
 ## License
 
-**TODO:** Add a `LICENSE` file (e.g., MIT or Proprietary).
+Licensed under the [MIT License](LICENSE).
