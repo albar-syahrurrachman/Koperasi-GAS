@@ -25,3 +25,11 @@ gas_web/config/fonnte_constants.php
 gas_web/koneksi/config.php
 
 gas_web/backup_database/
+
+# Keystore & secrets
+.env.*
+!.env.example
+*.jks
+*.keystore
+**/key.properties
+**/storage/*.key
