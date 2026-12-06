@@ -1,16 +1,35 @@
 <?php
 $appName = "Koperasi Gusti Artha Sejahtera";
-$contactEmail = "gustiarthasejahtera@gmail.com"; // ganti dengan email kamu
+$contactEmail = "gustiarthasejahtera@gmail.com";
+$emailComposeUrl = "https://mail.google.com/mail/?view=cm&fs=1&to=" . rawurlencode($contactEmail)
+    . "&su=" . rawurlencode("Pertanyaan untuk Koperasi GAS")
+    . "&body=" . rawurlencode("Halo Koperasi Gusti Artha Sejahtera,\n\nSaya ingin bertanya mengenai layanan koperasi.\n\nTerima kasih.");
 $whatsappNumber = "6281110569900"; // ganti dengan nomor WA kamu
 $lastUpdated = date('F j, Y');
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-translation-source="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Privacy Policy - <?php echo $appName; ?></title>
+    <link rel="canonical" href="https://anggota.koperasi.coglinetech.com/privacy-policy">
+    <style>
+        html.language-scroll-restoring body { visibility: hidden !important; }
+    </style>
+    <script>
+        (function () {
+            var restoreKey = 'languageScrollRestore';
+            var expectedPath = location.pathname + location.search + location.hash;
+            if (sessionStorage.getItem(restoreKey) === expectedPath) {
+                document.documentElement.classList.add('language-scroll-restoring');
+                window.setTimeout(function () {
+                    document.documentElement.classList.remove('language-scroll-restoring');
+                }, 3000);
+            }
+        })();
+    </script>
+    <title data-copy-id="Kebijakan Privasi - <?php echo $appName; ?>" data-copy-en="Privacy Policy - <?php echo $appName; ?>">Kebijakan Privasi - <?php echo $appName; ?></title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -138,7 +157,6 @@ $lastUpdated = date('F j, Y');
             margin-bottom: 16px;
         }
         .public-footer-col ul { list-style: none; margin: 0; padding: 0; }
-        .public-footer-col li { margin: 8px 0; }
         .public-footer-col a { text-decoration: none; }
         .public-footer-col a:hover { color: #FF5F0A; }
         .public-footer-bottom {
@@ -248,6 +266,9 @@ $lastUpdated = date('F j, Y');
     .page-header h1 span {
         color: #FF5F0A;
     }
+    .page-header h1 .page-title-lead {
+        color: #0F172A;
+    }
     .page-header p {
         color: #475569;
         font-size: 1rem;
@@ -273,11 +294,11 @@ $lastUpdated = date('F j, Y');
                 </div>
             </a>
             <div class="public-nav-links">
-                <a href="https://anggota.koperasi.coglinetech.com/#fitur" class="public-nav-link">Fitur</a>
-                <a href="https://anggota.koperasi.coglinetech.com/panduan.html" class="public-nav-link">Panduan</a>
-                <a href="#privacy-footer" class="public-nav-link">Dukungan</a>
+                <a href="https://anggota.koperasi.coglinetech.com/#fitur" class="public-nav-link" data-copy-id="Fitur" data-copy-en="Features">Fitur</a>
+                <a href="panduan" class="public-nav-link" data-copy-id="Panduan" data-copy-en="Guide">Panduan</a>
+                <a href="#privacy-footer" class="public-nav-link" data-copy-id="Dukungan" data-copy-en="Support">Dukungan</a>
                 <a href="downloads/Koperasi%20GAS.apk" download="Koperasi GAS.apk" class="public-nav-download">
-                    <i class="fas fa-mobile-screen-button mr-1"></i> Unduh Aplikasi
+                    <i class="fas fa-mobile-screen-button mr-1"></i> <span data-copy-id="Unduh Aplikasi" data-copy-en="Download App">Unduh Aplikasi</span>
                 </a>
             </div>
             <div class="language-toggle">
@@ -291,12 +312,12 @@ $lastUpdated = date('F j, Y');
     <div class="page-header">
         <div class="page-header-inner">
             <div class="page-breadcrumb">
-                <a href="https://anggota.koperasi.coglinetech.com/">Beranda</a>
+                <a href="https://anggota.koperasi.coglinetech.com/" data-copy-id="Beranda" data-copy-en="Home">Beranda</a>
                 <span>/</span>
-                <span class="current">Kebijakan Privasi</span>
+                <span class="current" data-copy-id="Kebijakan Privasi" data-copy-en="Privacy Policy">Kebijakan Privasi</span>
             </div>
-            <h1>Kebijakan <span>Privasi</span></h1>
-            <p>Kami berkomitmen untuk melindungi privasi Anda dan memastikan transparansi dalam cara kami menangani data pribadi Anda.</p>
+            <h1><span class="page-title-lead" data-copy-id="Kebijakan" data-copy-en="Privacy">Kebijakan</span> <span data-copy-id="Privasi" data-copy-en="Policy">Privasi</span></h1>
+            <p data-copy-id="Kami berkomitmen untuk melindungi privasi Anda dan memastikan transparansi dalam cara kami menangani data pribadi Anda." data-copy-en="We are committed to protecting your privacy and ensuring transparency in how we handle your personal data.">Kami berkomitmen untuk melindungi privasi Anda dan memastikan transparansi dalam cara kami menangani data pribadi Anda.</p>
         </div>
     </div>
 
@@ -776,7 +797,7 @@ $lastUpdated = date('F j, Y');
                                 <i class="fas fa-envelope accent text-xl mt-1"></i>
                                 <div>
                                     <p class="text-sm text-gray-500 mb-1">Email</p>
-                                    <a href="mailto:<?php echo $contactEmail; ?>" class="accent font-semibold hover:underline">
+                                    <a href="<?php echo htmlspecialchars($emailComposeUrl, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener noreferrer" class="accent font-semibold hover:underline">
                                         <?php echo $contactEmail; ?>
                                     </a>
                                 </div>
@@ -805,7 +826,7 @@ $lastUpdated = date('F j, Y');
 
 <footer class="public-footer" id="privacy-footer" style="background:var(--gas-dark); color:#FFFFFF; border-top:1px solid rgba(255,255,255,0.08);">
     <div class="public-footer-inner" style="max-width:1200px; margin:0 auto;">
-        <div class="public-footer-grid" style="display:grid; grid-template-columns:1.6fr repeat(3,1fr); gap:40px; margin-bottom:44px;">
+        <div class="public-footer-grid">
             <div class="public-footer-brand" style="max-width:320px;">
                 <div class="public-footer-logo" style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
                     <div class="public-footer-logo-icon" style="width:36px; height:36px; border-radius:8px; background:rgba(255,255,255,0.08); padding:4px; display:flex; align-items:center; justify-content:center;">
@@ -813,24 +834,24 @@ $lastUpdated = date('F j, Y');
                     </div>
                     <span style="font-family:var(--gas-font-display); font-weight:700; font-size:0.95rem; color:#FFFFFF;">Koperasi <span style="color:var(--gas-primary);">Gusti Artha Sejahtera</span></span>
                 </div>
-                <p style="font-size:0.85rem; color:#94A3B8; line-height:1.7; margin:0;">Aplikasi mobile resmi untuk anggota Koperasi Gusti Artha Sejahtera. Kelola simpanan, cek tagihan, dan pantau transaksi dengan aman dan transparan.</p>
+                <p data-copy-id="Aplikasi mobile resmi untuk anggota Koperasi Gusti Artha Sejahtera. Kelola simpanan, cek tagihan, dan pantau transaksi dengan aman dan transparan." data-copy-en="The official mobile app for members of Koperasi Gusti Artha Sejahtera. Manage savings, check bills, and monitor transactions securely and transparently." style="font-size:0.85rem; color:#94A3B8; line-height:1.7; margin:0;">Aplikasi mobile resmi untuk anggota Koperasi Gusti Artha Sejahtera. Kelola simpanan, cek tagihan, dan pantau transaksi dengan aman dan transparan.</p>
                 <div class="footer-trust-badges"></div>
                 <div class="footer-social-links"></div>
             </div>
             <div class="public-footer-col">
-                <h4>Navigasi</h4>
+                <h4 data-copy-id="Navigasi" data-copy-en="Navigation">Navigasi</h4>
                 <ul style="list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px;">
-                    <li><a href="https://anggota.koperasi.coglinetech.com/">Beranda</a></li>
-                    <li><a href="https://anggota.koperasi.coglinetech.com/#fitur">Jelajahi Fitur</a></li>
-                    <li><a href="https://anggota.koperasi.coglinetech.com/tentang.html">Tentang Koperasi</a></li>
-                    <li><a href="https://anggota.koperasi.coglinetech.com/panduan.html">Panduan Penggunaan</a></li>
-                    <li><a href="https://anggota.koperasi.coglinetech.com/syarat.html">Syarat &amp; Ketentuan</a></li>
-                    <li><a href="https://anggota.koperasi.coglinetech.com/privacy-policy.php">Privasi &amp; Keamanan</a></li>
-                    <li><a href="https://anggota.koperasi.coglinetech.com/panduan.html">Pusat Bantuan</a></li>
+                    <li><a href="https://anggota.koperasi.coglinetech.com/" data-copy-id="Beranda" data-copy-en="Home">Beranda</a></li>
+                    <li><a href="https://anggota.koperasi.coglinetech.com/#fitur" data-copy-id="Jelajahi Fitur" data-copy-en="Explore Features">Jelajahi Fitur</a></li>
+                    <li><a href="tentang" data-copy-id="Tentang Koperasi" data-copy-en="About the Cooperative">Tentang Koperasi</a></li>
+                    <li><a href="panduan" data-copy-id="Panduan Penggunaan" data-copy-en="User Guide">Panduan Penggunaan</a></li>
+                    <li><a href="syarat" data-copy-id="Syarat &amp; Ketentuan" data-copy-en="Terms &amp; Conditions">Syarat &amp; Ketentuan</a></li>
+                    <li><a href="privacy-policy" data-copy-id="Privasi &amp; Keamanan" data-copy-en="Privacy &amp; Security">Privasi &amp; Keamanan</a></li>
+                    <li><a href="panduan" data-copy-id="Pusat Bantuan" data-copy-en="Help Center">Pusat Bantuan</a></li>
                 </ul>
             </div>
             <div class="public-footer-col">
-                <h4>Kontak &amp; Operasional</h4>
+                <h4 data-copy-id="Kontak &amp; Operasional" data-copy-en="Contact &amp; Operations">Kontak &amp; Operasional</h4>
                 <ul class="footer-contact-list">
                     <li class="footer-contact-item">
                         <span class="footer-contact-icon footer-contact-location" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
@@ -842,16 +863,16 @@ $lastUpdated = date('F j, Y');
                     </li>
                     <li class="footer-contact-item">
                         <span class="footer-contact-icon footer-contact-email" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
-                        <a href="mailto:<?php echo $contactEmail; ?>"><?php echo $contactEmail; ?></a>
+                        <a href="<?php echo htmlspecialchars($emailComposeUrl, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener noreferrer"><?php echo $contactEmail; ?></a>
                     </li>
                     <li class="footer-contact-item footer-hours">
                         <span class="footer-contact-icon footer-contact-hours" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
-                        <span>Hari kerja<br><strong>08.00 - 16.00 WIB</strong></span>
+                        <span><span data-copy-id="Hari kerja" data-copy-en="Working hours">Hari kerja</span><br><strong>08.00 - 16.00 WIB</strong></span>
                     </li>
                 </ul>
             </div>
             <div class="public-footer-col">
-                <h4>Didukung Oleh</h4>
+                <h4 data-copy-id="Didukung Oleh" data-copy-en="Powered By">Didukung Oleh</h4>
                 <div class="footer-partner">
                     <img src="/assets/images/logo-cogline.png?v=20261204" alt="Cogline - Line of Future" loading="lazy">
                 </div>
@@ -859,12 +880,12 @@ $lastUpdated = date('F j, Y');
         </div>
         <div class="public-footer-bottom" style="border-top:1px solid rgba(255,255,255,0.08); padding-top:22px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; font-size:0.82rem; color:#64748B; margin-top:44px;">
             <p style="margin:0;">&copy; 2026 Koperasi Gusti Artha Sejahtera. All Rights Reserved.</p>
-            <p style="margin:0;">Portal Anggota Resmi &bull; Koperasi GAS</p>
+            <p data-copy-id="Portal Anggota Resmi &bull; Koperasi GAS" data-copy-en="Official Member Portal &bull; Koperasi GAS" style="margin:0;">Portal Anggota Resmi &bull; Koperasi GAS</p>
         </div>
     </div>
 </footer>
-<script src="assets/public-polish.js"></script>
-<script src="assets/language-switcher.js"></script>
+<script src="assets/public-polish.js?v=20261206-1"></script>
+<script src="assets/language-switcher.js?v=20261206-1"></script>
 
 <script>
 window.addEventListener('scroll', () => {

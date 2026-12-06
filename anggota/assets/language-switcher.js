@@ -3,6 +3,7 @@
 
   var languageKey = 'preferredLanguage';
   var scrollRestoreKey = 'languageScrollRestore';
+  var sourceLanguage = document.documentElement.dataset.translationSource || 'id';
   var selectedLanguage = localStorage.getItem(languageKey) === 'en' ? 'en' : 'id';
   var translationPending = false;
   var translateMount;
@@ -17,8 +18,8 @@
   var translateWidgetInitialized = false;
 
   function updateLanguageCookie(language) {
-    var cookieValue = language === 'en' ? '/id/en' : '';
-    var expiry = language === 'en'
+    var cookieValue = language === sourceLanguage ? '' : '/' + sourceLanguage + '/' + language;
+    var expiry = language !== sourceLanguage
       ? 'max-age=31536000;'
       : 'expires=Thu, 01 Jan 1970 00:00:00 GMT;';
 
@@ -110,13 +111,53 @@
     localStorage.setItem(languageKey, language);
     document.documentElement.lang = language;
     updateLanguageCookie(language);
+    applyLocalizedCopy(language);
     updateLanguageControls();
   }
 
-  function reloadToRestoreIndonesian() {
+  function applyLocalizedCopy(language) {
+    document.querySelectorAll('[data-copy-id][data-copy-en]').forEach(function (element) {
+      element.classList.add('notranslate');
+      element.setAttribute('translate', 'no');
+      element.textContent = language === 'en' ? element.dataset.copyEn : element.dataset.copyId;
+    });
+  }
+
+  function captureViewportPosition() {
+    var pointX = Math.floor(window.innerWidth / 2);
+    var pointY = Math.min(Math.floor(window.innerHeight * 0.45), window.innerHeight - 1);
+    var element = document.elementFromPoint(pointX, pointY);
+    var anchor = element && element.closest('section[id], article[id], footer[id]');
+
+    if (!anchor) {
+      var viewportTop = 0;
+      var viewportBottom = window.innerHeight;
+      var candidates = Array.prototype.slice.call(
+        document.querySelectorAll('section[id], article[id], footer[id]')
+      );
+      anchor = candidates.find(function (candidate) {
+        var bounds = candidate.getBoundingClientRect();
+        return bounds.top <= viewportBottom && bounds.bottom >= viewportTop;
+      });
+    }
+
+    return {
+      scrollX: window.scrollX,
+      scrollY: window.scrollY,
+      anchorId: anchor ? anchor.id : '',
+      anchorTop: anchor ? anchor.getBoundingClientRect().top : null
+    };
+  }
+
+  function reloadToRestoreSourceLanguage(viewportPosition) {
     sessionStorage.setItem(scrollRestoreKey, location.pathname + location.search + location.hash);
-    sessionStorage.setItem(scrollRestoreKey + 'X', String(window.scrollX));
-    sessionStorage.setItem(scrollRestoreKey + 'Y', String(window.scrollY));
+    sessionStorage.setItem(scrollRestoreKey + 'X', String(viewportPosition.scrollX));
+    sessionStorage.setItem(scrollRestoreKey + 'Y', String(viewportPosition.scrollY));
+    sessionStorage.setItem(scrollRestoreKey + 'Anchor', viewportPosition.anchorId);
+    sessionStorage.setItem(
+      scrollRestoreKey + 'AnchorTop',
+      viewportPosition.anchorTop === null ? '' : String(viewportPosition.anchorTop)
+    );
     window.location.reload();
   }
 
@@ -124,7 +165,7 @@
     var languageSelect = document.querySelector('#google_translate_element select.goog-te-combo');
     if (!languageSelect) return false;
 
-    var targetLanguage = selectedLanguage === 'en' ? 'en' : '';
+    var targetLanguage = selectedLanguage === sourceLanguage ? '' : selectedLanguage;
     if (targetLanguage && !Array.prototype.some.call(languageSelect.options, function (option) {
       return option.value === targetLanguage;
     })) {
@@ -145,10 +186,10 @@
     translateSelectObserver = null;
   }
 
-  function failEnglishTranslation() {
+  function failTranslation() {
     clearTranslateWait();
-    persistLanguage('id');
-    showLanguageStatus('Bahasa English belum dapat dimuat. Periksa koneksi lalu coba lagi.');
+    persistLanguage(sourceLanguage);
+    showLanguageStatus('Terjemahan belum dapat dimuat. Periksa koneksi lalu coba lagi.');
   }
 
   function watchForTranslateSelect() {
@@ -168,7 +209,7 @@
     translateSelectObserver.observe(translateMount, { childList: true, subtree: true });
 
     if (!translateReadyTimeout) {
-      translateReadyTimeout = window.setTimeout(failEnglishTranslation, 15000);
+      translateReadyTimeout = window.setTimeout(failTranslation, 15000);
     }
   }
 
@@ -177,8 +218,8 @@
 
     translateWidgetInitialized = true;
     new window.google.translate.TranslateElement({
-      pageLanguage: 'id',
-      includedLanguages: 'en',
+      pageLanguage: sourceLanguage,
+      includedLanguages: sourceLanguage === 'id' ? 'en' : 'id',
       autoDisplay: false
     }, 'google_translate_element');
     watchForTranslateSelect();
@@ -210,7 +251,7 @@
     translateScript.async = true;
     translateScript.onerror = function () {
       translateScript = null;
-      failEnglishTranslation();
+      failTranslation();
     };
     document.head.appendChild(translateScript);
     watchForTranslateSelect();
@@ -219,29 +260,30 @@
   function setLanguage(language) {
     if (language !== 'id' && language !== 'en') return;
 
-    var switchingBackToIndonesian = language === 'id' && selectedLanguage === 'en';
+    var switchingToSourceLanguage = language === sourceLanguage && selectedLanguage !== sourceLanguage;
+    var viewportPosition = switchingToSourceLanguage ? captureViewportPosition() : null;
     showLanguageStatus('');
-    if (language === 'en' && language !== selectedLanguage) preserveViewportAnchor();
+    if (language !== sourceLanguage && language !== selectedLanguage) preserveViewportAnchor();
     persistLanguage(language);
 
-    if (language === 'en') {
+    if (language !== sourceLanguage) {
       loadGoogleTranslate();
       if (applySelectedLanguage()) {
         clearTranslateWait();
       } else {
         translationPending = true;
         updateLanguageControls();
-        showLanguageStatus('Memuat bahasa English…', true);
+        showLanguageStatus('Memuat terjemahan…', true);
         if (!translateReadyTimeout) {
-          translateReadyTimeout = window.setTimeout(failEnglishTranslation, 15000);
+          translateReadyTimeout = window.setTimeout(failTranslation, 15000);
         }
       }
       return;
     }
 
     clearTranslateWait();
-    if (switchingBackToIndonesian) {
-      reloadToRestoreIndonesian();
+    if (switchingToSourceLanguage) {
+      reloadToRestoreSourceLanguage(viewportPosition);
     }
   }
 
@@ -265,6 +307,9 @@
 
       container.appendChild(toggle);
     }
+
+    toggle.classList.add('notranslate');
+    toggle.setAttribute('translate', 'no');
   }
 
   window.setLanguage = setLanguage;
@@ -274,14 +319,37 @@
   if (savedScrollPath) {
     var savedScrollX = Number(sessionStorage.getItem(scrollRestoreKey + 'X'));
     var savedScrollY = Number(sessionStorage.getItem(scrollRestoreKey + 'Y'));
+    var savedAnchorId = sessionStorage.getItem(scrollRestoreKey + 'Anchor');
+    var savedAnchorTop = Number(sessionStorage.getItem(scrollRestoreKey + 'AnchorTop'));
     sessionStorage.removeItem(scrollRestoreKey);
     sessionStorage.removeItem(scrollRestoreKey + 'X');
     sessionStorage.removeItem(scrollRestoreKey + 'Y');
+    sessionStorage.removeItem(scrollRestoreKey + 'Anchor');
+    sessionStorage.removeItem(scrollRestoreKey + 'AnchorTop');
     if (savedScrollPath === location.pathname + location.search + location.hash &&
         Number.isFinite(savedScrollX) && Number.isFinite(savedScrollY)) {
-      window.requestAnimationFrame(function () {
-        window.scrollTo(savedScrollX, savedScrollY);
+      var restorationTimeout;
+      function restoreSavedPosition() {
+        window.clearTimeout(restorationTimeout);
+        var anchor = savedAnchorId && document.getElementById(savedAnchorId);
+        var targetScrollY = anchor && Number.isFinite(savedAnchorTop)
+          ? window.scrollY + anchor.getBoundingClientRect().top - savedAnchorTop
+          : savedScrollY;
+        window.scrollTo(savedScrollX, targetScrollY);
+        document.documentElement.classList.remove('language-scroll-restoring');
+      }
+
+      restorationTimeout = window.setTimeout(restoreSavedPosition, 2500);
+      var fontsReady = document.fonts && document.fonts.ready
+        ? document.fonts.ready
+        : Promise.resolve();
+      fontsReady.then(function () {
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(restoreSavedPosition);
+        });
       });
+    } else {
+      document.documentElement.classList.remove('language-scroll-restoring');
     }
   }
 
@@ -300,9 +368,13 @@
   }
 
   document.querySelectorAll('.language-toggle').forEach(function (toggle) {
+    toggle.classList.add('notranslate');
+    toggle.setAttribute('translate', 'no');
     toggle.setAttribute('role', 'group');
     toggle.setAttribute('aria-label', 'Pilih bahasa / Choose language');
     toggle.querySelectorAll('.language-btn').forEach(function (button) {
+      button.classList.add('notranslate');
+      button.setAttribute('translate', 'no');
       var language = button.dataset.language || (button.id === 'btn-en' ? 'en' : 'id');
       button.dataset.language = language;
       button.addEventListener('click', function () {
@@ -310,18 +382,19 @@
       });
     });
   });
+  applyLocalizedCopy(selectedLanguage);
   updateLanguageControls();
 
-  if (selectedLanguage === 'en') {
-    updateLanguageCookie('en');
+  if (selectedLanguage !== sourceLanguage) {
+    updateLanguageCookie(selectedLanguage);
     translationPending = true;
     updateLanguageControls();
-    showLanguageStatus('Memuat bahasa English…', true);
+    showLanguageStatus('Memuat terjemahan…', true);
     loadGoogleTranslate();
     if (!translateReadyTimeout) {
-      translateReadyTimeout = window.setTimeout(failEnglishTranslation, 15000);
+      translateReadyTimeout = window.setTimeout(failTranslation, 15000);
     }
   } else {
-    updateLanguageCookie('id');
+    updateLanguageCookie(sourceLanguage);
   }
 })();

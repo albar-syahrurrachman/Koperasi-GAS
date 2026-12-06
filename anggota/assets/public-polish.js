@@ -22,26 +22,23 @@
     menu.id = 'public-mobile-menu';
     menu.className = 'public-mobile-menu';
 
-    var page = window.location.pathname.split('/').pop() || 'index.html';
+    var page = window.location.pathname.split('/').pop() || 'index';
+    page = page.replace(/\.(html|php)$/i, '');
     var items = [
-      ['index.html', 'Beranda'],
-      ['index.html#fitur', 'Fitur'],
-      ['panduan.html', 'Panduan'],
-      ['tentang.html', 'Tentang Koperasi'],
-      ['syarat.html', 'Syarat & Ketentuan']
+      ['/', 'Beranda', 'Home', 'index'],
+      ['/#fitur', 'Fitur', 'Features', ''],
+      ['/panduan', 'Panduan', 'Guide', 'panduan'],
+      ['/tentang', 'Tentang Koperasi', 'About the Cooperative', 'tentang'],
+      ['/syarat', 'Syarat & Ketentuan', 'Terms & Conditions', 'syarat']
     ];
 
     items.forEach(function (item) {
       var link = document.createElement('a');
       link.href = item[0];
       link.textContent = item[1];
-      if ((page === item[0] || (page === 'index.html' && item[0] === 'index.html')) &&
-          !item[0].includes('#')) {
-        link.classList.add('active');
-      }
-      if (page === 'panduan.html' && item[0] === 'panduan.html') link.classList.add('active');
-      if (page === 'tentang.html' && item[0] === 'tentang.html') link.classList.add('active');
-      if (page === 'syarat.html' && item[0] === 'syarat.html') link.classList.add('active');
+      link.dataset.copyId = item[1];
+      link.dataset.copyEn = item[2];
+      if (item[3] && page === item[3]) link.classList.add('active');
       menu.appendChild(link);
     });
 
@@ -50,6 +47,8 @@
     download.href = 'downloads/Koperasi%20GAS.apk';
     download.setAttribute('download', 'Koperasi GAS.apk');
     download.textContent = 'Unduh Aplikasi';
+    download.dataset.copyId = 'Unduh Aplikasi';
+    download.dataset.copyEn = 'Download App';
     menu.appendChild(download);
 
     navInner.appendChild(toggle);
@@ -145,14 +144,16 @@
 
     if (!badges.childElementCount) {
       [
-        ['Portal Anggota Resmi', '<path d="M12 2 4.5 5v6.2c0 5 3.2 9.5 7.5 10.8 4.3-1.3 7.5-5.8 7.5-10.8V5L12 2Z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/>'],
-        ['Layanan Digital Anggota', '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>']
+        ['Portal Anggota Resmi', '<path d="M12 2 4.5 5v6.2c0 5 3.2 9.5 7.5 10.8 4.3-1.3 7.5-5.8 7.5-10.8V5L12 2Z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/>', 'Official Member Portal'],
+        ['Layanan Digital Anggota', '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', 'Digital Member Services']
       ].forEach(function (badgeData) {
         var badge = document.createElement('span');
         badge.className = 'footer-trust-badge';
         badge.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + badgeData[1] + '</svg>';
         var label = document.createElement('span');
         label.textContent = badgeData[0];
+        label.dataset.copyId = badgeData[0];
+        label.dataset.copyEn = badgeData[2];
         badge.appendChild(label);
         badges.appendChild(badge);
       });
