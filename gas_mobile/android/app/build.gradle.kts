@@ -61,7 +61,8 @@ android {
         if (buildType.name == "release") {
             outputs.forEach { output ->
                 if (output is com.android.build.gradle.internal.api.BaseVariantOutputImpl) {
-                    output.outputFileName = "Koperasi GAS.apk"
+                    val abi = output.getFilter(com.android.build.OutputFile.ABI)
+                    output.outputFileName = if (abi != null) "Koperasi GAS-$abi.apk" else "Koperasi GAS.apk"
                 }
             }
         }
