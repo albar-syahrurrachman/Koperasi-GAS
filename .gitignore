@@ -16,6 +16,14 @@ node_modules/
 # Environment & logs
 .env
 *.log
+hs_err_pid*
+replay_pid*
+.kotlin/
+*.bak
+*.old
+*.tmp
+log_otp_fonte.txt
+debug_output.txt
 
 # Editor
 .idea/
