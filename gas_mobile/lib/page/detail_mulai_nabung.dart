@@ -390,7 +390,6 @@ class _DetailMulaiNabungPageState extends State<DetailMulaiNabungPage> {
           style: GoogleFonts.roboto(fontSize: ResponsiveHelper.sp(context, 18)),
         ),
         backgroundColor: const Color(0xFFFF4C00),
-        centerTitle: true,
       ),
       // SafeArea di sini yang jadi kunci utama: memastikan konten tidak
       // ketiban status bar di atas maupun navigation bar (gesture pill

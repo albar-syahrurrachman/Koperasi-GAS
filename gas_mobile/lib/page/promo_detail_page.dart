@@ -22,7 +22,6 @@ class PromoDetailPage extends StatelessWidget {
       backgroundColor: const Color(0xFFF5F5F5),
       appBar: AppBar(
         title: const Text('Detail Promo & penawaran'),
-        centerTitle: true,
         backgroundColor: const Color(0xFFFF4C00),
         foregroundColor: Colors.white,
         elevation: 0,

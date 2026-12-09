@@ -497,7 +497,6 @@ class _TransferConfirmPageState extends State<TransferConfirmPage> {
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
         backgroundColor: const Color(0xFFFF4C00),
-        centerTitle: true,
         title: Text(
           'Konfirmasi Kirim Uang',
           style: GoogleFonts.roboto(fontWeight: FontWeight.w700),

@@ -78,7 +78,6 @@ class _WajibGantiPasswordPageState extends State<WajibGantiPasswordPage> {
           automaticallyImplyLeading: false,
           backgroundColor: const Color(0xFFFF5F0A),
           elevation: 0,
-          centerTitle: true,
           title: Text(
             'Ganti Password Wajib',
             style: TextStyle(

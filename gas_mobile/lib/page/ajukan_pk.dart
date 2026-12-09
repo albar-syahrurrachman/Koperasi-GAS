@@ -433,7 +433,6 @@ class _AjukanPkPageState extends State<AjukanPkPage> {
         ),
         backgroundColor: const Color(0xFFFF4C00),
         elevation: 0,
-        centerTitle: true,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),

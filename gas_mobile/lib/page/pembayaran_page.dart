@@ -277,7 +277,6 @@ class _PembayaranPageState extends State<PembayaranPage> {
           style: GoogleFonts.roboto(fontWeight: FontWeight.w700),
         ),
         backgroundColor: const Color(0xFFFF4D00),
-        centerTitle: true,
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -855,7 +854,6 @@ class _KonfirmasiPembayaranPageState extends State<KonfirmasiPembayaranPage> {
           style: GoogleFonts.roboto(fontWeight: FontWeight.w700),
         ),
         backgroundColor: const Color(0xFFFF4D00),
-        centerTitle: true,
       ),
       body: Padding(
         padding: EdgeInsets.fromLTRB(

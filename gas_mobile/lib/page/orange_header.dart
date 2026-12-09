@@ -19,7 +19,8 @@ class OrangeHeader extends StatelessWidget implements PreferredSizeWidget {
     return AppBar(
       backgroundColor: const Color(0xFFFF5F0A),
       elevation: 0,
-      centerTitle: true,
+      centerTitle: false,
+      titleSpacing: 16,
       leading: IconButton(
         icon: const Icon(Icons.arrow_back, color: Colors.white),
         onPressed: onBackPressed ?? () => Navigator.pop(context),

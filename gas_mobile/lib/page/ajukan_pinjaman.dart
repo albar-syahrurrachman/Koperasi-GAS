@@ -398,7 +398,6 @@ class _AjukanPinjamanPageState extends State<AjukanPinjamanPage> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: const Color(0xFFFF4C00),
-        centerTitle: true,
         title: Text(
           'Ajukan Pinjaman',
           style: GoogleFonts.roboto(fontWeight: FontWeight.w700),

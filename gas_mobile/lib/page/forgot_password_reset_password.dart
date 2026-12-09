@@ -14,7 +14,6 @@ class ForgotPasswordResetPassword extends GetView<ForgotPasswordController> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Reset Password'),
-        centerTitle: true,
         elevation: 0,
       ),
       body: SingleChildScrollView(

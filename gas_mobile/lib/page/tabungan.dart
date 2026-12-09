@@ -1724,7 +1724,6 @@ void _syncDashboardSaldoSukarela(Map<String, int> totalsByJenis) {
           },
         ),
         title: Text('Tabungan', style: GoogleFonts.roboto(color: Colors.white)),
-        centerTitle: true,
       ),
       body: RefreshIndicator(
         onRefresh: _loadServerData,

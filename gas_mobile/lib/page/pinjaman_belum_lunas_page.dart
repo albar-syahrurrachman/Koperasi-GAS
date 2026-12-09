@@ -211,7 +211,6 @@ class _PinjamanBelumLunasPageState extends State<PinjamanBelumLunasPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        centerTitle: true,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, size: 24, color: Colors.white),
           onPressed: () => Get.back(),

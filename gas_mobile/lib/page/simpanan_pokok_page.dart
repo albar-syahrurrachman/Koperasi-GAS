@@ -546,7 +546,6 @@ class _SimpananPokokPageState extends State<SimpananPokokPage> {
             fontWeight: FontWeight.w600,
           ),
         ),
-        centerTitle: true,
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())

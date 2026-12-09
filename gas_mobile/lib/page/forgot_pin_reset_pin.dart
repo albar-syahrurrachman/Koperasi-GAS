@@ -17,7 +17,6 @@ class ForgotPinResetPin extends GetView<ForgotPinController> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Reset PIN'),
-        centerTitle: true,
         elevation: 0,
       ),
       body: Stack(

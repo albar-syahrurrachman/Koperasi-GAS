@@ -34,7 +34,6 @@ class BantuanPage extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: const Color(0xFFFF5F0A),
         elevation: 0,
-        centerTitle: true,
         title: Text(
           'Bantuan',
           style: GoogleFonts.poppins(

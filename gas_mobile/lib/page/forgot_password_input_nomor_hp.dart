@@ -11,7 +11,6 @@ class ForgotPasswordInputNomorHp extends GetView<ForgotPasswordController> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Lupa Password'),
-        centerTitle: true,
         elevation: 0,
       ),
       body: SingleChildScrollView(

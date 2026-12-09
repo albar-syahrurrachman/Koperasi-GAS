@@ -92,7 +92,6 @@ class _TentukanjumlahPageState extends State<TentukanjumlahPage> {
             color: Colors.white,
           ),
         ),
-        centerTitle: true,
       ),
       body: Container(
         decoration: const BoxDecoration(

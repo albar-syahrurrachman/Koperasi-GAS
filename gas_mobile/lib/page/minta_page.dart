@@ -42,7 +42,6 @@ class _MintaPageState extends State<MintaPage> {
             color: Colors.white,
           ),
         ),
-        centerTitle: true,
       ),
       body: DecoratedBox(
         decoration: const BoxDecoration(

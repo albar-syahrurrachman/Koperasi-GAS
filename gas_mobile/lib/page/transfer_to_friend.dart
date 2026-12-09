@@ -94,7 +94,6 @@ class _TransferToFriendPageState extends State<TransferToFriendPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Kirim ke Teman'),
-        centerTitle: true,
         elevation: 0,
         backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
         // Tidak ada actions (icon notifikasi dihilangkan)

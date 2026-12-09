@@ -76,7 +76,6 @@ class _AllPromosPageState extends State<AllPromosPage> {
         title: const Text('Promo & Penawaran'),
         backgroundColor: const Color(0xFFFF4C00),
         elevation: 0,
-        centerTitle: true,
       ),
       body: RefreshIndicator(
         onRefresh: _fetchPromos,

@@ -161,7 +161,6 @@ class _SetPinPageState extends State<SetPinPage> {
           ),
         ),
         backgroundColor: primaryOrange,
-        centerTitle: true,
         elevation: 0,
         iconTheme: const IconThemeData(
           color: Colors.white, // ⬅️ Ubah warna ikon back jadi putih

@@ -15,7 +15,6 @@ class PilihMetodePembayaranPage extends StatelessWidget {
           style: GoogleFonts.roboto(fontWeight: FontWeight.w700),
         ),
         backgroundColor: const Color(0xFFFF4D00),
-        centerTitle: true,
       ),
       body: Padding(
         padding: EdgeInsets.fromLTRB(

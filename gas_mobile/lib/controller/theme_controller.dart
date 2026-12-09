@@ -40,6 +40,8 @@ class ThemeController extends GetxController {
       appBarTheme: const AppBarTheme(
         backgroundColor: Color(0xFFFF4C00),
         elevation: 0,
+        centerTitle: false,
+        titleSpacing: 16,
         iconTheme: IconThemeData(color: Colors.white),
         titleTextStyle: TextStyle(
           color: Colors.white,
@@ -69,6 +71,8 @@ class ThemeController extends GetxController {
       appBarTheme: const AppBarTheme(
         backgroundColor: Color(0xFF1F1F1F),
         elevation: 0,
+        centerTitle: false,
+        titleSpacing: 16,
         iconTheme: IconThemeData(color: Colors.white),
         titleTextStyle: TextStyle(
           color: Colors.white,
