@@ -184,9 +184,13 @@ class ForgotPinController extends GetxController {
         );
         currentStep.value = 1;
         _startResendTimer(60);
-        // start OTP validity countdown (60 seconds / 1 menit)
-        _startOtpValidityTimer(60);
+        // start OTP validity countdown (180 seconds / 3 menit)
+        _startOtpValidityTimer(180);
       } else {
+        final retryAfter = int.tryParse(payload['retry_after']?.toString() ?? '');
+        if (retryAfter != null && retryAfter > 0) {
+          _startResendTimer(retryAfter);
+        }
         _showToast(
           message,
           color: Colors.red,

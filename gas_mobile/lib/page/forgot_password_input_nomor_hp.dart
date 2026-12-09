@@ -102,7 +102,7 @@ class ForgotPasswordInputNomorHp extends GetView<ForgotPasswordController> {
                         children: [
                           Center(
                             child: Text(
-                              'Kode OTP berlaku selama 1 menit',
+                              'Kode OTP berlaku selama 3 menit',
                               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                     color: Colors.redAccent,
                                     fontWeight: FontWeight.w600,

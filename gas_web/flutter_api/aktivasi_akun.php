@@ -24,13 +24,14 @@ header('Access-Control-Allow-Methods: POST, GET, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type');
 header('Content-Type: application/json');
 
-// Include centralized Fonnte configuration (fallback if not loaded via api_bootstrap)
+// Include centralized Fonnte configuration & anti-spam OTP helper
 if (!defined('FONNTE_TOKEN')) {
     $fonnte_config_path = __DIR__ . '/../config/fonnte_constants.php';
     if (file_exists($fonnte_config_path)) {
         require_once $fonnte_config_path;
     }
 }
+require_once __DIR__ . '/../otp_helper.php';
 
 // Simple file-based log for DB and integration errors (append-only)
 $logFile = __DIR__ . '/log_db.txt';
@@ -53,98 +54,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
  * @return array Array dengan key: 'success' (bool), 'message' (string), 'response' (raw)
  */
 function sendOTPViaCURL($target, $otp) {
-    // Persiapan pesan OTP (singkat, formal)
-    // Format yang lebih sederhana untuk menghindari spam filter operator
-    $message = "Kode OTP: $otp. Berlaku 1 menit. Jangan bagikan kode ini.";
-
-    // Gunakan token Fonnte WA Admin - PASTIKAN DARI otp_helper.php atau config
-    // Jika belum, define default fallback (tapi harus from centralized config idealnya)
-    if (!defined('FONNTE_TOKEN')) {
-        @file_put_contents(__DIR__ . '/log_otp_fonte.txt', date('c') . " - ERROR: FONNTE_TOKEN not defined\n", FILE_APPEND);
+    if (!defined('FONNTE_TOKEN') || empty(FONNTE_TOKEN)) {
+        @file_put_contents(__DIR__ . '/log_otp_fonte.txt', date('c') . " - ERROR: FONNTE_TOKEN not configured\n", FILE_APPEND);
         return array('success' => false, 'message' => 'Token pengiriman WhatsApp belum dikonfigurasi pada server', 'response' => null);
     }
-    $fonnte_token = FONNTE_TOKEN;
-
-    // Validasi token
-    if (empty($fonnte_token)) {
-        @file_put_contents(__DIR__ . '/log_otp_fonte.txt', date('c') . " - ERROR: Fonnte token kosong\n", FILE_APPEND);
-        return array('success' => false, 'message' => 'Token pengiriman WhatsApp belum dikonfigurasi pada server', 'response' => null);
-    }
-
-    // Sanitasi nomor tujuan: hapus karakter non-digit
-    $target_clean = preg_replace('/[^0-9]/', '', (string)$target);
-    // Pastikan format internasional 62...
-    if (substr($target_clean, 0, 1) === '0') {
-        $target_clean = '62' . substr($target_clean, 1);
-    }
-    if (!preg_match('/^62\d{8,13}$/', $target_clean)) {
-        @file_put_contents(__DIR__ . '/log_otp_fonte.txt', date('c') . " - ERROR: Nomor tujuan tidak valid: " . $target . " -> " . $target_clean . "\n", FILE_APPEND);
-        return array('success' => false, 'message' => 'Nomor tujuan tidak valid untuk WhatsApp (harus dalam format 628xxxxxxxx)', 'response' => null);
-    }
-
-    // Siapkan payload url-encoded (agar Fonnte langsung kirim tanpa queue)
-    $postFields = http_build_query(array(
-        'target' => $target_clean,
-        'message' => $message,
-        'countryCode' => '62',
-        'delay' => '0',
-        'typing' => 'false',
-        'connectOnly' => 'true',
-        'preview' => 'false'
-    ));
-
-    // Inisialisasi cURL dengan endpoint yang benar
-    if (!defined('FONNTE_API_ENDPOINT')) {
-        define('FONNTE_API_ENDPOINT', 'https://api.fonnte.com/send');
-    }
-    
-    $curl = curl_init();
-    curl_setopt_array($curl, array(
-        CURLOPT_URL => FONNTE_API_ENDPOINT,
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_POST => true,
-        CURLOPT_POSTFIELDS => $postFields,
-        CURLOPT_HTTPHEADER => array(
-            'Authorization: ' . $fonnte_token
-        ),
-        CURLOPT_TIMEOUT => 30,
-        CURLOPT_CONNECTTIMEOUT => 10,
-        CURLOPT_SSL_VERIFYPEER => false,
-        CURLOPT_SSL_VERIFYHOST => false,
-    ));
-
-    // Eksekusi cURL
-    $response = curl_exec($curl);
-    $curl_error = curl_error($curl);
-    $http_code = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-    curl_close($curl);
-
-    // Logging: simpan request/response (jangan menyimpan token)
-    $logEntry = date('c') . " - FONNTE_SEND target={$target_clean} http_code={$http_code} curl_err=" . ($curl_error ?: '') . "\n";
-    @file_put_contents(__DIR__ . '/log_otp_fonte.txt', $logEntry, FILE_APPEND);
-
-    if ($curl_error) {
-        return array('success' => false, 'message' => 'cURL Error: ' . $curl_error, 'response' => $response);
-    }
-
-    // Validasi: response diharapkan format JSON
-    $result = json_decode($response, true);
-    if (!$result || !is_array($result)) {
-        return array('success' => false, 'message' => 'Fonte API tidak mengembalikan JSON yang valid', 'response' => $response);
-    }
-
-    // Cek status/response dari Fonte (terima beberapa variasi)
-    $statusVal = $result['status'] ?? null;
-    $isSuccessStatus = ($statusVal === true) || ($statusVal === 'success') || ($statusVal === 1) || (is_string($statusVal) && strtolower($statusVal) === 'ok');
-    if (!$isSuccessStatus) {
-        $reason = $result['reason'] ?? ($result['message'] ?? 'Unknown error');
-        @file_put_contents(__DIR__ . '/log_otp_fonte.txt', date('c') . " - FONNTE_RESPONSE_ERROR reason=" . (string)$reason . " raw=" . substr((string)$response,0,2000) . "\n", FILE_APPEND);
-        return array('success' => false, 'message' => 'Fonte API Error: ' . $reason, 'response' => $response);
-    }
-
-    // Success
-    @file_put_contents(__DIR__ . '/log_otp_fonte.txt', date('c') . " - FONNTE_SEND_SUCCESS target={$target_clean} response=" . substr((string)$response,0,2000) . "\n", FILE_APPEND);
-    return array('success' => true, 'message' => 'OTP berhasil dikirim ke WhatsApp', 'response' => $response);
+    $message = "Kode OTP Koperasi GAS Anda adalah: {$otp} (berlaku 3 menit). Jangan bagikan kode ini kepada siapapun.";
+    return sendOTPViaFonnte($target, $otp, FONNTE_TOKEN, $message);
 }
 
 
@@ -213,10 +128,20 @@ try {
             // IMPORTANT: user dengan status rejected tetap boleh meminta OTP
             // agar bisa mengajukan ulang aktivasi setelah memperbaiki data.
 
+            // Rate limiting per-nomor (60 detik cooldown, max 5x/jam)
+            $rate_check = checkWaOtpRateLimit($no_hp, 60, 5);
+            if (!$rate_check['allowed']) {
+                http_response_code(429);
+                sendJsonResponse(false, $rate_check['message'], array(
+                    'status' => false,
+                    'retry_after' => $rate_check['retry_after'] ?? 60
+                ));
+            }
+
             // Status PENDING - generate dan simpan OTP
             // Generate OTP 6 digit
             $otp = sprintf('%06d', random_int(0, 999999));
-            $expired_at = date('Y-m-d H:i:s', strtotime('+1 minute'));
+            $expired_at = date('Y-m-d H:i:s', strtotime('+3 minutes'));
 
             // Normalisasi nomor HP ke format internasional (62xxxxxxxx)
             $target = normalizePhoneNumber($no_hp);

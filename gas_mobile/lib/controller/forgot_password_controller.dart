@@ -66,12 +66,16 @@ class ForgotPasswordController extends GetxController {
         currentStep.value = 1;
         // start resend countdown (60 seconds)
         _startResendTimer(60);
-        // start OTP validity countdown (60 seconds / 1 menit)
-        _startOtpValidityTimer(60);
+        // start OTP validity countdown (180 seconds / 3 menit)
+        _startOtpValidityTimer(180);
       } else {
         if (kDebugMode) {
           print('❌ Password reset OTP request failed');
           print('   Message: $message');
+        }
+        final retryAfter = int.tryParse(payload['retry_after']?.toString() ?? '');
+        if (retryAfter != null && retryAfter > 0) {
+          _startResendTimer(retryAfter);
         }
         
         await _showErrorMessage(message, duration: const Duration(seconds: 3));

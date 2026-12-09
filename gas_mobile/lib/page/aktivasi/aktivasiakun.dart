@@ -70,8 +70,8 @@ class _AktivasiAkunPageState extends State<AktivasiAkunPage>
     super.dispose();
   }
 
-  void _startCountdown() {
-    _resendCountdown = 60;
+  void _startCountdown({int resendSeconds = 60, int validitySeconds = 180}) {
+    _resendCountdown = resendSeconds;
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (_resendCountdown == 0) {
@@ -81,19 +81,21 @@ class _AktivasiAkunPageState extends State<AktivasiAkunPage>
       }
     });
 
-    _otpValidityCountdown = 60;
-    _otpValidityTimer?.cancel();
-    _otpValidityTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_otpValidityCountdown == 0) {
-        timer.cancel();
-        if (mounted) {
-          setState(() => _otpSent = false);
-          _showCustomBanner('Kode OTP telah kadaluarsa. Silakan minta kode baru.', color: Colors.redAccent);
+    if (validitySeconds > 0) {
+      _otpValidityCountdown = validitySeconds;
+      _otpValidityTimer?.cancel();
+      _otpValidityTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+        if (_otpValidityCountdown == 0) {
+          timer.cancel();
+          if (mounted) {
+            setState(() => _otpSent = false);
+            _showCustomBanner('Kode OTP telah kadaluarsa. Silakan minta kode baru.', color: Colors.redAccent);
+          }
+        } else {
+          setState(() => _otpValidityCountdown--);
         }
-      } else {
-        setState(() => _otpValidityCountdown--);
-      }
-    });
+      });
+    }
   }
 
   String _getOtpValidityText() {
@@ -158,6 +160,10 @@ class _AktivasiAkunPageState extends State<AktivasiAkunPage>
           debugPrint('OTP DEV PREVIEW: ${payload['otp']}');
         }
       } else {
+        final retryAfter = int.tryParse(payload['retry_after']?.toString() ?? '');
+        if (retryAfter != null && retryAfter > 0) {
+          _startCountdown(resendSeconds: retryAfter, validitySeconds: 0);
+        }
         _showCustomBanner(message, color: Colors.redAccent);
       }
     } on TimeoutException {
@@ -249,6 +255,10 @@ class _AktivasiAkunPageState extends State<AktivasiAkunPage>
           }
         }
       } else {
+        final retryAfter = int.tryParse(payload['retry_after']?.toString() ?? '');
+        if (retryAfter != null && retryAfter > 0) {
+          _startCountdown(resendSeconds: retryAfter, validitySeconds: 0);
+        }
         _showCustomBanner(message, color: Colors.redAccent);
       }
     } on TimeoutException {

@@ -78,7 +78,7 @@ if (!$rate_check['allowed']) {
 
 // Generate OTP 6 digit (do not persist until send succeeds)
 $kode_otp = generateOTP();
-$expired_at = date("Y-m-d H:i:s", strtotime("+1 minute"));
+$expired_at = date("Y-m-d H:i:s", strtotime("+3 minutes"));
 
 // Fetch user name untuk personalisasi pesan
 $nama_user = 'User';
@@ -90,15 +90,12 @@ if (isset($row['nama_lengkap'])) {
 $fonnte_token = FONNTE_TOKEN;
 
 // ========================================================================
-// OTP Aktivasi Akun - Pesan template profesional
+// OTP Aktivasi Akun - Pesan template profesional (berlaku 3 menit)
 // ========================================================================
-$message = getMessageOTPActivation($nama_user, $kode_otp, 1, 'Tabungan');
+$message = getMessageOTPActivation($nama_user, $kode_otp, 3, 'Tabungan');
 
-// Langsung kirim tanpa delay (delay menyebabkan keterlambatan OTP)
-// addDelayBeforeFontneRequest(1);
-
-// Attempt to send via centralized helper (includes validation & logging)
-$sendRes = sendOTPViaFonnte($no_hp_int, $kode_otp, $fonnte_token);
+// Attempt to send via centralized helper (includes anti-spam global pacing, validation & logging)
+$sendRes = sendOTPViaFonnte($no_hp_int, $kode_otp, $fonnte_token, $message);
 if (empty($sendRes) || empty($sendRes['success'])) {
     // Log detailed info for debugging
     @file_put_contents(__DIR__ . '/api_kirim_otp_debug.log', date('c') . " SEND_FAILED no_hp={$no_hp_int} code={$kode_otp} res=" . substr(json_encode($sendRes),0,1000) . "\n", FILE_APPEND);

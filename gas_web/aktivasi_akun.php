@@ -97,11 +97,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // STEP 3: Generate OTP dan simpan ke tabel otp_codes
     // ====================================================================
     if (empty($error)) {
+        // Rate limiting per-nomor (60 detik cooldown, max 5x/jam)
+        $rateCheck = checkWaOtpRateLimit($no_hp_int, 60, 5);
+        if (!$rateCheck['allowed']) {
+            $error = $rateCheck['message'];
+        }
+    }
+
+    if (empty($error)) {
         // Generate OTP: 6 digit random
         $kode_otp = generateOTP();
 
-        // Hitung waktu kadaluarsa: NOW + 1 menit
-        $expired_at = date('Y-m-d H:i:s', strtotime('+1 minute'));
+        // Hitung waktu kadaluarsa: NOW + 3 menit
+        $expired_at = date('Y-m-d H:i:s', strtotime('+3 minutes'));
 
         // Simpan ke tabel otp_codes sesuai struktur: id, no_wa, kode_otp, expired_at, status, created_at
         // Use international form for OTP table and sending

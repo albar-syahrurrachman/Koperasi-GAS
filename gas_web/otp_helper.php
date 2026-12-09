@@ -60,6 +60,146 @@ function isOTPExpired($waktu_kadaluarsa) {
 }
 
 // ============================================================================
+// ANTI-SPAM PACING & RATE LIMITING HELPERS (FONNTE / WHATSAPP)
+// ============================================================================
+/**
+ * Global pacing lock to ensure all outgoing WhatsApp messages have a natural
+ * 4-7 second gap (+ jitter) even under concurrent requests, preventing Meta
+ * spam detection and frequent WhatsApp Web disconnects.
+ *
+ * @param int $min_gap_min Minimum gap in seconds (lower bound)
+ * @param int $min_gap_max Minimum gap in seconds (upper bound)
+ * @return float Actual seconds waited
+ */
+function waitForFonnteAntiSpamSlot($min_gap_min = 4, $min_gap_max = 7) {
+    $lockPath = rtrim(sys_get_temp_dir(), '/\\') . DIRECTORY_SEPARATOR . 'gas_fonnte_global_pacing.lock';
+    $fp = @fopen($lockPath, 'c+');
+    if (!$fp) {
+        // Fallback lightweight jitter if temp dir is not writable
+        $fallbackUs = random_int(1500000, 3000000);
+        usleep($fallbackUs);
+        return $fallbackUs / 1000000;
+    }
+
+    $waited = 0.0;
+    if (@flock($fp, LOCK_EX)) {
+        rewind($fp);
+        $raw = trim((string) stream_get_contents($fp));
+        $lastSent = is_numeric($raw) ? (float) $raw : 0.0;
+        $now = microtime(true);
+
+        $targetGap = random_int($min_gap_min, $min_gap_max) + (random_int(150, 750) / 1000);
+        $elapsed = $now - $lastSent;
+
+        if ($lastSent > 0 && $elapsed >= 0 && $elapsed < $targetGap) {
+            $remaining = min(8.0, $targetGap - $elapsed);
+            if ($remaining > 0.05) {
+                usleep((int) round($remaining * 1000000));
+                $waited = $remaining;
+            }
+        }
+
+        ftruncate($fp, 0);
+        rewind($fp);
+        fwrite($fp, sprintf('%.4f', microtime(true)));
+        fflush($fp);
+        @flock($fp, LOCK_UN);
+    }
+    @fclose($fp);
+    return $waited;
+}
+
+/**
+ * Per-number OTP cooldown and hourly cap to prevent spam bursts from repeated clicks.
+ *
+ * @param string $no_hp Normalized phone number (62...)
+ * @param int $cooldown_seconds Minimum seconds between requests per number
+ * @param int $hourly_limit Maximum requests per hour per number
+ * @return array ['allowed' => bool, 'retry_after' => int, 'message' => string]
+ */
+function checkWaOtpRateLimit($no_hp, $cooldown_seconds = 60, $hourly_limit = 5) {
+    $clean = preg_replace('/[^0-9]/', '', (string) $no_hp);
+    $rlFile = rtrim(sys_get_temp_dir(), '/\\') . DIRECTORY_SEPARATOR . 'gas_wa_otp_rl_' . md5($clean) . '.json';
+    $now = time();
+
+    $fp = @fopen($rlFile, 'c+');
+    if (!$fp) {
+        return ['allowed' => true, 'retry_after' => 0, 'message' => 'OK'];
+    }
+
+    $result = ['allowed' => true, 'retry_after' => 0, 'message' => 'OK'];
+    if (@flock($fp, LOCK_EX)) {
+        rewind($fp);
+        $raw = trim((string) stream_get_contents($fp));
+        $data = $raw !== '' ? json_decode($raw, true) : null;
+        if (!is_array($data)) {
+            $data = ['timestamps' => []];
+        }
+
+        // Keep only timestamps within the last 1 hour
+        $timestamps = array_values(array_filter(
+            $data['timestamps'] ?? [],
+            static function ($ts) use ($now) {
+                return is_int($ts) && ($now - $ts) < 3600;
+            }
+        ));
+
+        if (!empty($timestamps)) {
+            $lastTs = max($timestamps);
+            $sinceLast = $now - $lastTs;
+            if ($sinceLast < $cooldown_seconds) {
+                $retry = $cooldown_seconds - $sinceLast;
+                $result = [
+                    'allowed' => false,
+                    'retry_after' => $retry,
+                    'message' => "Mohon tunggu {$retry} detik sebelum meminta kode OTP kembali."
+                ];
+            } elseif (count($timestamps) >= $hourly_limit) {
+                $oldest = min($timestamps);
+                $retry = max(60, 3600 - ($now - $oldest));
+                $minutes = (int) ceil($retry / 60);
+                $result = [
+                    'allowed' => false,
+                    'retry_after' => $retry,
+                    'message' => "Batas permintaan OTP tercapai. Silakan coba lagi dalam {$minutes} menit."
+                ];
+            }
+        }
+
+        if ($result['allowed']) {
+            $timestamps[] = $now;
+            ftruncate($fp, 0);
+            rewind($fp);
+            fwrite($fp, json_encode(['timestamps' => $timestamps]));
+            fflush($fp);
+        }
+
+        @flock($fp, LOCK_UN);
+    }
+    @fclose($fp);
+    return $result;
+}
+
+/**
+ * Build Fonnte payload with anti-spam human-like delay and typing indicator.
+ *
+ * @param string $no_hp Normalized target (62...)
+ * @param string $message Message body
+ * @return string URL-encoded POST body
+ */
+function buildFonnteAntiSpamPayload($no_hp, $message) {
+    return http_build_query(array(
+        'target' => $no_hp,
+        'message' => $message,
+        'countryCode' => '62',
+        'delay' => (string) random_int(2, 5),
+        'typing' => 'true',
+        'connectOnly' => 'true',
+        'preview' => 'false'
+    ));
+}
+
+// ============================================================================
 // FUNGSI 4: Kirim OTP via Fonnte API
 // ============================================================================
 /**
@@ -80,9 +220,10 @@ function isOTPExpired($waktu_kadaluarsa) {
  * @param string $no_hp Nomor HP tujuan (format: 62xx)
  * @param string $kode_otp Kode OTP 6 digit
  * @param string $token Token Fonnte API
+ * @param string|null $custom_message Opsional pesan kustom (jika null pakai template default 3 menit)
  * @return array Array dengan key: 'success' (bool), 'message' (string), 'response' (raw response)
  */
-function sendOTPViaFonnte($no_hp, $kode_otp, $token) {
+function sendOTPViaFonnte($no_hp, $kode_otp, $token, $custom_message = null) {
     // Validasi input dasar
     if (empty($no_hp) || empty($kode_otp) || empty($token)) {
         return array(
@@ -112,21 +253,6 @@ function sendOTPViaFonnte($no_hp, $kode_otp, $token) {
         );
     }
 
-    // Persiapan pesan OTP
-    $message = "Kode OTP Anda adalah: $kode_otp (berlaku 1 menit). Jangan berikan kode ini ke siapapun.";
-
-    // Payload form-data (url-encoded, agar Fonnte langsung kirim tanpa queue)
-    $postFields = http_build_query(array(
-        'target' => $no_hp,
-        'message' => $message,
-        'countryCode' => '62',
-        'delay' => '0',
-        'typing' => 'false',
-        'connectOnly' => 'true',
-        'preview' => 'false'
-    ));
-
-    // Inisialisasi cURL (Fonnte API atau Cogline WA Gateway jika dikonfigurasi)
     // Validasi OTP numeric
     if (!ctype_digit((string)$kode_otp)) {
         return array(
@@ -136,9 +262,20 @@ function sendOTPViaFonnte($no_hp, $kode_otp, $token) {
         );
     }
 
+    // Persiapan pesan OTP (berlaku 3 menit agar nyaman saat ada jeda anti-spam)
+    $message = $custom_message !== null && trim((string)$custom_message) !== ''
+        ? (string) $custom_message
+        : "Kode OTP Koperasi GAS Anda adalah: $kode_otp (berlaku 3 menit). Jangan berikan kode ini ke siapapun.";
+
     if (defined('COGLINE_WA_GATEWAY_URL') && trim((string)COGLINE_WA_GATEWAY_URL) !== '') {
         return sendViaCoglineWaGateway($no_hp, $message);
     }
+
+    // Terapkan jeda anti-spam global antar-pengiriman sebelum memanggil Fonnte
+    waitForFonnteAntiSpamSlot(4, 7);
+
+    // Payload form-data dengan anti-spam delay & simulasi mengetik (typing)
+    $postFields = buildFonnteAntiSpamPayload($no_hp, $message);
 
     $curl = curl_init();
     curl_setopt_array($curl, array(
@@ -269,7 +406,10 @@ function sendWhatsAppMessage($no_hp, $message, $token) {
         return sendViaCoglineWaGateway($no_hp, $message);
     }
 
-    $postFields = http_build_query(array('target' => $no_hp, 'message' => $message, 'countryCode' => '62', 'delay' => '0', 'typing' => 'false', 'connectOnly' => 'true', 'preview' => 'false'));
+    // Terapkan jeda anti-spam global antar-pengiriman sebelum memanggil Fonnte
+    waitForFonnteAntiSpamSlot(4, 7);
+
+    $postFields = buildFonnteAntiSpamPayload($no_hp, $message);
 
     $curl = curl_init();
     curl_setopt_array($curl, array(
