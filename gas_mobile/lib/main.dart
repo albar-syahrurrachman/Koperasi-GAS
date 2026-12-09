@@ -35,6 +35,7 @@ import 'package:tabungan/page/tentukan_jumlah_page.dart';
 import 'package:tabungan/page/notifikasi.dart';
 import 'package:tabungan/page/transaction_detail_page.dart';
 import 'package:tabungan/controller/c_user.dart';
+import 'package:tabungan/event/event_pref.dart';
 import 'package:tabungan/page/pindai.dart';
 import 'package:tabungan/controller/theme_controller.dart';
 import 'package:tabungan/controller/notifikasi_helper.dart';
@@ -908,6 +909,10 @@ void main() async {
   Intl.defaultLocale = 'id';
   Get.put(CUser());
   Get.put(ThemeController());
+  final savedUser = await EventPref.getAuthenticatedUser();
+  if (savedUser != null) {
+    Get.find<CUser>().setUser(savedUser);
+  }
   await NetworkTestService.testBackendConnectivity();
   runApp(
     ChangeNotifierProvider<NotificationService>(

@@ -2,9 +2,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'dart:async';
+import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tabungan/controller/c_user.dart';
+import 'package:tabungan/event/event_pref.dart';
+import 'package:tabungan/login.dart';
+import 'package:tabungan/page/dashboard.dart';
 import 'package:tabungan/helper/responsive_helper.dart';
-// import 'package:google_fonts/google_fonts.dart';
-import 'introduction.dart'; // relative import -> akan menuju IntroductionPage
+import 'introduction.dart';
 
 // Warna utama oranye
 const Color orange = Color(0xFFFF5F0A);
@@ -51,16 +56,27 @@ class _LauncherPageState extends State<LauncherPage>
     openSplashScreen();
   }
 
-  // Setelah delay, pindah ke IntroductionPage (pushReplacement)
   Future<void> openSplashScreen() async {
     await Future.delayed(const Duration(seconds: 4));
     if (!mounted) return;
-    // Always show the IntroductionPage after the launcher/splash.
-    // IntroductionPage is responsible for setting onboarding preference
-    // and navigating to LoginPage when appropriate.
-    Navigator.of(
-      context,
-    ).pushReplacement(_animatedRoute(const IntroductionPage()));
+
+    final user = await EventPref.getAuthenticatedUser();
+    if (!mounted) return;
+
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+
+    final Widget destination;
+    if (user != null) {
+      Get.find<CUser>().setUser(user);
+      destination = const Dashboard();
+    } else if (prefs.getBool('ON_BOARDING') ?? false) {
+      destination = const LoginPage();
+    } else {
+      destination = const IntroductionPage();
+    }
+
+    Navigator.of(context).pushReplacement(_animatedRoute(destination));
   }
 
   @override

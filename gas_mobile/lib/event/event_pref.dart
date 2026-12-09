@@ -8,19 +8,20 @@ import 'package:tabungan/model/transfer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class EventPref {
-    // SIMPAN TOKEN
-    static Future<void> saveToken(String token) async {
-      SharedPreferences pref = await SharedPreferences.getInstance();
-      await pref.setString('api_token', token);
-      // Compatibility key used by older notification registration flow.
-      await pref.setString('auth_token', token);
-    }
+  // SIMPAN TOKEN
+  static Future<void> saveToken(String token) async {
+    SharedPreferences pref = await SharedPreferences.getInstance();
+    await pref.setString('api_token', token);
+    // Compatibility key used by older notification registration flow.
+    await pref.setString('auth_token', token);
+  }
 
-    // AMBIL TOKEN
-    static Future<String?> getToken() async {
-      SharedPreferences pref = await SharedPreferences.getInstance();
-      return pref.getString('api_token');
-    }
+  // AMBIL TOKEN
+  static Future<String?> getToken() async {
+    SharedPreferences pref = await SharedPreferences.getInstance();
+    return pref.getString('api_token');
+  }
+
   // SIMPAN USER
   static Future<void> saveUser(User user) async {
     SharedPreferences pref = await SharedPreferences.getInstance();
@@ -43,6 +44,36 @@ class EventPref {
       return User.fromJson(mapUser);
     }
     return null;
+  }
+
+  static Future<User?> getAuthenticatedUser() async {
+    final pref = await SharedPreferences.getInstance();
+    final apiToken = (pref.getString('api_token') ?? '').trim();
+    final authToken = (pref.getString('auth_token') ?? '').trim();
+    final token = apiToken.isNotEmpty ? apiToken : authToken;
+    final stringUser = pref.getString('user');
+
+    if (token.isEmpty || stringUser == null || stringUser.isEmpty) {
+      return null;
+    }
+
+    try {
+      final decoded = jsonDecode(stringUser);
+      if (decoded is! Map<String, dynamic>) {
+        await clear();
+        return null;
+      }
+
+      final user = User.fromJson(decoded);
+      if (user.id == null || user.id!.trim().isEmpty) {
+        await clear();
+        return null;
+      }
+      return user;
+    } on FormatException {
+      await clear();
+      return null;
+    }
   }
 
   // AMBIL DATA TABUNGAN
