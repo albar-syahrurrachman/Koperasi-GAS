@@ -1,0 +1,32 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    RewriteCond %{HTTP_HOST} ^anggota\.koperasi\.coglinetech\.com$ [NC]
+    RewriteRule ^ https://koperasi.coglinetech.com%{REQUEST_URI} [R=301,L,NE]
+
+    RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F,L]
+    RewriteRule ^(gas_mobile|sql|docs|vendor|gas_storage)(/|$) - [F,L,NC]
+    RewriteRule ^(composer\.(json|lock)|README\.md|LICENSE|.*\.(log|env|sql))$ - [F,L,NC]
+    RewriteRule ^gas_web/(config|koneksi|data|vendor|sql|migrations|tests?)(/|$) - [F,L,NC]
+
+    RewriteRule ^login/?$ gas_web/login/index.php [L]
+    RewriteRule ^login/(.*)$ gas_web/login/$1 [L]
+    RewriteRule ^assets/logo\.png$ assets/brand/logo.png [L]
+
+    RewriteCond %{THE_REQUEST} \s/+index\.html(?:[?\s]) [NC]
+    RewriteRule ^index\.html$ / [R=301,L]
+    RewriteCond %{THE_REQUEST} \s/+((panduan|tentang|syarat)\.html)(?:[?\s]) [NC]
+    RewriteRule ^(panduan|tentang|syarat)\.html$ /$1 [R=301,L]
+    RewriteCond %{THE_REQUEST} \s/+privacy-policy\.php(?:[?\s]) [NC]
+    RewriteRule ^privacy-policy\.php$ /privacy-policy [R=301,L]
+    RewriteRule ^(panduan|tentang|syarat)/$ /$1 [R=301,L]
+    RewriteRule ^privacy-policy/$ /privacy-policy [R=301,L]
+
+    RewriteRule ^$ anggota/index.html [L]
+    RewriteRule ^(panduan|tentang|syarat)$ anggota/$1.html [L]
+    RewriteRule ^privacy-policy$ anggota/privacy-policy.php [L]
+    RewriteRule ^sitemap\.xml$ anggota/sitemap.xml [L]
+    RewriteRule ^robots\.txt$ anggota/robots.txt [L]
+</IfModule>

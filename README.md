@@ -54,6 +54,13 @@ Digital cooperative savings and loan management system featuring a PHP web backe
    flutter run
    ```
 
+### Hostinger Domain Routing
+
+- Set the primary domain `koperasi.coglinetech.com` document root to `public_html`, the parent folder containing `anggota/`, `gas_web/`, and `assets/`.
+- The root `.htaccess` serves the member portal at `/`, its public pages at clean URLs, and the existing admin login at `/login/`.
+- Keep the `anggota.koperasi.coglinetech.com` subdomain pointed at the `anggota/` folder until its redirect to the primary domain has been deployed and verified. Keeping that redirect preserves old links while the primary domain remains canonical.
+- Deploy only the intended web folders and public assets to `public_html`; do not upload repository metadata, mobile source, SQL dumps, or local logs.
+
 ## Project Structure
 
 ```text

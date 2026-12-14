@@ -1,4 +1,4 @@
-package com.gas.kopgas
+package com.pastelindo.kopgas
 
 import io.flutter.embedding.android.FlutterActivity
 

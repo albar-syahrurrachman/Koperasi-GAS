@@ -267,7 +267,7 @@ class _ProfilState extends State<Profil> {
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             ),
                             onPressed: () async {
-                              await URLLauncherUtil.openPlayStore(context, 'com.example.tabungan');
+                              await URLLauncherUtil.openPlayStore(context, 'com.pastelindo.kopgas');
                             },
                             child: const Text('Beri kami nilai', style: TextStyle(color: Colors.white)),
                           ),

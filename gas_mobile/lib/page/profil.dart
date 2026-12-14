@@ -402,7 +402,7 @@ class _ProfilState extends State<Profil> with WidgetsBindingObserver {
                 padding: EdgeInsets.symmetric(horizontal: ResponsiveHelper.wp(context, 3.7)),
               ),
               onPressed: () => URLLauncherUtil.openPlayStore(
-                  context, 'com.example.tabungan'),
+                  context, 'com.pastelindo.kopgas'),
               icon: Icon(Icons.star_rounded, size: ResponsiveHelper.sp(context, 15)),
               label: Text('Beri Penilaian',
                   style: _ts(context, 13, FontWeight.w600, Colors.white)),

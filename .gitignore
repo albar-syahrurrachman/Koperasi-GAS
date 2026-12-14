@@ -40,4 +40,5 @@ gas_web/backup_database/
 *.jks
 *.keystore
 **/key.properties
+**/key-new.properties
 **/storage/*.key

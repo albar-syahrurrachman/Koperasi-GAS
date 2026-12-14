@@ -44,7 +44,7 @@
 
     var download = document.createElement('a');
     download.className = 'public-mobile-download';
-    download.href = 'downloads/Koperasi%20GAS.apk';
+    download.href = '/anggota/downloads/Koperasi%20GAS.apk';
     download.setAttribute('download', 'Koperasi GAS.apk');
     download.textContent = 'Unduh Aplikasi';
     download.dataset.copyId = 'Unduh Aplikasi';

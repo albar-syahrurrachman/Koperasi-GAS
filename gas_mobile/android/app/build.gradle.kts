@@ -1,7 +1,7 @@
 import java.util.Properties
 
 val keystoreProperties = Properties()
-val keystorePropertiesFile = project.file("../key.properties")
+val keystorePropertiesFile = project.file("../key-new.properties")
 if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(keystorePropertiesFile.inputStream())
 }
@@ -14,7 +14,7 @@ plugins {
 }
 
 android {
-    namespace = "com.gas.kopgas"
+    namespace = "com.pastelindo.kopgas"
     compileSdk = 36
     ndkVersion = "28.0.13004108"
 
@@ -29,7 +29,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.gas.kopgas"
+        applicationId = "com.pastelindo.kopgas"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

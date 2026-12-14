@@ -13,7 +13,7 @@ $lastUpdated = date('F j, Y');
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="canonical" href="https://anggota.koperasi.coglinetech.com/privacy-policy">
+    <link rel="canonical" href="https://koperasi.coglinetech.com/privacy-policy">
     <style>
         html.language-scroll-restoring body { visibility: hidden !important; }
     </style>
@@ -36,7 +36,7 @@ $lastUpdated = date('F j, Y');
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="icon" type="image/png" href="https://koperasi.coglinetech.com/assets/logo.png">
-    <link rel="stylesheet" href="assets/public-polish.css">
+    <link rel="stylesheet" href="/anggota/assets/public-polish.css">
     <style>
         * { scroll-behavior: smooth; }
         body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
@@ -284,7 +284,7 @@ $lastUpdated = date('F j, Y');
     <!-- Header -->
     <nav class="public-navbar">
         <div class="public-nav-inner">
-            <a href="https://anggota.koperasi.coglinetech.com/" class="public-nav-logo">
+            <a href="https://koperasi.coglinetech.com/" class="public-nav-logo">
                 <div class="public-nav-logo-icon">
                     <img src="https://koperasi.coglinetech.com/assets/logo.png" alt="Logo Koperasi GAS">
                 </div>
@@ -294,10 +294,10 @@ $lastUpdated = date('F j, Y');
                 </div>
             </a>
             <div class="public-nav-links">
-                <a href="https://anggota.koperasi.coglinetech.com/#fitur" class="public-nav-link" data-copy-id="Fitur" data-copy-en="Features">Fitur</a>
+                <a href="https://koperasi.coglinetech.com/#fitur" class="public-nav-link" data-copy-id="Fitur" data-copy-en="Features">Fitur</a>
                 <a href="panduan" class="public-nav-link" data-copy-id="Panduan" data-copy-en="Guide">Panduan</a>
                 <a href="#privacy-footer" class="public-nav-link" data-copy-id="Dukungan" data-copy-en="Support">Dukungan</a>
-                <a href="downloads/Koperasi%20GAS.apk" download="Koperasi GAS.apk" class="public-nav-download">
+                <a href="/anggota/downloads/Koperasi%20GAS.apk" download="Koperasi GAS.apk" class="public-nav-download">
                     <i class="fas fa-mobile-screen-button mr-1"></i> <span data-copy-id="Unduh Aplikasi" data-copy-en="Download App">Unduh Aplikasi</span>
                 </a>
             </div>
@@ -312,7 +312,7 @@ $lastUpdated = date('F j, Y');
     <div class="page-header">
         <div class="page-header-inner">
             <div class="page-breadcrumb">
-                <a href="https://anggota.koperasi.coglinetech.com/" data-copy-id="Beranda" data-copy-en="Home">Beranda</a>
+                <a href="https://koperasi.coglinetech.com/" data-copy-id="Beranda" data-copy-en="Home">Beranda</a>
                 <span>/</span>
                 <span class="current" data-copy-id="Kebijakan Privasi" data-copy-en="Privacy Policy">Kebijakan Privasi</span>
             </div>
@@ -841,8 +841,8 @@ $lastUpdated = date('F j, Y');
             <div class="public-footer-col">
                 <h4 data-copy-id="Navigasi" data-copy-en="Navigation">Navigasi</h4>
                 <ul style="list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px;">
-                    <li><a href="https://anggota.koperasi.coglinetech.com/" data-copy-id="Beranda" data-copy-en="Home">Beranda</a></li>
-                    <li><a href="https://anggota.koperasi.coglinetech.com/#fitur" data-copy-id="Jelajahi Fitur" data-copy-en="Explore Features">Jelajahi Fitur</a></li>
+                    <li><a href="https://koperasi.coglinetech.com/" data-copy-id="Beranda" data-copy-en="Home">Beranda</a></li>
+                    <li><a href="https://koperasi.coglinetech.com/#fitur" data-copy-id="Jelajahi Fitur" data-copy-en="Explore Features">Jelajahi Fitur</a></li>
                     <li><a href="tentang" data-copy-id="Tentang Koperasi" data-copy-en="About the Cooperative">Tentang Koperasi</a></li>
                     <li><a href="panduan" data-copy-id="Panduan Penggunaan" data-copy-en="User Guide">Panduan Penggunaan</a></li>
                     <li><a href="syarat" data-copy-id="Syarat &amp; Ketentuan" data-copy-en="Terms &amp; Conditions">Syarat &amp; Ketentuan</a></li>
@@ -879,13 +879,13 @@ $lastUpdated = date('F j, Y');
             </div>
         </div>
         <div class="public-footer-bottom" style="border-top:1px solid rgba(255,255,255,0.08); padding-top:22px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; font-size:0.82rem; color:#64748B; margin-top:44px;">
-            <p style="margin:0;">&copy; 2026 Koperasi Gusti Artha Sejahtera. All Rights Reserved.</p>
+            <p style="margin:0;">&copy; 2026 Koperasi Gusti Artha Sejahtera. All Rights Reserved. <a class="admin-login-link" href="/login/" aria-label="Masuk ke portal admin" title="Masuk ke portal admin"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 1 1 8 0v3"></path></svg></a></p>
             <p data-copy-id="Portal Anggota Resmi &bull; Koperasi GAS" data-copy-en="Official Member Portal &bull; Koperasi GAS" style="margin:0;">Portal Anggota Resmi &bull; Koperasi GAS</p>
         </div>
     </div>
 </footer>
-<script src="assets/public-polish.js?v=20261206-1"></script>
-<script src="assets/language-switcher.js?v=20261206-1"></script>
+<script src="/anggota/assets/public-polish.js?v=20261206-1"></script>
+<script src="/anggota/assets/language-switcher.js?v=20261206-1"></script>
 
 <script>
 window.addEventListener('scroll', () => {
