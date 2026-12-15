@@ -297,7 +297,7 @@ $lastUpdated = date('F j, Y');
                 <a href="https://koperasi.coglinetech.com/#fitur" class="public-nav-link" data-copy-id="Fitur" data-copy-en="Features">Fitur</a>
                 <a href="panduan" class="public-nav-link" data-copy-id="Panduan" data-copy-en="Guide">Panduan</a>
                 <a href="#privacy-footer" class="public-nav-link" data-copy-id="Dukungan" data-copy-en="Support">Dukungan</a>
-                <a href="/anggota/downloads/Koperasi%20GAS.apk" download="Koperasi GAS.apk" class="public-nav-download">
+                <a href="/anggota/downloads/KOPGAS%20Mobile.apk" download="KOPGAS Mobile.apk" class="public-nav-download">
                     <i class="fas fa-mobile-screen-button mr-1"></i> <span data-copy-id="Unduh Aplikasi" data-copy-en="Download App">Unduh Aplikasi</span>
                 </a>
             </div>

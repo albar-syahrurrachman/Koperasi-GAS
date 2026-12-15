@@ -44,8 +44,8 @@
 
     var download = document.createElement('a');
     download.className = 'public-mobile-download';
-    download.href = '/anggota/downloads/Koperasi%20GAS.apk';
-    download.setAttribute('download', 'Koperasi GAS.apk');
+    download.href = '/anggota/downloads/KOPGAS%20Mobile.apk';
+    download.setAttribute('download', 'KOPGAS Mobile.apk');
     download.textContent = 'Unduh Aplikasi';
     download.dataset.copyId = 'Unduh Aplikasi';
     download.dataset.copyEn = 'Download App';
