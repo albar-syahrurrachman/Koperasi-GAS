@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/services.dart';
-import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:tabungan/controller/c_user.dart';
 import 'package:tabungan/event/event_pref.dart';
@@ -318,10 +317,10 @@ class _DashboardState extends State<Dashboard> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                buildTopIcon(Iconsax.money_add, 'Mulai Nabung', 0, isIconsax: true),
+                buildTopIcon(PhosphorIconsDuotone.coins, 'Mulai Nabung', 0),
                 buildTopIcon(PhosphorIconsDuotone.handCoins, 'Minta', 1),
                 buildTopIcon(PhosphorIconsDuotone.paperPlaneTilt, 'Kirim', 2),
-                buildTopIcon(PhosphorIconsDuotone.scan, 'Pindai', 3),
+                buildTopIcon(PhosphorIconsDuotone.qrCode, 'Pindai', 3),
               ],
             ),
           ],
@@ -485,7 +484,7 @@ class _DashboardState extends State<Dashboard> {
     );
   }
 
-  Widget buildTopIcon(dynamic iconData, String label, int index, {bool isIconsax = false}) {
+  Widget buildTopIcon(PhosphorIconData iconData, String label, int index) {
     const iconColor = Color(0xFFFF6B2B);
     return TweenAnimationBuilder(
       duration: Duration(milliseconds: 400 + (index * 100)),
@@ -522,9 +521,7 @@ class _DashboardState extends State<Dashboard> {
                       boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 16, offset: const Offset(0, 6))],
                     ),
                     child: Center(
-                      child: isIconsax
-                          ? Icon(iconData, size: ResponsiveHelper.sp(context, 42), color: iconColor)
-                          : PhosphorIcon(iconData, size: ResponsiveHelper.sp(context, 34), color: iconColor, duotoneSecondaryColor: iconColor, duotoneSecondaryOpacity: 0.28),
+                      child: PhosphorIcon(iconData, size: ResponsiveHelper.sp(context, 34), color: iconColor, duotoneSecondaryColor: iconColor, duotoneSecondaryOpacity: 0.28),
                     ),
                   ),
                   SizedBox(height: ResponsiveHelper.hp(context, 8 / 800 * 100)),
@@ -582,11 +579,11 @@ class _DashboardState extends State<Dashboard> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Flexible(flex: 1, child: buildMenabungCard(Icons.account_balance_wallet_outlined, 'Simpan Uang\nMudah')),
+              Flexible(flex: 1, child: buildMenabungCard(PhosphorIconsRegular.wallet, 'Simpan Uang\nMudah')),
               SizedBox(width: ResponsiveHelper.wp(context, 12 / 375 * 100)),
-              Flexible(flex: 1, child: buildMenabungCard(Icons.trending_up_rounded, 'Keuntungan\nLebih')),
+              Flexible(flex: 1, child: buildMenabungCard(PhosphorIconsRegular.chartLineUp, 'Keuntungan\nLebih')),
               SizedBox(width: ResponsiveHelper.wp(context, 12 / 375 * 100)),
-              Flexible(flex: 1, child: buildMenabungCard(Icons.send_to_mobile_outlined, 'Transfer\nCepat')),
+              Flexible(flex: 1, child: buildMenabungCard(PhosphorIconsRegular.arrowsLeftRight, 'Transfer\nCepat')),
             ],
           ),
         ],
@@ -594,7 +591,7 @@ class _DashboardState extends State<Dashboard> {
     );
   }
 
-  Widget buildMenabungCard(IconData icon, String label) {
+  Widget buildMenabungCard(PhosphorIconData icon, String label) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     return Container(
@@ -613,7 +610,15 @@ class _DashboardState extends State<Dashboard> {
               aspectRatio: 1,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: Container(color: const Color(0xFFF7F7F8), alignment: Alignment.center, child: Icon(icon, color: const Color(0xFFFF4C00), size: ResponsiveHelper.sp(context, 52))),
+                child: Container(
+                  color: const Color(0xFFF7F7F8),
+                  alignment: Alignment.center,
+                  child: PhosphorIcon(
+                    icon,
+                    color: const Color(0xFFFF4C00),
+                    size: ResponsiveHelper.sp(context, 46),
+                  ),
+                ),
               ),
             ),
           ),

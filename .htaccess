@@ -7,13 +7,15 @@ Options -Indexes
     RewriteRule ^ https://koperasi.coglinetech.com%{REQUEST_URI} [R=301,L,NE]
 
     RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F,L]
-    RewriteRule ^(gas_mobile|sql|docs|vendor|gas_storage)(/|$) - [F,L,NC]
+    RewriteRule ^(gas_mobile|sql|docs|vendor)(/|$) - [F,L,NC]
     RewriteRule ^(composer\.(json|lock)|README\.md|LICENSE|.*\.(log|env|sql))$ - [F,L,NC]
     RewriteRule ^gas_web/(config|koneksi|data|vendor|sql|migrations|tests?)(/|$) - [F,L,NC]
 
     RewriteRule ^login/?$ gas_web/login/index.php [L]
     RewriteRule ^login/(.*)$ gas_web/login/$1 [L]
     RewriteRule ^assets/logo\.png$ assets/brand/logo.png [L]
+    RewriteRule ^gas_storage/(banners|promos)/[^/]+\.(jpe?g|png|gif|webp)$ - [L,NC]
+    RewriteRule ^gas_storage(/|$) - [F,L,NC]
 
     RewriteCond %{THE_REQUEST} \s/+index\.html(?:[?\s]) [NC]
     RewriteRule ^index\.html$ / [R=301,L]
