@@ -36,7 +36,7 @@ $lastUpdated = date('F j, Y');
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="icon" type="image/png" href="https://koperasi.coglinetech.com/assets/logo.png">
-    <link rel="stylesheet" href="/anggota/assets/public-polish.css">
+    <link rel="stylesheet" href="/anggota/assets/public-polish.css?v=20261215-4">
     <style>
         * { scroll-behavior: smooth; }
         body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
@@ -123,7 +123,7 @@ $lastUpdated = date('F j, Y');
         .public-footer-inner { max-width: 1200px; margin: 0 auto; }
         .public-footer-grid {
             display: grid;
-            grid-template-columns: 2fr 1fr 1fr 1fr;
+            grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
             gap: 48px;
             padding-bottom: 36px;
         }
@@ -874,12 +874,18 @@ $lastUpdated = date('F j, Y');
             <div class="public-footer-col">
                 <h4 data-copy-id="Didukung Oleh" data-copy-en="Powered By">Didukung Oleh</h4>
                 <div class="footer-partner">
-                    <img src="/assets/images/logo-cogline.png?v=20261204" alt="Cogline - Line of Future" loading="lazy">
+                    <img src="/anggota/assets/images/logo-cogline.png?v=20261215-1" alt="Cogline - Line of Future" loading="lazy">
+                </div>
+            </div>
+            <div class="public-footer-col">
+                <h4 data-copy-id="Unduh Aplikasi" data-copy-en="Download App">Unduh Aplikasi</h4>
+                <div class="footer-store-badge" aria-label="Logo Google Play Store">
+                    <img src="/anggota/assets/images/PlayStore_Logo.png?v=20261215-3" alt="Google Play Store" loading="lazy">
                 </div>
             </div>
         </div>
         <div class="public-footer-bottom" style="border-top:1px solid rgba(255,255,255,0.08); padding-top:22px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; font-size:0.82rem; color:#64748B; margin-top:44px;">
-            <p style="margin:0;">&copy; 2026 Koperasi Gusti Artha Sejahtera. All Rights Reserved. <a class="admin-login-link" href="/login/" aria-label="Masuk ke portal admin" title="Masuk ke portal admin"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 1 1 8 0v3"></path></svg></a></p>
+            <p style="margin:0;">&copy; 2026 Koperasi Gusti Artha Sejahtera. All Rights Reserved. <a class="admin-login-link" href="/gas_web/login/" aria-label="Masuk ke portal admin" title="Masuk ke portal admin"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 1 1 8 0v3"></path></svg></a></p>
             <p data-copy-id="Portal Anggota Resmi &bull; Koperasi GAS" data-copy-en="Official Member Portal &bull; Koperasi GAS" style="margin:0;">Portal Anggota Resmi &bull; Koperasi GAS</p>
         </div>
     </div>

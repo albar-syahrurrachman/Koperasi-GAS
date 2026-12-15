@@ -2341,24 +2341,21 @@ class _NotifikasiPageState extends State<NotifikasiPage> {
                   colors: [Color(0xFFFF4C00), Color(0xFFFF6B2C)],
                 ),
               ),
-              child: Stack(
-                alignment: Alignment.center,
+              child: Row(
                 children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: GestureDetector(
-                      onTap: () => Navigator.of(context).maybePop(),
-                      child: Icon(
-                        Icons.arrow_back,
-                        color: Colors.white,
-                        size: ResponsiveHelper.sp(context, 26),
-                      ),
+                  GestureDetector(
+                    onTap: () => Navigator.of(context).maybePop(),
+                    child: Icon(
+                      Icons.arrow_back,
+                      color: Colors.white,
+                      size: ResponsiveHelper.sp(context, 26),
                     ),
                   ),
-                  Center(
+                  SizedBox(width: ResponsiveHelper.wp(context, 3.2)),
+                  Expanded(
                     child: Text(
                       'Notifikasi',
-                      textAlign: TextAlign.center,
+                      textAlign: TextAlign.left,
                       style: GoogleFonts.roboto(
                         color: Colors.white,
                         fontWeight: FontWeight.w700,

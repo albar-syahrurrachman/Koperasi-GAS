@@ -11,6 +11,7 @@ Options -Indexes
     RewriteRule ^(composer\.(json|lock)|README\.md|LICENSE|.*\.(log|env|sql))$ - [F,L,NC]
     RewriteRule ^gas_web/(config|koneksi|data|vendor|sql|migrations|tests?)(/|$) - [F,L,NC]
 
+    RewriteRule ^login/?$ /gas_web/login/ [R=302,L]
     RewriteRule ^login/?$ gas_web/login/index.php [L]
     RewriteRule ^login/(.*)$ gas_web/login/$1 [L]
     RewriteRule ^assets/logo\.png$ assets/brand/logo.png [L]
