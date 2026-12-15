@@ -62,7 +62,7 @@ android {
             outputs.forEach { output ->
                 if (output is com.android.build.gradle.internal.api.BaseVariantOutputImpl) {
                     val abi = output.getFilter(com.android.build.OutputFile.ABI)
-                    output.outputFileName = if (abi != null) "Koperasi GAS-$abi.apk" else "Koperasi GAS.apk"
+                    output.outputFileName = if (abi != null) "KOPGAS Mobile-$abi.apk" else "KOPGAS Mobile.apk"
                 }
             }
         }
